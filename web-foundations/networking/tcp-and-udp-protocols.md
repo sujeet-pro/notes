@@ -94,7 +94,7 @@ Slow start is why a fresh connection is slower than a warm one, and why the firs
 
 ## QUIC
 
-[QUIC (RFC 9000)](https://www.rfc-editor.org/rfc/rfc9000) is a newer transport that runs over UDP and does TCP's jobs itself, with TLS 1.3 built into the handshake. It carries independent streams, so a loss stalls only the stream it belongs to, and connections survive a change of IP address. HTTP over QUIC is HTTP/3, which is still an IETF draft. The trade-offs are covered in [the network path note](network-path-dns-tls-http.md).
+[QUIC (RFC 9000)](https://www.rfc-editor.org/rfc/rfc9000) is a newer transport that runs over UDP and does TCP's jobs itself, with TLS 1.3 built into the handshake. It carries independent streams, so a loss stalls only the stream it belongs to, and connections survive a change of IP address. HTTP over QUIC is HTTP/3, standardised as [RFC 9114](https://www.rfc-editor.org/rfc/rfc9114) in June 2022. The trade-offs are covered in [the network path note](network-path-dns-tls-http.md).
 
 ## Well-known protocols and ports
 
