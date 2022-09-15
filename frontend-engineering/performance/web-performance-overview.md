@@ -48,7 +48,7 @@ The optimisation stack is a layered dependency chain — each layer caps what th
 1. **Infrastructure** (DNS, HTTP/3, CDN, caching) determines the floor for every metric. You cannot optimise your way out of a slow origin or a missing edge cache.
 2. **JavaScript** (bundle size, long tasks, workers) directly gates responsiveness. Keeping First Input Delay under 100 ms forces you to break work into chunks and move computation off the main thread.
 3. **CSS & Typography** (critical path, containment, font loading) affect both LCP and CLS. Inlined critical CSS unblocks first paint; font-metric overrides eliminate text-swap layout shift.
-4. **Images** (formats, responsive sizing, priority hints) usually dominate LCP on content-heavy pages. AVIF/WebP and preloading target the actual LCP element.
+4. **Images** (formats, responsive sizing, priority hints) usually dominate LCP on content-heavy pages. AVIF/WebP and `fetchpriority="high"` target the actual LCP element.
 
 Each layer has diminishing returns without the previous one being sound. A perfectly code-split bundle does not help if TTFB is 2 seconds. Zero-CLS font loading does not help if JavaScript blocks the main thread for 500 ms during the user's first tap.
 
@@ -120,7 +120,7 @@ Infrastructure determines the performance floor. Network round trips, TLS handsh
 | Layer            | Key technologies           | Target metrics        |
 | ---------------- | -------------------------- | --------------------- |
 | **DNS**          | SVCB/HTTPS records ([IETF draft](https://datatracker.ietf.org/doc/draft-ietf-dnsop-svcb-https/)) | < 50 ms resolution    |
-| **Protocol**     | HTTP/3 / QUIC ([IETF draft](https://datatracker.ietf.org/doc/draft-ietf-quic-http/)), [TLS 1.3](https://datatracker.ietf.org/doc/html/rfc8446) | < 100 ms connection   |
+| **Protocol**     | HTTP/3 / QUIC ([RFC 9114](https://datatracker.ietf.org/doc/html/rfc9114)), [TLS 1.3](https://datatracker.ietf.org/doc/html/rfc8446) | < 100 ms connection   |
 | **Edge**         | CDN, edge functions        | > 80 % origin offload |
 | **Origin**       | Load balancing, Redis, connection pooling | < 200 ms TTFB         |
 | **Architecture** | Islands, BFF, resumability | Less JavaScript shipped |
@@ -128,10 +128,10 @@ Infrastructure determines the performance floor. Network round trips, TLS handsh
 ### Key techniques
 
 - **DNS protocol discovery.** HTTPS resource records (still an [IETF draft](https://datatracker.ietf.org/doc/draft-ietf-dnsop-svcb-https/)) advertise `alpn=h3` so browsers attempt HTTP/3 on the first request rather than upgrading via `Alt-Svc`, avoiding at least one extra connection setup ([Cloudflare](https://blog.cloudflare.com/speeding-up-https-and-http-3-negotiation-with-dns/)).
-- **HTTP/3 and QUIC.** Still an IETF draft, but already deployed by Cloudflare, Chrome and Firefox. It eliminates TCP head-of-line blocking and merges the crypto and transport handshakes. In stable networks the page-load gain over HTTP/2 is modest; the real wins are in lossy or high-RTT conditions. Cloudflare's 2020 tests found [12.4 % faster TTFB, yet page loads of its own blog still trailed HTTP/2 by 1–4 %](https://blog.cloudflare.com/http-3-vs-http-2/).
+- **HTTP/3 and QUIC.** Eliminates TCP head-of-line blocking and merges crypto+transport handshakes. In stable networks the page-load gain over HTTP/2 is modest (single-digit percent) — HTTP/3's real wins are in lossy or high-RTT conditions, where a study cited by CloudPanel reports ~55 % faster page load than HTTP/2 on a mobile network with ~15 % packet loss ([details](https://www.cloudpanel.io/blog/http3-vs-http2/)). Cloudflare's 2020 tests found [12.4 % faster TTFB, yet page loads of its own blog still trailed HTTP/2 by 1–4 %](https://blog.cloudflare.com/http-3-vs-http-2/).
 - **Edge computing.** Runs personalisation, A/B routing, and auth at the CDN edge, removing an origin round-trip for the request paths that touch them.
 - **BFF pattern.** A backend-for-frontend collapses chatty client-to-service calls into one tailored response. Concrete savings vary by workload — typically a meaningful drop in request count and payload, especially for mobile and waterfall-heavy SPAs.
-- **Multi-layer caching.** Standards-compliant ([RFC 7234](https://datatracker.ietf.org/doc/html/rfc7234)) edge cache + service worker + IndexedDB + origin object cache. Each layer answers a different request class (cold vs. warm vs. revisit). Use content-hashed filenames (`app.[contenthash].js`) for immutable long-lived static caching and stale-while-revalidate for dynamic responses.
+- **Multi-layer caching.** [RFC 9111](https://datatracker.ietf.org/doc/html/rfc9111)-compliant edge cache + service worker + IndexedDB + origin object cache. Each layer answers a different request class (cold vs. warm vs. revisit). Use content-hashed filenames (`app.[contenthash].js`) for immutable long-lived static caching and stale-while-revalidate for dynamic responses.
 - **Resource hints.** Use `<link rel="preconnect">` / `dns-prefetch` for critical third-party origins, `<link rel="preload" as="font" crossorigin>` for critical above-the-fold assets, and `<link rel="prefetch">` (or HTTP `Link: ...; rel=prefetch`) for likely next-navigation resources.
 
 ## 2. JavaScript Optimization
@@ -198,6 +198,7 @@ Images are typically the LCP element on content-heavy pages. A 2 MB hero served 
 | **AVIF / WebP**      | Modern browsers     | ~30–50 % smaller than JPEG (AVIF), ~25–34 % (WebP) |
 | **`srcset` + `sizes`** | Responsive images   | Right resolution per viewport / DPR |
 | **`loading="lazy"`** | Below-fold images   | Defer fetch until near viewport |
+| **`fetchpriority="high"`** | LCP images    | Promote LCP candidate above other resources ([web.dev](https://web.dev/articles/fetch-priority)) |
 | **`decoding="async"`** | Large non-critical images | Lets other content render without waiting for decode |
 
 ### Format selection
@@ -213,7 +214,7 @@ Images are typically the LCP element on content-heavy pages. A 2 MB hero served 
 
 - **Picture element.** Negotiate AVIF → WebP → JPEG via `<picture><source type="image/avif"><source type="image/webp"><img></picture>`.
 - **Responsive images.** `srcset` with width descriptors (`image-480w.jpg 480w`), `sizes` for layout hints (`(min-width: 768px) 50vw, 100vw`).
-- **LCP images.** `loading="eager"` (never lazy-load the LCP element), plus a preload if the browser discovers it late.
+- **LCP images.** `loading="eager"` and `fetchpriority="high"` on the actual LCP element.
 - **Below-the-fold images.** `loading="lazy"`. Browsers typically pre-fetch a viewport or two ahead.
 - **Network-aware loading.** Adjust quality / format based on [`navigator.connection.effectiveType`](https://developer.mozilla.org/en-US/docs/Web/API/NetworkInformation/effectiveType) where available.
 
@@ -270,7 +271,7 @@ Continuous monitoring keeps the optimisations effective and catches regressions 
 
 - [ ] Serve AVIF/WebP with JPEG fallback via `<picture>`
 - [ ] Implement responsive images with srcset and sizes
-- [ ] Make LCP images discoverable early; never lazy-load them
+- [ ] Use `fetchpriority="high"` for LCP images
 - [ ] Apply `loading="lazy"` to below-fold images
 - [ ] Set explicit width/height to prevent CLS
 
@@ -320,8 +321,9 @@ An example starting point, not a standard. Set your own from field data and from
 
 **Specifications and standards**
 
-- [RFC 7231 — HTTP/1.1 Semantics and Content](https://datatracker.ietf.org/doc/html/rfc7231)
-- [RFC 7234 — HTTP/1.1 Caching](https://datatracker.ietf.org/doc/html/rfc7234)
+- [RFC 9110 — HTTP Semantics](https://datatracker.ietf.org/doc/html/rfc9110)
+- [RFC 9111 — HTTP Caching](https://datatracker.ietf.org/doc/html/rfc9111)
+- [RFC 9114 — HTTP/3](https://datatracker.ietf.org/doc/html/rfc9114)
 - [RFC 9000 — QUIC](https://datatracker.ietf.org/doc/html/rfc9000)
 - [SVCB and HTTPS DNS resource records (IETF draft)](https://datatracker.ietf.org/doc/draft-ietf-dnsop-svcb-https/)
 - [RFC 8446 — TLS 1.3](https://datatracker.ietf.org/doc/html/rfc8446)
@@ -337,6 +339,7 @@ An example starting point, not a standard. Set your own from field data and from
 - [Cumulative Layout Shift (CLS)](https://web.dev/articles/cls)
 - [First Contentful Paint (FCP)](https://web.dev/articles/fcp)
 - [Defining Core Web Vitals thresholds](https://web.dev/articles/defining-core-web-vitals-thresholds)
+- [Fetch priority](https://web.dev/articles/fetch-priority)
 
 **Implementation references**
 
