@@ -39,7 +39,7 @@ What you give up you may have to rebuild: retries, ordering, pacing and protecti
 
 ## TCP
 
-TCP was specified in [RFC 793](https://www.rfc-editor.org/rfc/rfc793) in 1981 and has been extended many times since.
+TCP is specified in [RFC 9293](https://www.rfc-editor.org/rfc/rfc9293), which in August 2022 consolidated the 1981 original (RFC 793) and decades of corrections.
 
 ### Connection setup and teardown
 
@@ -140,7 +140,7 @@ sudo tcpdump -nn port 53      # watch DNS over both transports
 ## References
 
 - [RFC 768: User Datagram Protocol](https://www.rfc-editor.org/rfc/rfc768)
-- [RFC 793: Transmission Control Protocol](https://www.rfc-editor.org/rfc/rfc793)
+- [RFC 9293: Transmission Control Protocol](https://www.rfc-editor.org/rfc/rfc9293)
 - [RFC 5681: TCP Congestion Control](https://www.rfc-editor.org/rfc/rfc5681)
 - [RFC 6298: Computing TCP's Retransmission Timer](https://www.rfc-editor.org/rfc/rfc6298)
 - [RFC 9000: QUIC](https://www.rfc-editor.org/rfc/rfc9000)
