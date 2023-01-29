@@ -1,0 +1,713 @@
+---
+title: "Micro-Frontends Architecture: Composition, Isolation, and Delivery"
+description: "When micro-frontends pay off, how composition and isolation actually work at runtime — Module Federation, Web Components, edge fragments — and the failure modes you have to plan for before splitting your frontend."
+date: 2023-01-29
+tags: [frontend, architecture, patterns, "system-design", cicd]
+---
+# Micro-Frontends Architecture: Composition, Isolation, and Delivery
+
+Micro-frontends extend the microservice idea to the browser: independently built and deployed UI units that compose into one product. The pattern was named in the [ThoughtWorks Tech Radar in late 2016](https://www.thoughtworks.com/radar/techniques/micro-frontends) and popularised by [Michael Geers' micro-frontends.org](https://micro-frontends.org/) (started March 2017) and [Cam Jackson's June 2019 article on martinfowler.com](https://martinfowler.com/articles/micro-frontends.html).
+
+This note covers when to split a frontend, where to draw the seams, and what the split costs at runtime. The short version: micro-frontends are an organisational decision first. They earn their complexity only when several teams need independent release cadences on one product surface, and even then a modular monolith with strong package boundaries often beats the "distributed monolith" that a half-done split produces.
+
+## When micro-frontends actually earn their cost
+
+> [!IMPORTANT]
+> A modular monolith with disciplined ownership settles most "we should do micro-frontends" conversations. Reach for the real pattern when org reality forces it, not the other way around.
+
+Pick micro-frontends only when most of the following hold:
+
+- **3+ teams** each need their own release cadence on the same product surface, and feature work is currently bottlenecked on a shared release train.
+- **Stable domain seams.** The split lines come from the product, not from the framework. If the seam moves every quarter, the integration tax dominates.
+- **CI/CD maturity.** You already have contract testing, canary, and observability. Without these, micro-frontends just multiply outages.
+- **Long-lived surface.** The cost of building shells, registries, and shared infra only amortises over years.
+
+The opposite signals are equally clear. A single team, an unstable domain model, missing canary infrastructure, or a need for tight cross-feature interactions are all reasons to keep one app and invest in module boundaries first.
+
+```mermaid
+%% Diagram: Monolith vs Micro-Frontends — coupling and ownership boundaries
+%% Type: flowchart
+%%{init: {'htmlLabels': false}}%%
+flowchart TB
+    subgraph mono["Frontend Monolith"]
+        direction TB
+        repo[Single Repo\nSingle Build]
+        dep[Shared Runtime\nDependencies]
+        rel[Coordinated\nRelease Train]
+        repo --> dep --> rel
+    end
+
+    subgraph mfe["Micro-Frontend Composition"]
+        direction TB
+        shell[Shell or\nEdge Composer]
+        mA[Catalog\nTeam A · React]
+        mB[Cart\nTeam B · Vue]
+        mC[Checkout\nTeam C · Svelte]
+        shell --> mA
+        shell --> mB
+        shell --> mC
+    end
+
+    mono ~~~ mfe
+```
+
+*Monoliths share a runtime, build, and release train; micro-frontends trade that uniformity for team-scoped autonomy at the cost of an integration layer.*
+
+## Mental model: a stack of three boundaries
+
+Every concrete micro-frontend setup is a choice across three independent boundaries. Confusing them is the most common source of design churn.
+
+| Boundary | Question | Typical answers |
+| --- | --- | --- |
+| **Decomposition** | What is a unit? | Page, route segment, or in-page widget |
+| **Composition** | Where are units assembled? | Build time, server, edge, or browser |
+| **Integration** | How do units share runtime? | Iframes, Web Components, Module Federation, ESM imports |
+
+A "page-per-team, edge-composed, Web-Components integration" stack and a "widget-per-team, browser-composed, Module Federation integration" stack are both valid micro-frontend architectures with very different trade-off profiles. Pick one boundary at a time.
+
+### Build-time integration is the obvious wrong answer
+
+The cheapest-looking technique — and the one most teams reach for first — is to publish each MFE as an npm package and `npm install` them into a container application that builds a single bundle. Cam Jackson's original article [advises against it](https://martinfowler.com/articles/micro-frontends.html#Build-timeIntegration), and it is how you ship a distributed monolith: every MFE change forces a container re-release, the integration bug surface is identical to a modular monolith, and "independent deployment" becomes a CI talking point rather than reality. Use build-time linking only as a stepping stone (e.g., a shared design system shipped from one repo to many) — never as the integration seam between teams.
+
+## Where assembly happens at run time
+
+The location of assembly drives almost every other property — caching, latency, isolation, SEO, and team ergonomics. Once you have ruled out build-time integration, the live choice is between three run-time composition tiers.
+
+```mermaid
+%% Diagram: Build-time vs run-time composition (client / server / edge)
+%% Type: flowchart
+%%{init: {'htmlLabels': false}}%%
+flowchart TB
+    user((User Request))
+
+    subgraph buildtime["Build-Time Integration (anti-pattern at scale)"]
+        direction TB
+        bt[Container app installs each MFE\nas an npm dependency]
+        bt --> single[Single bundle ·\nCoordinated release train]
+    end
+
+    subgraph runtime["Run-Time Composition"]
+        direction TB
+        subgraph client["Client-Side"]
+            direction TB
+            b[Browser Shell]
+            b --> mf[Module Federation /\nNative Federation]
+            b --> wc[Web Components]
+            b --> ifr[Iframes]
+        end
+
+        subgraph server["Server-Side"]
+            direction TB
+            origin[Origin Server]
+            origin --> ssr[SSR Framework\nNext.js / Nuxt]
+            origin --> ssi[SSI · Tailor · Podium]
+        end
+
+        subgraph edge["Edge-Side"]
+            direction TB
+            cdn[CDN PoP]
+            cdn --> hr[HTMLRewriter Workers]
+            cdn --> esi[ESI 1.0 Note]
+            cdn --> wf[Fragment Piercing]
+        end
+    end
+
+    user --> buildtime
+    user --> runtime
+```
+
+*Build-time integration collapses to a coordinated release train; the three run-time tiers — client, origin, and edge — each fix the cache shape, SEO story, and how teams share runtime.*
+
+| Strategy | Assembly point | Dominant techniques | When it fits |
+| --- | --- | --- | --- |
+| **Client-side** | Browser | [Module Federation](https://webpack.js.org/concepts/module-federation/), [Native Federation](https://www.angulararchitects.io/blog/announcing-native-federation-1-0/), [Web Components](https://developer.mozilla.org/en-US/docs/Web/API/Web_components), [single-spa](https://single-spa.js.org/), iframes | SPA-like products with rich shared interactivity and authenticated state |
+| **Server-side** | Origin | SSR frameworks ([Next.js](https://nextjs.org/), [Nuxt](https://nuxt.com/)), [Podium](https://podium-lib.io/), [Tailor](https://github.com/zalando/tailor) (archived 2022) | SEO-critical, cacheable surfaces where you want HTML out of the door fast |
+| **Edge-side** | CDN PoP | [Cloudflare Workers + HTMLRewriter](https://developers.cloudflare.com/workers/runtime-apis/html-rewriter/), [ESI 1.0](https://www.w3.org/TR/esi-lang/), [fragment piercing](https://blog.cloudflare.com/fragment-piercing/) | Global audience, per-fragment caching, incremental migration of legacy apps |
+
+You will often combine two — for example, edge composition for the public, cacheable shell and client-side composition for the authenticated dashboard inside it. What you almost never want is to mix all three for a single page, because each layer adds its own debug surface.
+
+## Integration techniques in depth
+
+### Iframes — strongest isolation, weakest UX
+
+The iframe is the only browser primitive with a hard boundary on JavaScript, CSS, storage partitions (since [third-party storage partitioning](https://developer.mozilla.org/en-US/docs/Web/Privacy/State_Partitioning)), and origin. That isolation is exactly why they are still the right answer for embedding **untrusted** content (third-party widgets) or wrapping a legacy app you cannot otherwise touch. Communication is `postMessage`-only, and you pay a real cost in layout (no shared scrollbars, no shared focus model, accessibility tools have to walk the frame tree).
+
+```html title="iframe-shell.html"
+<main class="app-shell">
+  <iframe
+    src="https://catalog.example.com/embed"
+    title="Product catalog"
+    referrerpolicy="strict-origin-when-cross-origin"
+    sandbox="allow-scripts allow-forms allow-same-origin"
+    loading="lazy"
+  ></iframe>
+</main>
+<script type="module">
+  window.addEventListener("message", (event) => {
+    if (event.origin !== "https://catalog.example.com") return
+    if (event.data?.type === "ADD_TO_CART") {
+      // bridge into the host app
+    }
+  })
+</script>
+```
+
+Use iframes when you need a sandbox; do not use them when the only complaint is "we can't agree on a CSS reset." The accessibility, focus management, and routing penalties are real and survive every workaround.
+
+### Web Components — the framework-neutral interface
+
+Custom Elements and Shadow DOM are W3C/WHATWG standards designed to encapsulate styles and behaviour while behaving like a regular DOM element. They are the natural neutral interface between teams that have already chosen different frameworks.
+
+```javascript title="product-card.js"
+class ProductCard extends HTMLElement {
+  static formAssociated = true
+
+  constructor() {
+    super()
+    this.internals = this.attachInternals()
+    this.attachShadow({ mode: "open", delegatesFocus: true })
+  }
+
+  connectedCallback() {
+    const title = this.getAttribute("title") ?? ""
+    const price = this.getAttribute("price") ?? ""
+    this.shadowRoot.innerHTML = `
+      <style>
+        :host { display: block; }
+        button { font: inherit; }
+      </style>
+      <article>
+        <h3></h3>
+        <p></p>
+        <button type="button">Add to cart</button>
+      </article>
+    `
+    // textContent, not interpolation: attribute values must never be parsed as HTML
+    this.shadowRoot.querySelector("h3").textContent = title
+    this.shadowRoot.querySelector("p").textContent = `$${price}`
+    this.shadowRoot.querySelector("button").addEventListener("click", () => {
+      this.dispatchEvent(
+        new CustomEvent("add-to-cart", {
+          detail: { productId: this.getAttribute("product-id") },
+          bubbles: true,
+          composed: true, // also escapes any enclosing shadow root
+        }),
+      )
+    })
+  }
+}
+
+customElements.define("product-card", ProductCard)
+```
+
+Three things bite teams that adopt this naively, and all three have well-documented mitigations:
+
+- **Events do not cross shadow boundaries by default.** Set `composed: true` on a `CustomEvent` dispatched from inside a shadow tree (or from an element nested in someone else's), or it stops at the shadow root and never reaches React/Vue listeners outside.
+- **ARIA cannot reference IDs across shadow roots.** `aria-labelledby` and `aria-describedby` are scoped to the same root, which breaks the standard "label outside, control inside" pattern. Nolan Lawson's [shadow DOM and accessibility writeup](https://nolanlawson.com/2022/11/28/shadow-dom-and-accessibility-the-trouble-with-aria/) catalogues the live bug. Use [`ElementInternals.ariaLabel`](https://developer.mozilla.org/en-US/docs/Web/API/ElementInternals#instance_properties_relating_to_aria) or duplicate the label inside the shadow root.
+- **Focus and forms need explicit opt-in.** `attachShadow({ delegatesFocus: true })` forwards focus from the host to the first focusable child. `static formAssociated = true` plus [`ElementInternals.setFormValue`](https://developer.mozilla.org/en-US/docs/Web/API/ElementInternals/setFormValue) is what enrols a custom element in native form submission and validation.
+
+If your app already lives in a single framework, native components in that framework usually beat Web Components on ergonomics. The pattern earns its complexity when teams genuinely use different frameworks or when you ship a third-party widget that has to drop into anyone's stack.
+
+### Module Federation — runtime code sharing for SPAs
+
+[Module Federation](https://webpack.js.org/concepts/module-federation/) shipped in Webpack 5 (2020). A **host** declares **remotes** that expose modules through a `remoteEntry.js` container, and both sides declare a **shared** scope so common dependencies (React, Vue, the design system) load exactly once at runtime.
+
+```javascript title="webpack.config.js (host)"
+const { ModuleFederationPlugin } = require("webpack").container
+
+module.exports = {
+  output: { uniqueName: "shell" },
+  plugins: [
+    new ModuleFederationPlugin({
+      name: "shell",
+      remotes: {
+        catalog: "catalog@https://cdn.example.com/catalog/remoteEntry.js",
+        cart: "cart@https://cdn.example.com/cart/remoteEntry.js",
+      },
+      shared: {
+        react: { singleton: true, requiredVersion: "^18.2.0" },
+        "react-dom": { singleton: true, requiredVersion: "^18.2.0" },
+      },
+    }),
+  ],
+}
+```
+
+```javascript title="webpack.config.js (catalog remote)"
+const { ModuleFederationPlugin } = require("webpack").container
+
+module.exports = {
+  output: { uniqueName: "catalog" },
+  plugins: [
+    new ModuleFederationPlugin({
+      name: "catalog",
+      filename: "remoteEntry.js",
+      exposes: { "./ProductList": "./src/ProductList" },
+      shared: {
+        react: { singleton: true, requiredVersion: "^18.2.0" },
+        "react-dom": { singleton: true, requiredVersion: "^18.2.0" },
+      },
+    }),
+  ],
+}
+```
+
+```jsx title="App.jsx (host)"
+import React, { Suspense, lazy } from "react"
+const ProductList = lazy(() => import("catalog/ProductList"))
+
+export default function App() {
+  return (
+    <Suspense fallback={<p>Loading…</p>}>
+      <ProductList />
+    </Suspense>
+  )
+}
+```
+
+One setup trap: a host that imports a shared dependency synchronously at its entry point fails with [`Shared module is not available for eager consumption`](https://webpack.js.org/concepts/module-federation/#troubleshooting). The usual fix is an asynchronous boundary, where the entry file does nothing but `import("./bootstrap")`.
+
+The runtime contract is the part teams under-invest in.
+
+```mermaid
+%% Diagram: Module Federation runtime — host loads remote with shared singleton negotiation
+%% Type: sequence
+%%{init: {'htmlLabels': false}}%%
+sequenceDiagram
+    autonumber
+    participant U as User
+    participant Host as Host App (shell)
+    participant Remote as remoteEntry.js
+    participant Share as Shared Scope
+    participant CDN as CDN / Origin
+
+    U->>Host: Navigate to /catalog
+    Host->>Host: React.lazy(() => import("catalog/ProductList"))
+    Host->>CDN: GET catalog/remoteEntry.js
+    CDN-->>Host: Container entry script
+    Host->>Share: Register react@18.2 (singleton)
+    Host->>Remote: init(sharedScope)
+    Remote->>Share: Register react@18.1 (singleton)
+    Share-->>Remote: Highest version wins, use 18.2
+    Remote-->>Host: Module factory for ./ProductList
+    Host-->>U: Render with one shared React instance
+```
+
+*With `singleton: true`, the highest available version is used; a consumer whose `requiredVersion` it does not satisfy logs a warning, or throws if `strictVersion` is also set.*
+
+The official [`shared` configuration reference](https://webpack.js.org/plugins/module-federation-plugin/#sharing-hints) is non-negotiable reading: `singleton: true` enforces one instance, `requiredVersion` drives semver compatibility, and `strictVersion: true` upgrades version mismatches from a console warning to a runtime error. Without `singleton`, you can quietly ship two copies of React and break every hook that relies on module-scoped context.
+
+> [!WARNING]
+> Hooks, React Context, Redux, and i18n libraries all silently break when two copies of their module load. Always mark the framework, the design system runtime, and any context-bearing library as `singleton: true`. Anything stateless (e.g. lodash) can stay non-singleton to allow per-MFE versioning.
+
+[**Native Federation**](https://www.angulararchitects.io/blog/announcing-native-federation-1-0/), introduced by Manfred Steyer, is the bundler-agnostic cousin: same mental model, but the wire format is plain ECMAScript Modules orchestrated by [import maps](https://html.spec.whatwg.org/multipage/webappapis.html#import-maps). It integrates with the Angular CLI through `@angular-architects/native-federation` and can be used with Vite. Use it when you want the federation pattern without coupling production to Webpack-family tooling.
+
+### Import maps and single-spa — the standards-based path
+
+Import maps are part of the [WHATWG HTML specification](https://html.spec.whatwg.org/multipage/webappapis.html#import-maps), supported natively in Chrome 89 and Firefox 108 but not yet in a stable Safari, so production use still needs a shim such as `es-module-shims` or SystemJS. They map bare specifiers to URLs, which is enough to load and version micro-frontends without any bundler runtime.
+
+```html title="index.html (root config)"
+<script type="importmap">
+  {
+    "imports": {
+      "@app/catalog": "https://cdn.example.com/catalog/v3.4.0/index.js",
+      "@app/cart": "https://cdn.example.com/cart/v1.9.2/index.js",
+      "react": "https://esm.sh/react@18.2.0",
+      "react-dom/client": "https://esm.sh/react-dom@18.2.0/client"
+    }
+  }
+</script>
+```
+
+[single-spa](https://single-spa.js.org/) is the most common orchestrator on top of this. A root config registers each MFE with an `activeWhen` route predicate and a loader; single-spa drives a `bootstrap → mount → unmount` lifecycle (each phase returns a Promise) on every route change. The optional `unload` only fires when you explicitly call [`unloadApplication`](https://single-spa.js.org/docs/api/#unloadapplication) — it resets the registered MFE to `NOT_LOADED` so the next mount re-runs `bootstrap`. Treat it as a hot-reload primitive, not as part of the steady-state route flow.
+
+```javascript title="root-config.js"
+import { registerApplication, start } from "single-spa"
+
+registerApplication({
+  name: "@app/catalog",
+  app: () => import("@app/catalog"),
+  // a "/" prefix would match every route, so the home page needs an exact check
+  activeWhen: ["/catalog", (location) => location.pathname === "/"],
+})
+
+registerApplication({
+  name: "@app/cart",
+  app: () => import("@app/cart"),
+  activeWhen: ["/cart"],
+})
+
+start()
+```
+
+The [single-spa recommended setup](https://single-spa.js.org/docs/recommended-setup/) pairs import maps with [`import-map-overrides`](https://github.com/single-spa/import-map-overrides) so engineers can point a single MFE specifier at a local dev server while the rest of the app continues to load production builds. That workflow alone justifies the import-map approach for many teams.
+
+The split versus Module Federation is real:
+
+| Concern | Module Federation | Import maps + single-spa |
+| --- | --- | --- |
+| Browser support | Any (bundler ships runtime) | Chrome, Edge and Firefox natively; Safari and older browsers need SystemJS / `es-module-shims` |
+| Shared deps | Negotiated via `shared` scope, semver, singleton | Whatever you put in the import map (no negotiation) |
+| Build output | Container entry + chunks | Plain ESM modules |
+| Type safety across boundary | Manual or build-time codegen | Manual or build-time codegen |
+| Runtime debug tools | Browser DevTools sources / network | Browser DevTools sources / network |
+
+Use Module Federation when you need versioned, negotiated sharing of stateful libraries. Use import maps + single-spa when standards-only delivery and a thinner runtime are worth giving up automatic version negotiation.
+
+### Edge composition with Cloudflare Workers and HTMLRewriter
+
+[Cloudflare's `HTMLRewriter`](https://developers.cloudflare.com/workers/runtime-apis/html-rewriter/) is a streaming HTML parser based on Cloudflare's `lol-html`. It walks the document chunk by chunk and lets handlers transform elements as they pass — without ever buffering the full document — which is what makes it appropriate for assembling pages at the edge without sacrificing TTFB.
+
+```javascript title="worker.js"
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url)
+    const shell = await fetch(`${env.SHELL_ORIGIN}${url.pathname}`, request)
+
+    const fetchFragment = (origin) =>
+      fetch(`${origin}${url.pathname}`, { headers: request.headers })
+
+    return new HTMLRewriter()
+      .on('fragment[name="header"]', {
+        async element(el) {
+          el.replace(await (await fetchFragment(env.HEADER_ORIGIN)).text(), { html: true })
+        },
+      })
+      .on('fragment[name="catalog"]', {
+        async element(el) {
+          el.replace(await (await fetchFragment(env.CATALOG_ORIGIN)).text(), { html: true })
+        },
+      })
+      .transform(shell)
+  },
+}
+```
+
+Two operational details matter for production:
+
+- **Buffered replace.** `replace`, `append`, and `prepend` take strings, so read each fragment fully with `await response.text()` before inserting it. Keep fragments small, because every buffered fragment delays the bytes behind it.
+- **Failure handling.** If a handler throws, parsing halts immediately, the transformed body errors, and any partial response is truncated. There is no retry at this layer. Wrap fragment fetches in `try/catch` and fall back to either a placeholder element or the cached previous version of the fragment.
+
+The CSS-selector dialect supports most useful patterns (`E F`, `E > F`, attribute selectors) but [omits some pseudo-selectors](https://developers.cloudflare.com/workers/runtime-apis/html-rewriter/#selectors) like `:last-child`. Plan placeholder element shapes accordingly.
+
+[**ESI 1.0**](https://www.w3.org/TR/esi-lang/) is the older, declarative cousin — submitted to the W3C as a Note in August 2001 by Akamai, Oracle, and others, and never promoted to a formal Recommendation. It still works on [Akamai](https://techdocs.akamai.com/property-mgr/docs/esi-edge-side-includes), [Fastly via VCL](https://www.fastly.com/blog/using-esi-part-1-simple-edge-side-include), and [Varnish](https://varnish-cache.org/), but vendor support diverges in subtle ways. You can also [implement `<esi:include/>` parsing inside a Cloudflare Worker](https://blog.cloudflare.com/edge-side-includes-with-cloudflare-workers). Reach for ESI when you are already on a CDN that supports it well and the assembly is a static include shape; reach for HTMLRewriter or fragment piercing when you need conditional logic, parallel fetches, or streaming.
+
+### Fragment piercing — incrementally migrating a legacy SPA
+
+Cloudflare's [fragment piercing](https://blog.cloudflare.com/fragment-piercing/) pattern targets the hardest starting point: a large client-rendered app that you cannot rewrite in one go. The mechanism: render new fragments at the **top of the DOM** so they are interactive at first paint; once the legacy SPA hydrates, **pierce** the fragment by moving its DOM node into a `<piercing-fragment-outlet>` element inside the legacy shell. Layout, focus, form state, and text selection are preserved during the move.
+
+```mermaid
+%% Diagram: Fragment piercing — incrementally migrate a legacy SPA via edge fragments
+%% Type: sequence
+%%{init: {'htmlLabels': false}}%%
+sequenceDiagram
+    autonumber
+    participant U as User
+    participant Edge as Edge Worker (Gateway)
+    participant Legacy as Legacy SPA (origin)
+    participant Frag as New Fragment (origin)
+
+    U->>Edge: GET /account
+    Edge->>Legacy: Fetch shell HTML
+    Edge->>Frag: Fetch new fragment HTML in parallel
+    Frag-->>Edge: SSR fragment (interactive at first paint)
+    Legacy-->>Edge: Shell HTML
+    Edge-->>U: Stream shell + fragment at top of DOM
+    Note over U: Fragment is interactive immediately
+    U->>U: Legacy SPA hydrates
+    U->>U: Pierce: move fragment node into\n<piercing-fragment-outlet>
+    Note over U: No layout shift · focus and form state preserved
+```
+
+*Fragment piercing lets you ship a new MFE inside a legacy SPA without rewriting the shell or paying a hydration tax on the new code path.*
+
+Cloudflare published the technique in November 2022 with an open-source [demo application](https://github.com/cloudflare/workers-web-experiments/tree/main/productivity-suite) built on Workers. Treat it as a reference implementation rather than a packaged library. If you are migrating a large client-rendered legacy app, it is a path with a small blast radius.
+
+## Independent deployment in practice
+
+"Independent deployment" is the hardest property to actually achieve, and the one most commonly faked. It means each MFE has its own pipeline that can ship to production without coordinating with peer teams, **and** the integration layer can survive any one MFE being broken.
+
+```mermaid
+%% Diagram: Independent CI/CD pipelines per micro-frontend
+%% Type: flowchart
+%%{init: {'htmlLabels': false}}%%
+flowchart TB
+    subgraph teamA["Team A · Catalog"]
+        direction TB
+        a1[PR Merged] --> a2[Build]
+        a2 --> a3[Contract Tests]
+        a3 --> a4[Canary 5%]
+        a4 --> a5[Promote 100%]
+    end
+
+    subgraph teamB["Team B · Cart"]
+        direction TB
+        b1[PR Merged] --> b2[Build]
+        b2 --> b3[Contract Tests]
+        b3 --> b4[Canary 5%]
+        b4 --> b5[Promote 100%]
+    end
+
+    subgraph teamC["Team C · Checkout"]
+        direction TB
+        c1[PR Merged] --> c2[Build]
+        c2 --> c3[Contract Tests]
+        c3 --> c4[Canary 5%]
+        c4 --> c5[Promote 100%]
+    end
+
+    reg[(Manifest / Import Map\nor MF Registry)]
+    a5 --> reg
+    b5 --> reg
+    c5 --> reg
+    reg --> shell[Shell pulls latest\nat next request]
+```
+
+*Each team owns its own pipeline; releases land in a shared manifest or registry that the shell or edge composer reads at request time.*
+
+What this requires beyond "team has a CI job":
+
+- **A registry that is the source of truth.** An import map, a JSON manifest, or a database row keyed by environment. The shell reads it at request time. Promotion is updating the registry, not redeploying the shell.
+- **Contract tests at the boundary.** Schema and event contracts are negotiated; consumer-driven contracts (e.g. [Pact](https://pact.io/)) catch breaking changes before promotion. Visual diffing on the seam (e.g. [Chromatic](https://www.chromatic.com/), Percy) catches the rest.
+- **Canary at the registry layer.** Promote 1%, then 5%, then 100% of traffic to the new version by writing two registry entries and using a header or cookie to pick. This is dramatically cheaper than canarying the whole shell.
+- **Per-MFE error isolation.** Catch boot and runtime errors per MFE and render a fallback. A crashed cart MFE must never blank the entire dashboard.
+- **Per-fragment performance budget.** Each MFE owns a JS payload, [LCP](https://web.dev/articles/lcp), and [INP](https://web.dev/articles/inp) budget enforced in CI; the shell composes a global budget on top. Without per-fragment budgets, the page payload drifts upward by whichever team merged last.
+
+```javascript title="error-boundary.tsx"
+class MfeErrorBoundary extends React.Component {
+  state = { failed: false }
+  static getDerivedStateFromError() { return { failed: true } }
+  componentDidCatch(error, info) {
+    telemetry.recordMfeFailure(this.props.name, error, info)
+  }
+  render() {
+    if (this.state.failed) return <FallbackTile name={this.props.name} />
+    return this.props.children
+  }
+}
+```
+
+### Repository strategy: monorepo or polyrepo
+
+Both work. The choice usually mirrors how the org actually builds software, not what is best in theory.
+
+| Property | Monorepo (Nx, Turborepo, Bazel) | Polyrepo |
+| --- | --- | --- |
+| Atomic cross-cutting changes | Easy | Each repo, separately |
+| Shared lint / tsconfig / DX tooling | Trivial | Duplicated or templated |
+| Build cache and selective build | First-class with the right tool | Per-repo only |
+| True team independence | Soft — root tooling is shared | Hard — each repo is sovereign |
+| Onboarding new team | Need to teach the monorepo tools | Their own repo, their rules |
+
+In an MFE world, the monorepo argument is strongest when you can keep selective builds honest (Nx affected, Turborepo filters) — otherwise every PR triggers every pipeline and "independent deployment" is theatre.
+
+## State, routing, and other cross-cutting concerns
+
+The hardest design work in micro-frontends is keeping the seams from leaking back into a coupling problem.
+
+### State management — local first, then URL, then events
+
+Adopt a hierarchy and resist the urge to skip up the chain:
+
+1. **Local state per MFE.** Each MFE owns its model and its server cache (TanStack Query, RTK Query, Apollo). This is the boring answer and usually the right one.
+2. **URL as cross-MFE state.** Search filters, selected tab, modal-open flags. The URL is the only state primitive that is shareable, bookmarkable, and free of dependency on a runtime store.
+3. **Custom events for ephemeral coupling.** "Item added to cart" is a fact that happened; the cart MFE listens, the toast MFE listens. If you dispatch through the DOM from inside a shadow tree, use `composed: true` so events cross the boundary; an in-memory bus like the one below does not need it.
+4. **Shared store as a last resort.** Authentication, feature flags, and the design system theme are fair game. Treat the store contract as a long-lived API: version it, evolve it additively, never breaking-change it.
+
+```javascript title="event-bus.js"
+const bus = new EventTarget()
+export const emit = (type, detail) =>
+  bus.dispatchEvent(new CustomEvent(type, { detail }))
+export const on = (type, handler) => {
+  const listener = (e) => handler(e.detail)
+  bus.addEventListener(type, listener)
+  return () => bus.removeEventListener(type, listener)
+}
+```
+
+```mermaid
+%% Diagram: Cross-MFE communication hierarchy — local first, then URL, then events, store as last resort
+%% Type: flowchart
+%%{init: {'htmlLabels': false}}%%
+flowchart TB
+    a[MFE A · Catalog]
+    b[MFE B · Cart]
+    c[MFE C · Checkout]
+    d[MFE D · Recommendations]
+
+    subgraph local["1 · Local state (per MFE)"]
+        direction LR
+        la[State + server cache]
+    end
+
+    subgraph url["2 · URL as cross-MFE state"]
+        direction LR
+        lu[Filters · Tabs · Modal flags]
+    end
+
+    subgraph events["3 · Custom events"]
+        direction LR
+        bus[(EventTarget bus)]
+    end
+
+    subgraph store["4 · Shared store (last resort)"]
+        direction LR
+        ss[Auth · Theme · Feature flags]
+    end
+
+    a --> la
+    b --> la
+    c --> la
+    d --> la
+
+    a -. reads/writes .-> lu
+    b -. reads/writes .-> lu
+    c -. reads/writes .-> lu
+
+    a -- emit --> bus
+    bus -- listen --> b
+    bus -- listen --> d
+
+    a --> ss
+    b --> ss
+    c --> ss
+    d --> ss
+```
+
+*Resist the shared store. Local state covers most cases, the URL and events cover most of the rest, and a shared store tends to age into a coupling problem.*
+
+### Routing — global shell, local detail
+
+Two patterns dominate, and they correspond to the composition strategy:
+
+- **Client-composed apps** use a global router in the shell that mounts/unmounts MFEs based on top-level routes; each MFE owns its nested routes. single-spa's `activeWhen` is the canonical implementation.
+- **Server- or edge-composed apps** rely on the server/edge to map URL → fragment set; the shell almost has no router at all. Each navigation is a network round-trip, but each fragment is independently cacheable.
+
+The footgun in client composition is back-button correctness. When MFEs each call `history.pushState`, you can end up with a history stack that no single MFE knows how to interpret. Standardise on either an event-based "navigate to URL" intent that the shell owns, or single-spa's [reroute](https://single-spa.js.org/docs/api/#triggerappchange) flow.
+
+### Shared design system, auth, and telemetry
+
+These three are the cross-cutting concerns that, if you do not solve them, will reinstate the very monolith the split was meant to escape.
+
+- **Design system.** Ship as Web Components, a `singleton: true` runtime in MF, or a versioned static asset on a CDN that everyone consumes. The smell to avoid is each MFE bundling its own copy of `@design-system/*` at different versions — a 250 KB problem multiplied by N.
+- **Auth.** A shell-owned auth boundary that fetches the session once and exposes it via a shared store, custom event, or response header. MFEs treat auth as read-only state.
+- **Telemetry.** Standardise on one tracing format (W3C [traceparent](https://www.w3.org/TR/trace-context/)) and one error reporting target. Tag every event with `mfe_name` and `mfe_version` so you can attribute regressions.
+
+### CSS isolation — pick one strategy and enforce it
+
+CSS bleed across MFEs is the most common "small" bug that ages into a major rewrite. Pick one of these and codify it in the integration contract:
+
+| Strategy | Mechanism | Cost |
+| --- | --- | --- |
+| **Shadow DOM** | Hard browser-enforced boundary inside Web Components | Strongest isolation; constraints around ARIA / forms / global theming variables (use CSS custom properties to bridge) |
+| **CSS Modules / scoped names** | Build-time hashing (CSS Modules, vanilla-extract, Linaria, CSS-in-JS) | Cheap, framework-agnostic at the source; relies on every MFE actually using it |
+| **Class-name namespace prefixes** | Convention (`.cart-*`, `.catalog-*`) enforced by lint | Lowest tooling cost; one missing prefix and the bleed is back |
+| **iframes** | Cross-document boundary | Total isolation; loses shared scrollbars, focus, and fluid layout |
+
+The design system sits above all of these — its CSS lives in one bundle, exposed via a shared singleton or a published static asset, and consumed by every MFE. A `singleton: true` design-system runtime under Module Federation is the practical default; for standards-based stacks, a versioned import-map entry that pins the design-system stylesheet works equivalently.
+
+## Adjacent patterns: when you do not actually need MFEs
+
+Several patterns capture the organisational and performance wins MFEs were meant to deliver, often at a fraction of the integration cost. Evaluate them before committing.
+
+| Pattern | Captures | Trade-off |
+| --- | --- | --- |
+| **Modular monolith** with strict package boundaries | Code ownership, selective build via Nx / Turborepo affected | One repo, one runtime, one release train |
+| **React Server Components** ([RSC](https://legacy.reactjs.org/blog/2020/12/21/data-fetching-with-react-server-components.html), still experimental) | Per-route server rendering, near-zero client JS for non-interactive surfaces, server-only data access | Single deployable; team independence still comes from package boundaries, not runtime split |
+| **Islands architecture** ([Astro Islands](https://docs.astro.build/en/concepts/islands/), [Qwik resumability](https://qwik.builder.io/docs/concepts/resumable/)) | Per-component JS budget, per-island hydration timing, content-first delivery | Strong perf story, but assumes one app and one team for the orchestration layer |
+| **Multi-zone routing** ([Next.js Multi-Zones](https://nextjs.org/docs/app/guides/multi-zones)) | Each zone deploys independently behind a single domain via path rewrites | Coarse-grained — the unit is a whole app, not a fragment; cross-zone navigation is a hard reload |
+
+In most cases a modular monolith plus RSC or islands closes the perf and ownership gaps without a registry, a shell, or a federation runtime. Reach for true MFEs only when the org argument — multiple teams, independent release cadence, stable seams — survives that comparison. Also distinguish **micro-frontends** (independent UI modules composed into a single product) from **microsites** (small, standalone websites built for a specific campaign, topic, or product — closer to multi-zone or separate-origin deployments).
+
+## Choosing the strategy
+
+```mermaid
+%% Diagram: Composition decision tree — pick strategy from primary constraint
+%% Type: flowchart
+%%{init: {'htmlLabels': false}}%%
+flowchart TB
+    start([Need to split a frontend])
+    q1{One team and\none product?}
+    q2{SEO and TTFB\nare top priority?}
+    q3{Need legacy\nor untrusted\nisolation?}
+    q4{Global audience\nand cacheable\nfragments?}
+    q5{Heavy interactive\nshared state?}
+
+    mod[Modular monolith\nNo MFE]
+    iframe[Iframes\nor sandboxed\nWeb Components]
+    edge[Edge composition\nWorkers · ESI · Fragment piercing]
+    server[Server composition\nSSR · Tailor · Podium]
+    client[Client composition\nModule Federation ·\nNative Federation · single-spa]
+
+    start --> q1
+    q1 -- yes --> mod
+    q1 -- no --> q3
+    q3 -- yes --> iframe
+    q3 -- no --> q2
+    q2 -- yes --> q4
+    q4 -- yes --> edge
+    q4 -- no --> server
+    q2 -- no --> q5
+    q5 -- yes --> client
+    q5 -- no --> server
+```
+
+*Start from the binding constraint — single team, isolation, SEO, global cacheability, or shared interactivity — and let it pick the strategy.*
+
+The decision rarely flows top-down from a clean blank slate. More often it works backwards from a constraint:
+
+- **One team, one product.** Modular monolith. Skip MFEs.
+- **Need to embed untrusted content or a legacy app you cannot touch.** Iframes or sandboxed Web Components.
+- **SEO and TTFB are top priority, content is largely cacheable, audience is global.** Edge composition (Workers + HTMLRewriter, or fragment piercing).
+- **SEO and TTFB are top priority, but content is personalised.** Server composition (SSR, with [Podium](https://podium-lib.io/) for fragments; [Tailor](https://github.com/zalando/tailor) is archived).
+- **SPA-like product, multiple teams, heavy shared interactivity, authenticated users.** Client composition (Module Federation, Native Federation, or import maps + single-spa).
+- **Migrating a legacy CSR app one surface at a time.** Fragment piercing.
+
+## Failure modes and anti-patterns
+
+The pattern collects failure modes the way microservices did a decade ago. The ones that come up most in production are:
+
+> [!CAUTION]
+> The biggest risk is shipping a **distributed monolith**: you pay every cost of micro-frontends and get none of the autonomy. Every cross-cutting change still requires every team to redeploy in lockstep, only now also across N pipelines instead of one.
+
+- **Distributed monolith.** Releases coordinate across MFEs anyway. Cause: leaky shared types, shared runtime state, or coupled features. Fix: redraw seams along stable product boundaries; make the integration layer a real API.
+- **Mega frontend.** One MFE balloons into "everything except auth." Cause: easiest place to add the next feature. Fix: enforce size and ownership budgets in CI; split when an MFE has more than one team.
+- **Knot frontend.** N×N cross-MFE messaging. Cause: skipping URL/event hierarchy and reaching for a shared store. Fix: re-route ephemeral coupling through events, persistent coupling through the URL.
+- **Golden hammer.** Every project is now a micro-frontend, including the marketing site. Cause: org-level momentum. Fix: a written checklist (the criteria at the top of this article) gating new MFE projects.
+- **Dependency multiplication.** Production payload is dominated by duplicate copies of React, the design system, and a logging client. Cause: not marking shared deps as singletons or not externalising them in import maps. Fix: enforce a singleton list in CI; report duplicate copies via a bundle analyzer.
+- **No CI/CD.** Independent deployment is aspirational; in practice everything ships from a Friday release branch. The fix is the boring one — invest in pipelines before the split, not after.
+
+## Production lessons worth borrowing
+
+Two public write-ups are worth reading in full because they show both sides of the decision:
+
+- **[DAZN's micro-frontend infrastructure](https://medium.com/dazn-tech/how-dazn-manages-micro-frontend-infrastructure-f045d7c634c2)** is built around a custom `Bootstrap` loader that picks which "chapter" (section of the site) to load, injects it, and gives it shared APIs for user information and navigation. A platform team (Core Services) owns it, and has used chaos testing (`chaos-squirrel`) and fire drills to learn how those services behave and fail under pressure.
+- **[Zalando, from Mosaic to Interface Framework](https://engineering.zalando.com/posts/2021/03/micro-frontends-part1.html).** Zalando pioneered server-side composition with [Tailor](https://github.com/zalando/tailor) (repository archived in December 2022), then moved away from fragment-based architecture toward a unified React/TypeScript/GraphQL platform when fragmented tech stacks led to inconsistent UX and high onboarding friction.
+
+The lesson from both: loading code at runtime is the tractable part. UX consistency, performance budgets, design-system ownership and contract discipline are what drift.
+
+## Closing heuristics
+
+- Default to a **modular monolith with strict package boundaries**. Promote to micro-frontends only when org reality forces it.
+- Pick **one composition layer** as primary. Mixing all three on a page is a debugging tax forever.
+- Treat **shared dependencies, the design system, auth, and telemetry as platform investments**, not per-team work. They are the only way the split stays autonomous.
+- Invest in **the integration layer before the split**: contract tests, a registry, canary at the registry, per-MFE error boundaries, end-to-end observability tagged by `mfe_name`/`mfe_version`.
+- Keep a **written exit criterion**: if N MFEs collapse back into 1, what is the threshold? Without it, every team will resist re-merging long after the split has stopped paying for itself.
+
+## References
+
+- [Cam Jackson — Micro Frontends (martinfowler.com, 2019-06-19)](https://martinfowler.com/articles/micro-frontends.html)
+- [Michael Geers — micro-frontends.org](https://micro-frontends.org/) and the book [_Micro Frontends in Action_](https://www.manning.com/books/micro-frontends-in-action) (Manning, 2020)
+- [Webpack Module Federation reference](https://webpack.js.org/concepts/module-federation/)
+- [Manfred Steyer — Native Federation 1.0](https://www.angulararchitects.io/blog/announcing-native-federation-1-0/)
+- [single-spa documentation](https://single-spa.js.org/) — [recommended setup](https://single-spa.js.org/docs/recommended-setup/), [registerApplication API](https://single-spa.js.org/docs/api/), [building applications](https://single-spa.js.org/docs/building-applications/)
+- [WHATWG HTML — Import maps](https://html.spec.whatwg.org/multipage/webappapis.html#import-maps)
+- [Cloudflare HTMLRewriter docs](https://developers.cloudflare.com/workers/runtime-apis/html-rewriter/)
+- [W3C ESI Language Specification 1.0 Note (2001-08-04)](https://www.w3.org/TR/esi-lang/)
+- [Cloudflare — Edge-Side-Includes with Cloudflare Workers](https://blog.cloudflare.com/edge-side-includes-with-cloudflare-workers) and [Making Edge Side Includes (ESI) Automatic and Easy](https://blog.cloudflare.com/making-edge-side-includes-esi-automatic-and-e)
+- [Cloudflare — Incremental adoption of micro-frontends with Cloudflare Workers (fragment piercing)](https://blog.cloudflare.com/fragment-piercing/)
+- [DAZN Engineering — How DAZN manages micro-frontend infrastructure](https://medium.com/dazn-tech/how-dazn-manages-micro-frontend-infrastructure-f045d7c634c2)
+- [Zalando Engineering — Micro Frontends: from Fragments to Renderers](https://engineering.zalando.com/posts/2021/03/micro-frontends-part1.html) and [Tailor (GitHub)](https://github.com/zalando/tailor)
+- [Nolan Lawson — Shadow DOM and accessibility: the trouble with ARIA](https://nolanlawson.com/2022/11/28/shadow-dom-and-accessibility-the-trouble-with-aria/)
+- [MDN — Web components](https://developer.mozilla.org/en-US/docs/Web/API/Web_components), [`ElementInternals`](https://developer.mozilla.org/en-US/docs/Web/API/ElementInternals), [`attachShadow({ delegatesFocus })`](https://developer.mozilla.org/en-US/docs/Web/API/Element/attachShadow)
+- Adjacent patterns: [React Server Components introduction](https://legacy.reactjs.org/blog/2020/12/21/data-fetching-with-react-server-components.html), [Astro Islands](https://docs.astro.build/en/concepts/islands/), [Qwik resumability](https://qwik.builder.io/docs/concepts/resumable/), [Next.js Multi-Zones](https://nextjs.org/docs/app/guides/multi-zones)
