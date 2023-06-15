@@ -304,7 +304,7 @@ The official [`shared` configuration reference](https://webpack.js.org/plugins/m
 
 ### Import maps and single-spa — the standards-based path
 
-Import maps are part of the [WHATWG HTML specification](https://html.spec.whatwg.org/multipage/webappapis.html#import-maps), supported natively in Chrome 89 and Firefox 108 but not yet in a stable Safari, so production use still needs a shim such as `es-module-shims` or SystemJS. They map bare specifiers to URLs, which is enough to load and version micro-frontends without any bundler runtime.
+Import maps have been a [WHATWG HTML specification](https://html.spec.whatwg.org/multipage/webappapis.html#import-maps) feature shipping in [all major browsers since 2023](https://web.dev/blog/import-maps-in-all-modern-browsers) (Chrome 89, Safari 16.4, Firefox 108). They map bare specifiers to URLs, which is enough to load and version micro-frontends without any bundler runtime.
 
 ```html title="index.html (root config)"
 <script type="importmap">
@@ -346,7 +346,7 @@ The split versus Module Federation is real:
 
 | Concern | Module Federation | Import maps + single-spa |
 | --- | --- | --- |
-| Browser support | Any (bundler ships runtime) | Chrome, Edge and Firefox natively; Safari and older browsers need SystemJS / `es-module-shims` |
+| Browser support | Any (bundler ships runtime) | All evergreen browsers natively; older needs SystemJS / `es-module-shims` |
 | Shared deps | Negotiated via `shared` scope, semver, singleton | Whatever you put in the import map (no negotiation) |
 | Build output | Container entry + chunks | Plain ESM modules |
 | Type safety across boundary | Manual or build-time codegen | Manual or build-time codegen |
@@ -698,10 +698,10 @@ The lesson from both: loading code at runtime is the tractable part. UX consiste
 
 - [Cam Jackson — Micro Frontends (martinfowler.com, 2019-06-19)](https://martinfowler.com/articles/micro-frontends.html)
 - [Michael Geers — micro-frontends.org](https://micro-frontends.org/) and the book [_Micro Frontends in Action_](https://www.manning.com/books/micro-frontends-in-action) (Manning, 2020)
-- [Webpack Module Federation reference](https://webpack.js.org/concepts/module-federation/)
+- [Webpack Module Federation reference](https://webpack.js.org/concepts/module-federation/) and [Rspack Module Federation guide](https://rspack.rs/guide/advanced/module-federation)
 - [Manfred Steyer — Native Federation 1.0](https://www.angulararchitects.io/blog/announcing-native-federation-1-0/)
 - [single-spa documentation](https://single-spa.js.org/) — [recommended setup](https://single-spa.js.org/docs/recommended-setup/), [registerApplication API](https://single-spa.js.org/docs/api/), [building applications](https://single-spa.js.org/docs/building-applications/)
-- [WHATWG HTML — Import maps](https://html.spec.whatwg.org/multipage/webappapis.html#import-maps)
+- [WHATWG HTML — Import maps](https://html.spec.whatwg.org/multipage/webappapis.html#import-maps) and [web.dev — Import maps in all modern browsers (2023)](https://web.dev/blog/import-maps-in-all-modern-browsers)
 - [Cloudflare HTMLRewriter docs](https://developers.cloudflare.com/workers/runtime-apis/html-rewriter/)
 - [W3C ESI Language Specification 1.0 Note (2001-08-04)](https://www.w3.org/TR/esi-lang/)
 - [Cloudflare — Edge-Side-Includes with Cloudflare Workers](https://blog.cloudflare.com/edge-side-includes-with-cloudflare-workers) and [Making Edge Side Includes (ESI) Automatic and Easy](https://blog.cloudflare.com/making-edge-side-includes-esi-automatic-and-e)
