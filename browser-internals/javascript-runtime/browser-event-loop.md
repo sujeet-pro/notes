@@ -76,7 +76,7 @@ So a network response can slip in between two input events, but the two input ev
 Timers have a second source of drift. After five levels of nesting, the spec raises any delay below 4 ms to [4 ms](https://html.spec.whatwg.org/multipage/timers-and-user-prompts.html#timer-initialisation-steps).
 
 > [!NOTE]
-> Chromium is [trying out a higher threshold](https://chromestatus.com/feature/5710690097561600), 15 instead of the spec's 5, so a chain of `setTimeout(fn, 0)` calls may not run at the same speed in every browser.
+> Engines do not all use the same threshold. Chromium follows the spec's level 5; a [proposal to raise it to 15](https://chromestatus.com/feature/5710690097561600) was not pursued. WebKit [waits until level 10](https://github.com/WebKit/WebKit/blob/main/Source/WebCore/page/DOMTimer.cpp) for one-shot timers (5 for repeating ones). So a chain of `setTimeout(fn, 0)` calls runs at different speeds in different browsers.
 
 ## Chromium's main-thread scheduler
 
