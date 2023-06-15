@@ -53,7 +53,7 @@ flowchart TB
 Three ideas carry the rest of the article:
 
 1. **Render is not paint.** A render is React calling your component function and producing a virtual DOM tree. The DOM only changes if reconciliation produces a diff. Rendering can be cheap or catastrophic; profiling tells you which.
-2. **Reference equality drives memoization.** `React.memo`, `useMemo`, and `useCallback` all use [`Object.is`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/is) on each prop or dependency ([memo](https://reactjs.org/docs/react-api.html#reactmemo), [useMemo](https://reactjs.org/docs/hooks-reference.html#usememo)). A new object literal in render breaks the comparison the same way a deep change would.
+2. **Reference equality drives memoization.** `React.memo`, `useMemo`, and `useCallback` all use [`Object.is`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/is) on each prop or dependency ([memo](https://react.dev/reference/react/memo), [useMemo](https://react.dev/reference/react/useMemo)). A new object literal in render breaks the comparison the same way a deep change would.
 3. **Concurrent rendering reorders work, it doesn't make work cheaper.** `useTransition` and `useDeferredValue` mark updates as interruptible so the scheduler can keep urgent work (typing, clicks) on time, but the total CPU cost is the same. They trade latency on one update for responsiveness on another.
 
 Everything below is an application of those three ideas.
@@ -84,7 +84,7 @@ The render phase is a pure computation that React may run, pause, restart, or di
 
 ### Reconciliation: the O(n) diff
 
-A general tree diff is O(n³). React reaches O(n) with two assumptions described in the [reconciliation docs](https://reactjs.org/docs/reconciliation.html):
+A general tree diff is O(n³). React reaches O(n) with two assumptions described in the [reconciliation docs](https://legacy.reactjs.org/docs/reconciliation.html):
 
 1. **Different element types produce different trees.** Swapping `<div>` for `<span>` (or `<Article>` for `<Comment>`) tears down the entire subtree, including all DOM nodes and component state, and rebuilds it.
 2. **Stable keys identify children across renders.** Without keys, React matches list children by position. With keys, it matches by identity, which lets it move, insert, or delete with minimal DOM work.
@@ -156,7 +156,7 @@ If none of those hold, manual memoization usually slows the app down more than i
 
 ### `React.memo`: skip identical re-renders
 
-`memo` wraps a component so that React compares each prop with `Object.is` and skips the render when every prop matches ([React docs: `memo`](https://reactjs.org/docs/react-api.html#reactmemo)).
+`memo` wraps a component so that React compares each prop with `Object.is` and skips the render when every prop matches ([react.dev: `memo`](https://react.dev/reference/react/memo)).
 
 ```tsx title="memo usage"
 import { memo } from "react"
@@ -191,7 +191,7 @@ const Chart = memo(
 
 ### `useMemo`: cache a value
 
-`useMemo` caches a computed value and recomputes it only when one of its dependencies fails an `Object.is` check ([React docs: `useMemo`](https://reactjs.org/docs/hooks-reference.html#usememo)).
+`useMemo` caches a computed value and recomputes it only when one of its dependencies fails an `Object.is` check ([react.dev: `useMemo`](https://react.dev/reference/react/useMemo)).
 
 ```tsx title="useMemo for an expensive derivation"
 function TodoList({ todos, filter }: { todos: Todo[]; filter: string }) {
@@ -310,7 +310,7 @@ Three things, all opt-in via `createRoot`:
 
 1. **Interruptible render phase.** The scheduler can pause an in-progress render to handle a higher-priority update and resume afterward.
 2. **Update priorities.** Updates from event handlers, mouse moves, and typing are urgent; updates wrapped in `startTransition` or read through `useDeferredValue` are not. Urgent updates pre-empt non-urgent ones.
-3. **Automatic batching everywhere.** In React 17, batching only applied to React-managed event handlers. React 18 [batches updates inside promises, `setTimeout`, native event handlers, and any other async source](https://reactjs.org/blog/2022/03/29/react-v18.html#new-feature-automatic-batching), reducing the number of renders triggered by async code. `flushSync` from `react-dom` opts an individual update out.
+3. **Automatic batching everywhere.** In React 17, batching only applied to React-managed event handlers. React 18 [batches updates inside promises, `setTimeout`, native event handlers, and any other async source](https://react.dev/blog/2022/03/29/react-v18#new-feature-automatic-batching), reducing the number of renders triggered by async code. `flushSync` from `react-dom` opts an individual update out.
 
 | React 17 | React 18+ (with `createRoot`) |
 | ---- | --- |
@@ -352,7 +352,7 @@ The flow:
 4. When the transition completes, React commits and `isPending` flips back to `false`.
 
 > [!WARNING]
-> Transition updates should not drive text inputs. The input value must update at urgent priority, otherwise typing feels laggy. Split into two state variables (synchronous for the input, deferred for the derived work) or use `useDeferredValue`.
+> The official react.dev docs are explicit: [transition updates can't be used to control text inputs](https://react.dev/reference/react/useTransition). The input value must update at urgent priority, otherwise typing feels laggy. Split into two state variables — synchronous for the input, deferred for the derived work — or use `useDeferredValue`.
 
 ```tsx title="Splitting input vs. derived state" mark={6-7,11-12}
 function SearchForm() {
@@ -371,7 +371,7 @@ function SearchForm() {
 
 ### `useDeferredValue`: deferring values you don't own
 
-`useDeferredValue` defers updating a value, returning the previous one until React has time to render the new one in the background. Use it when you receive a prop or read a hook value you can't wrap in `startTransition` ([React docs: `useDeferredValue`](https://reactjs.org/docs/hooks-reference.html#usedeferredvalue)).
+`useDeferredValue` defers updating a value, returning the previous one until React has time to render the new one in the background. Use it when you receive a prop or read a hook value you can't wrap in `startTransition` ([react.dev: `useDeferredValue`](https://react.dev/reference/react/useDeferredValue)).
 
 ```tsx title="useDeferredValue for search results"
 function SearchPage() {
@@ -563,7 +563,7 @@ Enabling **"Record why each component rendered while profiling"** in DevTools se
 
 ### The `<Profiler>` component
 
-For programmatic measurement (RUM, regression suites, dashboards), wrap a subtree in `<Profiler>` (disabled in standard production builds; see the next section). In React 18 the [`onRender` callback](https://reactjs.org/docs/profiler.html) takes six arguments — the legacy `interactions` parameter that older tutorials reference was removed when the Interaction Tracking API was retired:
+For programmatic measurement (RUM, regression suites, dashboards), wrap a subtree in `<Profiler>` (disabled in standard production builds; see the next section). The [`onRender` callback signature on react.dev](https://react.dev/reference/react/Profiler) is six arguments — the legacy `interactions` parameter that older tutorials reference was removed when the Interaction Tracking API was retired:
 
 ```tsx title="Programmatic profiling"
 import { Profiler, type ProfilerOnRenderCallback } from "react"
@@ -659,15 +659,16 @@ Most React apps don't need aggressive optimization — the framework is fast by 
 
 ### References
 
-- [Reconciliation](https://reactjs.org/docs/reconciliation.html) — O(n) diffing algorithm and key heuristic.
-- [`memo`](https://reactjs.org/docs/react-api.html#reactmemo) — component memoization API.
-- [`useMemo`](https://reactjs.org/docs/hooks-reference.html#usememo) — value memoization hook.
-- [`useCallback`](https://reactjs.org/docs/hooks-reference.html#usecallback) — callback memoization hook.
-- [`useTransition`](https://reactjs.org/docs/hooks-reference.html#usetransition) — transitions.
+- [React: Render and Commit](https://react.dev/learn/render-and-commit) — official docs on the render pipeline.
+- [Reconciliation (legacy docs)](https://legacy.reactjs.org/docs/reconciliation.html) — O(n) diffing algorithm and key heuristic.
+- [`memo`](https://react.dev/reference/react/memo) — component memoization API.
+- [`useMemo`](https://react.dev/reference/react/useMemo) — value memoization hook.
+- [`useCallback`](https://react.dev/reference/react/useCallback) — callback memoization hook.
+- [`useTransition`](https://react.dev/reference/react/useTransition) — transitions and the controlled-input caveat.
 - [`useDeferredValue`](https://reactjs.org/docs/hooks-reference.html#usedeferredvalue) — deferred values.
 - [`Suspense`](https://reactjs.org/docs/react-api.html#reactsuspense) — boundary semantics, fallback reveal order.
-- [`<Profiler>`](https://reactjs.org/docs/profiler.html) — programmatic profiling component and `onRender` signature.
-- [React 18 release notes](https://reactjs.org/blog/2022/03/29/react-v18.html) — automatic batching and concurrent features.
+- [`<Profiler>`](https://react.dev/reference/react/Profiler) — programmatic profiling component and `onRender` signature.
+- [React 18 release notes](https://react.dev/blog/2022/03/29/react-v18) — automatic batching and concurrent features.
 - [react-fiber-architecture](https://github.com/acdlite/react-fiber-architecture) — Andrew Clark's primary-source design note.
 - [react-window](https://github.com/bvaughn/react-window) — the virtualization library.
 - [Virtualize long lists with react-window (web.dev)](https://web.dev/articles/virtualize-long-lists-react-window).
