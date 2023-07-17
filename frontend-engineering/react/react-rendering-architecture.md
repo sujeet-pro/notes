@@ -1,12 +1,12 @@
 ---
 title: "React Rendering Architecture: Fiber, Lanes, Streaming SSR, and RSC"
-description: "How React renders under the hood — the Fiber reconciliation engine, lane-based priority scheduling, streaming SSR with Suspense, and the experimental React Server Components."
+description: "How React renders under the hood — the Fiber reconciliation engine, lane-based priority scheduling, streaming SSR with Suspense, and React Server Components."
 date: 2022-04-28
 tags: [react, frontend, performance, rendering, "server-components"]
 ---
 # React Rendering Architecture: Fiber, Lanes, Streaming SSR, and RSC
 
-React's rendering architecture has evolved from a synchronous stack-based reconciler to a concurrent system built on Fiber's virtual call stack. This note works through the four layers that, together, define how a modern React app actually renders: the **Fiber reconciler**, the **lane-based priority scheduler**, **streaming SSR with Suspense**, and **React Server Components** (RSC) — still experimental. Each layer builds on the one below it, and most production performance and correctness questions trace back to which layer is making the decision. The audience is senior engineers who already write React and want to make architecture-level calls about which rendering strategy to use, where to place Suspense boundaries, and what infrastructure RSC actually requires.
+React's rendering architecture has evolved from a synchronous stack-based reconciler to a concurrent system built on Fiber's virtual call stack. This note works through the four layers that, together, define how a modern React app actually renders: the **Fiber reconciler**, the **lane-based priority scheduler**, **streaming SSR with Suspense**, and **React Server Components** (RSC) — available today through frameworks such as the Next.js App Router. Each layer builds on the one below it, and most production performance and correctness questions trace back to which layer is making the decision. The audience is senior engineers who already write React and want to make architecture-level calls about which rendering strategy to use, where to place Suspense boundaries, and what infrastructure RSC actually requires.
 
 ## Mental model
 
@@ -45,11 +45,11 @@ flowchart TB
 ```
 
 *Fiber is the virtual stack; Lanes give each update a priority bit; Suspense and transitions ride on top; CSR, SSR, and RSC are execution models, not separate engines.*
-1. **Fiber is a virtual call stack.** Each component instance becomes a fiber node linked via `child`/`sibling`/`return` pointers. React can pause mid-tree, yield to the browser, and resume — something the native JavaScript stack cannot express. Fiber shipped in [React 16, September 2017](https://reactjs.org/blog/2017/09/26/react-v16.0.html), as a from-scratch rewrite of the reconciler ([engineering write-up from Meta](https://engineering.fb.com/2017/09/26/web/react-16-a-look-inside-an-api-compatible-rewrite-of-our-frontend-ui-library/)).
+1. **Fiber is a virtual call stack.** Each component instance becomes a fiber node linked via `child`/`sibling`/`return` pointers. React can pause mid-tree, yield to the browser, and resume — something the native JavaScript stack cannot express. Fiber shipped in [React 16, September 2017](https://legacy.reactjs.org/blog/2017/09/26/react-v16.0.html), as a from-scratch rewrite of the reconciler ([engineering write-up from Meta](https://engineering.fb.com/2017/09/26/web/react-16-a-look-inside-an-api-compatible-rewrite-of-our-frontend-ui-library/)).
 2. **Reconciliation runs in two phases.** The render phase builds a work-in-progress (WIP) tree and is interruptible — the scheduler yields to the host every ~5 ms via `MessageChannel.postMessage`. The commit phase applies DOM mutations synchronously and cannot be interrupted.
 3. **Lanes are a 31-bit priority bitmask.** As of React 18, every update gets a lane bit; the scheduler walks the highest-priority bit set first. Sync (discrete input) preempts transitions; transitions preempt idle work. This replaced the older expiration-time model.
 4. **Rendering location is orthogonal to Fiber.** CSR, SSR, and RSC all use the same Fiber reconciler. They differ in *where* the render runs and *what* crosses the wire — DOM API calls in the browser for CSR, an HTML string for SSR, a serialized component tree (the **Flight** payload) for RSC.
-5. **RSC is experimental.** Server Components ship zero JavaScript to the client and fetch data directly on the server. They are not part of the stable React 18 release.
+5. **RSC runs through frameworks.** Server Components ship zero JavaScript to the client, fetch data directly on the server, and integrate with Suspense for progressive streaming. Only modules marked with `"use client"` end up in the client bundle.
 
 ## 1. The Fiber reconciliation engine
 
@@ -149,7 +149,7 @@ As of React 18, scheduling is built on **lanes** — a 31-bit bitmask where each
 | `SyncLane`              | Highest  | Discrete user input (click, keypress, change)                   |
 | `InputContinuousLane`   | High     | Continuous input (drag, scroll, mouse-move)                     |
 | `DefaultLane`           | Normal   | Plain `setState` calls outside any scheduling primitive         |
-| `TransitionLane` (×16)  | Low      | `startTransition` / `useDeferredValue` updates                  |
+| `TransitionLane` (×14)  | Low      | `startTransition` / `useDeferredValue` updates                  |
 | `RetryLane`             | Low      | Re-render after a Suspense boundary's data resolves             |
 | `IdleLane`              | Lowest   | Background work (offscreen, prerendered routes)                 |
 
@@ -200,7 +200,7 @@ sequenceDiagram
 
 ### 1.5 The heuristic diffing algorithm
 
-React implements an **O(n) heuristic diff** based on two assumptions that hold for typical UI patterns ([React docs, "Reconciliation"](https://reactjs.org/docs/reconciliation.html)):
+React implements an **O(n) heuristic diff** based on two assumptions that hold for typical UI patterns ([React docs, "Reconciliation"](https://legacy.reactjs.org/docs/reconciliation.html)):
 
 1. **Different element types produce different trees.** Comparing `<div>` to `<span>` at the same position tears down the entire subtree and rebuilds it; React makes no attempt to diff their children.
 2. **Same-type elements update in place.** For matching DOM elements, React keeps the underlying DOM node and updates only changed attributes or style properties (e.g., changing `style={{ color: "red", fontSize: 14 }}` to `style={{ color: "blue", fontSize: 14 }}` mutates only `color`). For matching component elements, the instance stays alive, preserving state while props update and the component re-renders.
@@ -224,7 +224,7 @@ const hook = {
 }
 ```
 
-**Why the rules of hooks exist.** Hooks are looked up by call order, not name. React walks the linked list position-by-position. A conditional `useState` shifts the cursor and React reads the wrong hook's state from the next render onward. The lint rule [`react-hooks/rules-of-hooks`](https://reactjs.org/docs/hooks-rules.html) enforces consistent ordering at build time, which is why violating it is treated as a hard error rather than a warning.
+**Why the rules of hooks exist.** Hooks are looked up by call order, not name. React walks the linked list position-by-position. A conditional `useState` shifts the cursor and React reads the wrong hook's state from the next render onward. The lint rule [`react-hooks/rules-of-hooks`](https://react.dev/reference/rules/rules-of-hooks) enforces consistent ordering at build time, which is why violating it is treated as a hard error rather than a warning.
 
 ## 2. Client-side rendering and hydration
 
@@ -288,7 +288,7 @@ A mismatch happens when the markup React would produce on the client differs fro
 | User-locale formatters | `Intl.DateTimeFormat()`          | Pin the locale + timezone explicitly                                         |
 | Extension-injected DOM | Ad blockers, password managers   | Test with extensions disabled                                                |
 
-React 18's recovery model is more aggressive than React 17's. Per the [React 18 upgrade guide](https://reactjs.org/blog/2022/03/08/react-18-upgrade-guide.html), React no longer patches individual nodes on a text or structure mismatch. If the mismatch is **inside a Suspense boundary**, React discards that subtree's server HTML and re-renders it on the client. If it is **outside any Suspense boundary**, React falls back to a full client render of the entire root, throwing away the SSR payload for that page load. Both paths are correct but expensive — recovery costs you a paint, and in the root-fallback case it costs you the entire SSR benefit.
+React 18's recovery model is more aggressive than React 17's. Per the [React 18 upgrade guide](https://react.dev/blog/2022/03/08/react-18-upgrade-guide), React no longer patches individual nodes on a text or structure mismatch. If the mismatch is **inside a Suspense boundary**, React discards that subtree's server HTML and re-renders it on the client. If it is **outside any Suspense boundary**, React falls back to a full client render of the entire root, throwing away the SSR payload for that page load. Both paths are correct but expensive — recovery costs you a paint, and in the root-fallback case it costs you the entire SSR benefit.
 
 > [!WARNING]
 > Treat hydration warnings in development as bugs, not noise. They predict a client-side re-render in production. The combination of `suppressHydrationWarning` + a mismatching subtree + no Suspense boundary is the most common silent SSR regression we see.
@@ -430,27 +430,38 @@ ISR was popularized by Next.js. The implementation details (how revalidation is 
 
 ## 4. React Server Components
 
-React Server Components (RSC) are experimental. The React team introduced them in a [December 2020 talk and demo](https://reactjs.org/blog/2020/12/21/data-fetching-with-react-server-components.html) with an accompanying [RFC](https://github.com/reactjs/rfcs/pull/188). They are not part of the stable React 18 release, and the API may change.
-
 ### 4.1 The RSC paradigm shift
 
-RSC solves a different problem than SSR. SSR optimizes the *initial paint* of a server-rendered page; RSC **removes client JavaScript for non-interactive components**. The two are complementary.
+React Server Components solve a different problem than SSR. SSR optimizes the *initial paint* of a server-rendered page; RSC **eliminates client JavaScript for non-interactive components entirely**. The two are complementary — a typical RSC application uses SSR for the first paint and Flight streaming for the subsequent component-level data fetches.
 
 | Aspect            | SSR                                          | RSC                                                |
 | ----------------- | -------------------------------------------- | -------------------------------------------------- |
 | When code runs    | Server (once), then client (hydration)       | Server only (never reaches the client)             |
-| Client bundle     | Full app bundle                              | Only client components and their imports           |
+| Client bundle     | Full app bundle                              | Only `"use client"` modules + their imports        |
 | Data access       | Through an API layer                         | Direct DB, filesystem, or internal-service access  |
-| Interactivity     | After hydration                              | Only in client components                          |
-| Wire format       | HTML                                         | A streamable serialization of the React tree       |
+| Interactivity     | After hydration                              | Only inside `"use client"` islands                 |
+| Wire format       | HTML                                         | Flight (a streamable React-tree serialization)     |
+
+**Key characteristics:**
+
+- **Zero client cost** for any code path that lives entirely in server components.
+- **Direct backend access** — query a database, read a file, call an internal service without inventing a public API for it.
+- **Streaming-native** — Flight integrates with Suspense for progressive rendering.
+- **Composable in one direction** — server components can render client components; client components cannot render server components, only receive them as `children`.
 
 ### 4.2 The dual component model
 
-In the RFC's convention, the file name marks the boundary: `.server.js` files run only on the server, `.client.js` files are bundled for the browser, and other files can be shared.
+RSC introduces a clear boundary between component types via module-level directives. Both directives are documented on react.dev: [`"use client"`](https://react.dev/reference/rsc/use-client) and [`"use server"`](https://react.dev/reference/rsc/use-server).
 
-```javascript title="ProductList.server.js"
+#### Server components (the default)
+
+Server components are the default in any RSC-enabled environment. There is no opt-in directive — a file with no `"use client"` and no `"use server"` is a server component.
+
+```javascript title="ProductList.server.jsx" collapse={1-2}
 // Server component — runs only on the server.
+// No directive needed; "server" is the default in RSC environments.
 export default async function ProductList() {
+  // Direct database access; no API layer required.
   const products = await db.query("SELECT * FROM products WHERE active = true")
 
   return (
@@ -463,27 +474,169 @@ export default async function ProductList() {
 }
 ```
 
-Server components cannot use state or effect hooks, browser APIs or event handlers. Server components can render client components; client components cannot import server components, only receive them as `children`.
+**Server-component constraints:**
 
-### 4.3 What crosses the wire
+- No state, effect, or context hooks (`useState`, `useReducer`, `useEffect`, `useLayoutEffect`, `useContext`).
+- No browser APIs (`window`, `document`, event handlers).
+- No client-only imports (those would be pulled into the server graph but not the client bundle, then crash at runtime).
+- May freely use: `async/await` directly in the component body, filesystem and database calls, environment variables. Server components cannot create or read context, though they can render a provider exported from a `"use client"` module.
 
-The server sends a streamed description of the rendered tree. Client components appear in it as references to their modules, not as code, and later chunks fill in parts that were still loading. The format is internal to React and its bundler integration.
+#### Client components (explicit opt-in)
 
+```javascript title="AddToCart.client.jsx"
+"use client" // Module-level directive; this file and its imports become client code.
+
+import { useState } from "react"
+import { addToCart } from "./actions"
+
+export function AddToCart({ productId }) {
+  const [pending, setPending] = useState(false)
+
+  async function handleClick() {
+    setPending(true)
+    await addToCart(productId)
+    setPending(false)
+  }
+
+  return (
+    <button onClick={handleClick} disabled={pending}>
+      Add to cart
+    </button>
+  )
+}
+```
+
+**`"use client"` semantics.** This is a **module boundary**, not a component boundary. All exports from a `"use client"` module — and the transitive imports of those exports — are bundled for the client. Place the directive on the first line of the file, before imports. A common mistake is to put `"use client"` high in the tree (a layout or a shared barrel) and assume only that component becomes client code; in practice, everything that module imports crosses into the client graph with it. Push the directive down to the interactive leaves.
+
+#### Server actions and `"use server"`
+
+`"use server"` is a separate directive that marks a function (or all exports of a module) as a **Server Action**: a function callable from client code that always executes on the server.
+
+```javascript title="actions.js"
+"use server"
+
+import { revalidatePath } from "next/cache" // Next.js-specific cache primitive
+
+export async function addToCart(productId) {
+  await db.cart.add(productId)
+  revalidatePath("/cart")
+}
+```
+
+`"use server"` does **not** mark Server Components — that is a common confusion. Server Components have no directive; `"use server"` is for the action surface. The `revalidatePath` call above is a Next.js convenience that does not exist in vanilla React; in other RSC frameworks the cache-invalidation primitive has a different name.
+
+### 4.3 The Flight wire format
+
+RSC serializes the rendered server tree into a **streamable wire format** colloquially called Flight (after the package `react-server-dom-webpack/server` and its peers). Unlike JSON, Flight supports:
+
+- **Streaming** — chunks arrive progressively over the wire.
+- **Promise references** — values can resolve out of order; later chunks fill in earlier placeholders.
+- **Module references** — client components are encoded as a path + export name pair, not as code.
+
+> [!IMPORTANT]
+> Flight is implementation-defined, not a stable public protocol. The exact prefixes and chunk shape live in `react-server-dom-webpack`, `react-server-dom-turbopack`, and the equivalent Vite/Bun bindings. Treat it as an internal contract between the server runtime and the matching client runtime, not as a wire format you can consume by hand. Anything a client sends to a Server Function endpoint is untrusted input.
+
+#### Payload structure
+
+A simplified payload looks like:
+
+```text title="flight-payload-example.txt"
+0:["$","div",null,{"children":["$","h1",null,{"children":"Store"}]}]
+1:["$","$L2",null,{"productId":123}]
+2:I["./AddToCart.js","AddToCart"]
+3:["$","ul",null,{"children":"$@4"}]
+4:["$","li",null,{"children":"Product A"}]
+```
+
+| Prefix | Meaning                                                     |
+| ------ | ----------------------------------------------------------- |
+| `$`    | A React element (the JSX you are used to, but serialized)   |
+| `$L`   | A lazy/deferred client-component reference                  |
+| `I`    | A module import row (resolves to a client-component bundle) |
+| `$@`   | A Promise reference; resolved by a later numbered chunk     |
+
+The chunks are sent over a single streaming response. The client runtime parses them as they arrive, swaps placeholder slots when later chunks fulfil them, and triggers hydration on `"use client"` islands when their bundles arrive.
+
+#### End-to-end RSC streaming
+
+The sequence below traces a single navigation to an RSC page with two suspended subtrees: the server flushes the shell + first chunks immediately, then continues to stream chunks for each Suspense boundary as its data resolves.
+
+```mermaid
+%% Diagram: Rsc Flight Stream Sequence
+%% Type: sequence
+%%{init: {'htmlLabels': false}}%%
+sequenceDiagram
+    participant B as Browser
+    participant E as Edge\n(SSR + RSC)
+    participant DB as Database
+
+    B->>E: 1. GET /products
+    E->>E: 2. Render server tree
+    E->>DB: 3. Query products
+    DB-->>E: 4. Rows
+    E-->>B: 5. Shell + first chunks
+    Note over E,B: Stream continues as\nSuspense boundaries resolve
+    E->>DB: 6. Query reviews\n(suspended)
+    DB-->>E: 7. Rows
+    E-->>B: 8. Flight chunk\n(reviews subtree)
+    B->>B: 9. Patch DOM placeholder
+    B->>B: 10. Hydrate client islands
+    Note over B: Server code never\ncrosses the wire
+```
+
+*RSC streaming end-to-end. The server flushes the shell immediately, then streams Flight chunks for each Suspense boundary as its data resolves. Server-component code never crosses the wire.*
 ### 4.4 RSC integration with Suspense
 
-Suspense boundaries are the unit of streaming: each boundary can be sent as soon as its data resolves.
+Suspense boundaries are the unit of streaming. Each boundary resolves independently, and the server flushes its chunk as soon as that boundary is ready:
 
-### 4.5 Costs to weigh
+```javascript title="page.server.jsx" collapse={1-2}
+// RSC page with Suspense boundaries.
+import { Suspense } from "react"
 
-RSC trades client bundle size and request count for server compute and operational surface: you need a runtime that renders on the server, and a bundler that understands the client/server split.
+export default async function Page() {
+  return (
+    <div>
+      <Suspense fallback={<HeaderSkeleton />}>
+        <AsyncHeader />
+      </Suspense>
+      <Suspense fallback={<ProductSkeleton />}>
+        <AsyncProductList />
+      </Suspense>
+      <AddToCartSidebar /> {/* Client component */}
+    </div>
+  )
+}
 
-## 5. Automatic memoization: React Forget
+async function AsyncHeader() {
+  const user = await fetchUserData() // Suspends until the promise resolves.
+  return <Header user={user} />
+}
+```
 
-At [React Conf 2021](https://reactjs.org/blog/2021/12/17/react-conf-2021-recap.html), React Labs showed research into an auto-memoizing compiler, nicknamed React Forget, that would insert the equivalent of `useMemo` and `useCallback` for you. It is a prototype, so manual memoization remains the tool today.
+Because each `<Suspense>` is its own streaming unit, `AsyncHeader` and `AsyncProductList` are flushed independently, whichever resolves first. Their fetches also start in parallel: the server keeps rendering sibling server components while one is awaiting, so one slow component does not delay the other's request.
 
-### 5.1 What it aims to do
+### 4.5 RSC performance and infra implications
 
-The goal is to analyze function components and hooks statically and emit memoized output that:
+| Aspect                  | Effect of adopting RSC                                                |
+| ----------------------- | --------------------------------------------------------------------- |
+| Client bundle size      | Server-component code contributes 0 bytes to the client bundle        |
+| Time to Interactive     | Lower — fewer bytes to parse, compile, and execute                    |
+| TTFB                    | Slightly higher — server now does template work before flushing       |
+| Network requests        | One streaming response replaces N separate API calls                  |
+| Caching                 | Cacheable per component, per route, or at the CDN layer               |
+| Origin compute cost     | Higher — every request renders on the server                          |
+| Operational complexity  | Higher — needs a Node/edge runtime that hosts React's RSC environment |
+| Observability surface   | New — Flight chunks, server-component errors, action invocations      |
+
+The trade is bundle and request-count for origin compute and operational surface. It is a net win for content-heavy, public, SEO-bearing surfaces and for product surfaces with deep server-only logic. It is a net loss for thin SPAs where the server has nothing useful to do.
+
+## 5. The React Compiler
+
+The [React Compiler](https://react.dev/learn/react-compiler) (formerly "React Forget") is a build-time optimizer that aims to memoize components and values automatically. It has not had a stable release, so manual memoization remains the tool today.
+
+### 5.1 What it does
+
+The compiler statically analyzes function components and hooks, then emits memoized output that:
 
 - Skips re-rendering subtrees whose inputs (props, state, hook results) are unchanged.
 - Stabilizes function references so they do not invalidate downstream memoization.
@@ -494,14 +647,20 @@ The goal is to analyze function components and hooks statically and emit memoize
 const filteredList = useMemo(() => items.filter(predicate), [items, predicate])
 const handleClick = useCallback(() => doSomething(id), [id])
 
-// Goal: write this, and let a compiler insert the equivalent caches.
+// After: the compiler infers and inserts the equivalent caches.
 const filteredList = items.filter(predicate)
 const handleClick = () => doSomething(id)
 ```
 
-### 5.2 Limits
+### 5.2 Limits and escape hatches
 
-Even a compiler would optimize **how** components render, not **whether** they render. List virtualization, code splitting and the choice of rendering strategy remain the engineer's job.
+The compiler optimizes **how** components render, not **whether** they render. Architectural decisions remain the engineer's responsibility — list virtualization, code splitting, choice of CSR/SSR/RSC. `useMemo`, `useCallback`, and `React.memo` remain useful as **escape hatches** when:
+
+- A third-party library compares values by reference identity and you need a stable handle.
+- A `useEffect` dependency must not change unless a specific input changes, and you want explicit, audit-able control.
+- The compiler legitimately cannot prove a value is pure (it conservatively skips memoization in those cases).
+
+You also do not need to delete existing manual memoization on day one. The compiler coexists with explicit hooks; you can migrate at your own pace.
 
 ## 6. Architectural synthesis
 
@@ -552,7 +711,7 @@ The footguns that bite in production are not in the happy path of any of these m
 
 - **Hydration mismatches in production silently fall back to client render.** You lose the SSR benefit for that page load and the user sees a flicker. Treat any dev-only mismatch warning as a P1 bug.
 - **Fetch-on-render in client Suspense trees can waterfall.** Sequential requests within one component or down a parent → child chain run one after another. You will not see this in synthetic benchmarks; you will see it in waterfall RUM data on real networks.
-- **A client component high in the import graph pulls in more than expected.** Audit the client bundle composition after every refactor with a bundle analyzer.
+- **`"use client"` placed high in an import graph pulls in more than expected.** Audit the client bundle composition after every refactor — `next build` (and equivalents) will tell you which modules became client modules.
 - **Server component code that imports a client-only library crashes at runtime.** Type checking does not catch this because the import is technically valid; the failure is environmental.
 - **`useEffect` inside a Suspense fallback never runs if the fallback never renders.** Surprisingly common bug when porting an existing component into a Suspense subtree.
 
@@ -560,11 +719,13 @@ The footguns that bite in production are not in the happy path of any of these m
 
 ### Official documentation
 
-- [React Server Components announcement](https://reactjs.org/blog/2020/12/21/data-fetching-with-react-server-components.html)
-- [Server Components RFC](https://github.com/reactjs/rfcs/pull/188)
-- [ReactDOMClient: `createRoot` and `hydrateRoot`](https://reactjs.org/docs/react-dom-client.html)
-- [How to upgrade to React 18](https://reactjs.org/blog/2022/03/08/react-18-upgrade-guide.html)
-- [Rules of Hooks](https://reactjs.org/docs/hooks-rules.html)
+- [React Compiler](https://react.dev/learn/react-compiler)
+- [Server Components reference](https://react.dev/reference/rsc/server-components)
+- [`"use client"` directive](https://react.dev/reference/rsc/use-client)
+- [`"use server"` directive](https://react.dev/reference/rsc/use-server)
+- [`hydrateRoot` API](https://react.dev/reference/react-dom/client/hydrateRoot)
+- [Suspense reference](https://react.dev/reference/react/Suspense)
+- [Rules of Hooks](https://react.dev/reference/rules/rules-of-hooks)
 
 ### Architecture and design
 
@@ -581,4 +742,6 @@ The footguns that bite in production are not in the happy path of any of these m
 
 ### Ecosystem and analysis
 
+- [Next.js App Router](https://nextjs.org/docs/app) — RSC implementation in Next.js
+- [Vercel ISR documentation](https://vercel.com/docs/incremental-static-regeneration)
 - [Rendering on the Web](https://web.dev/articles/rendering-on-the-web) — Google's rendering-strategy comparison
