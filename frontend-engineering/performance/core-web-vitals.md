@@ -39,14 +39,14 @@ Lab tools execute pages under fixed synthetic constraints. Field datasets aggreg
 
 ### Lighthouse default presets vs real-world traffic
 
-Defaults from Lighthouse's [throttling documentation](https://github.com/GoogleChrome/lighthouse/blob/main/docs/throttling.md) and `lighthouse-core/config/constants.js`:
+Defaults from Lighthouse's [throttling documentation](https://github.com/GoogleChrome/lighthouse/blob/main/docs/throttling.md) and `core/config/constants.js`:
 
 | Parameter | Lighthouse mobile default (`simulate`) | Lighthouse desktop default (`simulate`) | Real-world field reality |
 | --- | --- | --- | --- |
 | **Throttling method** | Lantern simulation over unthrottled load | Lantern simulation over unthrottled load | No simulation; actual packet loss and contention |
 | **Network** | Slow 4G (`150 ms` TCP RTT, `1,638.4 Kbps` down) | Broadband (`40 ms` TCP RTT, `10,240 Kbps` down) | Fiber to congested cellular and high-RTT cross-region links |
 | **CPU** | Simulated **4×** slowdown | **1×** (no slowdown) | Wide spread of low-end Android and flagship desktop cores |
-| **Viewport / DPR** | `360 × 640`, DPR `2.625` | `1350 × 940`, DPR `1` | Diverse screen sizes, DPRs, and foldable viewports |
+| **Viewport / DPR** | `412 × 823`, DPR `1.75` | `1350 × 940`, DPR `1` | Diverse screen sizes, DPRs, and foldable viewports |
 | **Cache state** | Cold (storage cleared before run) | Cold (storage cleared before run) | Mix of cold first visits, warm HTTP cache, and bfcache restores |
 | **User interactions** | None in Navigation mode (use Timespan / user flows) | None in Navigation mode | Real taps, clicks, typing, scrolling, and rage clicks |
 
@@ -73,7 +73,7 @@ Lighthouse has two mobile throttling modes. **Simulated throttling (`simulate`, 
 
 ## Core Web Vitals definitions, thresholds, and subparts
 
-The three Core Web Vitals are **Largest Contentful Paint (LCP)** for loading, **First Input Delay (FID)** for responsiveness and **Cumulative Layout Shift (CLS)** for visual stability ([web.dev: Web Vitals](https://web.dev/articles/vitals)). Chrome has also introduced [Interaction to Next Paint (INP)](https://web.dev/articles/inp), an experimental responsiveness metric that looks at interactions across the whole visit rather than only the first. It is not a Core Web Vital.
+The three Core Web Vitals are **Largest Contentful Paint (LCP)** for loading, **First Input Delay (FID)** for responsiveness and **Cumulative Layout Shift (CLS)** for visual stability ([web.dev: Web Vitals](https://web.dev/articles/vitals)). Google has announced that [Interaction to Next Paint (INP)](https://web.dev/blog/inp-cwv), which looks at interactions across the whole visit, will replace FID as a Core Web Vital in March 2024.
 
 ### Official thresholds (p75 of page loads)
 
@@ -100,11 +100,15 @@ From [web.dev: Web Vitals](https://web.dev/articles/vitals) and the thresholds i
 
 **Key exclusions and non-obvious behaviors:**
 
+- Elements with `opacity: 0` and full-viewport backgrounds are excluded.
+- **Low-entropy placeholder filter (Chrome 112+):** Images with less than **0.05 bits of image data per displayed pixel** are ignored so blur-up placeholders or simple overlays do not game LCP ([Chromium speed changelog: 2023_04_lcp.md](https://chromium.googlesource.com/chromium/src/+/refs/heads/main/docs/speed/metrics_changelog/2023_04_lcp.md)).
 - **Removed elements still count:** Removing the painted largest element from the DOM does not retract its entry unless a larger element paints later.
 - **Reporting stops on first interaction:** Any tap, scroll, or keypress finalizes LCP candidate reporting.
 - **Cross-origin iframe blind spot:** If the LCP element renders inside a cross-origin iframe (such as an embedded video poster), CrUX can report it while page-level RUM cannot observe it.
 
-**Four LCP subparts** make the number debuggable: time to first byte, resource load delay, resource load time, and element render delay (`web-vitals/attribution` reports all four).
+**Four non-overlapping LCP subparts** make the number debuggable: time to first byte, resource load delay, resource load time, and element render delay.
+
+As a rule of thumb ([web.dev: Optimize LCP](https://web.dev/articles/optimize-lcp)), target roughly `40%` TTFB, `< 10%` resource load delay, `40%` resource load time, and `< 10%` element render delay—guidelines for diagnosing imbalance, not hard limits.
 
 ### First Input Delay (FID)
 
@@ -144,6 +148,7 @@ CLS quantifies unexpected movement of visible elements using **session windows**
 | Surface | Source & cadence | Granularity | Cost / quota | Best used for |
 | --- | --- | --- | --- | --- |
 | **[CrUX API](https://developer.chrome.com/docs/crux/api)** | 28-day rolling Chrome field; daily ~04:00 UTC (no SLA) | Origin or page URL, optional `formFactor` | Free; [**150 QPM**](https://developer.chrome.com/docs/crux/api) per GCP project (no paid bump) | Official pass/fail status, automated daily polling |
+| **[CrUX History API](https://developer.chrome.com/docs/crux/history-api)** | Weekly Mondays ~04:00 UTC (2-day lag; Saturday cutoff) | Origin or URL; [25](https://developer.chrome.com/docs/crux/history-api) weekly periods | Free (same CrUX quota model) | Trend inspection (~6 months of overlapping 28-day windows) |
 | **[CrUX BigQuery](https://developer.chrome.com/docs/crux/bigquery)** | Monthly, [**2nd Tuesday**](https://developer.chrome.com/docs/crux/bigquery) of following month | **Origin only** (`chrome-ux-report.all` + country tables) | BigQuery free tier / standard scan pricing | Cross-origin benchmarking, country/device splits |
 | **PageSpeed Insights** | Daily CrUX + on-demand Lighthouse | Page URL | Free / API key | Quick combined lab + field check |
 | **Custom RUM (`web-vitals`)** | Real-time from all opted-in/sampled sessions | Exact route template, release SHA, cohort, attribution | Engineering + ingest/storage cost | Debugging root cause, canary alerts, non-Chrome browsers |
@@ -406,7 +411,7 @@ Northloom needs one consistent answer to *"did this release hurt user-perceived 
 | **Bot & headless traffic** | Automated crawlers on fast datacenter CPUs pull LCP/FID artificially low; slow scrapers inject noisy outliers | Filter known bot UAs and WebDriver flags server-side at ingest; keep bot traffic in its own dashboard rather than mixing with human p75. |
 | **bfcache skew** | High bfcache hit rates inject near-zero LCP/CLS restores into origin p75, hiding slow cold landing loads | Always tag `navigationType` (`navigate`, `reload`, `back-forward`, `back-forward-cache`). Alert on cold `navigate` p75 separately. |
 | **Survivorship bias** | Slow pages where users bounce before `visibilitychange`/`pagehide` (or before JS downloads/executes) never emit a beacon | Track beacon receipt rate against server-logged HTML responses (for example, `beacon_rate = sampled_beacons / (sampled_html_200)`). A sudden drop in receipt rate during a deploy is itself an availability/performance alarm. |
-| **Lab-only overfitting** | Teams optimize for Lighthouse's static 360×640 cold view (e.g. deferring everything past `load`), worsening first-input delay or post-scroll CLS | Require field canary verification after every lab-driven win; monitor all three vitals together so LCP fixes never regress FID or CLS. |
+| **Lab-only overfitting** | Teams optimize for Lighthouse's static 412×823 cold view (e.g. deferring everything past `load`), worsening first-input delay or post-scroll CLS | Require field canary verification after every lab-driven win; monitor all three vitals together so LCP fixes never regress FID or CLS. |
 | **Memory leaks from duplicate observers** | Calling `onLCP()`/`onINP()`/`onCLS()` repeatedly on SPA route mounts stacks observers | Register each `on*()` hook **once per document lifetime**. |
 
 ## Rollout, rollback, and day-2 operations
@@ -468,6 +473,7 @@ Starting-point thresholds (`ASSUMPTION:` tune after 2–4 weeks of baseline vari
 - [web.dev: Lab and field data differences](https://web.dev/articles/lab-and-field-data-differences) — why synthetic and RUM diverge
 - [web.dev: INP](https://web.dev/articles/inp) — interaction grouping, outlier rule (1 per 50), and bfcache reset
 - [web.dev: LCP](https://web.dev/articles/lcp) — qualifying elements, removed-node behavior, interaction freeze
+- [web.dev: Optimize LCP](https://web.dev/articles/optimize-lcp) — subpart breakdown and guideline distribution
 - [web.dev: CLS](https://web.dev/articles/cls) — session windows, impact/distance fraction, `hadRecentInput`
 - [web.dev: Evolving CLS](https://web.dev/blog/evolving-cls) — session-window design rationale
 - [web.dev: FCP](https://web.dev/articles/fcp) — First Contentful Paint definition and thresholds
@@ -476,6 +482,7 @@ Starting-point thresholds (`ASSUMPTION:` tune after 2–4 weeks of baseline vari
 - [web.dev: Preload scanner](https://web.dev/articles/preload-scanner) — HTML resource discoverability
 - [Chrome Developers: CrUX overview](https://developer.chrome.com/docs/crux) — dataset overview and eligibility
 - [Chrome Developers: CrUX API](https://developer.chrome.com/docs/crux/api) — 28-day rolling window, daily updates, 150 QPM quota
+- [Chrome Developers: CrUX History API](https://developer.chrome.com/docs/crux/history-api) — weekly updates, 25 weekly periods
 - [Chrome Developers: CrUX BigQuery](https://developer.chrome.com/docs/crux/bigquery) — monthly origin-only tables (2nd Tuesday)
 - [Chrome Developers: Page Lifecycle API](https://developer.chrome.com/docs/web-platform/page-lifecycle-api) — `visibilitychange` / `pagehide` guidance for analytics
 
@@ -483,6 +490,7 @@ Starting-point thresholds (`ASSUMPTION:` tune after 2–4 weeks of baseline vari
 
 - [GoogleChrome/web-vitals](https://github.com/GoogleChrome/web-vitals) — `v3`
 - [GoogleChrome/lighthouse: throttling.md](https://github.com/GoogleChrome/lighthouse/blob/main/docs/throttling.md) — `simulate` (Lantern) vs `devtools` vs packet-level throttling defaults
+- [Chromium speed changelog: Chrome 112 low-entropy LCP filter](https://chromium.googlesource.com/chromium/src/+/refs/heads/main/docs/speed/metrics_changelog/2023_04_lcp.md) — `0.05` bits/pixel threshold
 - [MDN: PerformanceObserver.observe()](https://developer.mozilla.org/en-US/docs/Web/API/PerformanceObserver/observe) — `type` vs `entryTypes`
 - [MDN: Timing-Allow-Origin](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Timing-Allow-Origin) — cross-origin timing exposure
 - [MDN: LayoutShift.hadRecentInput](https://developer.mozilla.org/en-US/docs/Web/API/LayoutShift/hadRecentInput) — expected vs unexpected shift flag
