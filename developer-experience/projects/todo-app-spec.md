@@ -48,7 +48,7 @@ The REST and GraphQL services must not each grow their own rules. Both call one 
 
 | Concern | Choice |
 | :--- | :--- |
-| Front end | React with Next.js, server-side rendering through `getServerSideProps` |
+| Front end | React with Next.js, App Router, server rendering in Server Components |
 | Back end | Node.js and TypeScript |
 | REST | Express, described by an OpenAPI document and browsable with Swagger UI |
 | GraphQL | Apollo Server 4 |
