@@ -6,7 +6,7 @@ tags: [browser, rendering, performance, dom, css]
 ---
 # Critical Rendering Path: Rendering Pipeline Overview
 
-The browser turns HTML, CSS and JavaScript into pixels through a fixed sequence of stages. Chromium's current design, [**RenderingNG**](https://developer.chrome.com/docs/chromium/renderingng), spreads them across the renderer's main thread, its compositor thread and a separate Viz process, so that scrolling and some animations stay smooth while the main thread is busy. This note is the map for the Critical Rendering Path series; each stage is introduced below.
+The browser turns HTML, CSS and JavaScript into pixels through a fixed sequence of stages. Chromium's current design, [**RenderingNG**](https://developer.chrome.com/docs/chromium/renderingng), spreads them across the renderer's main thread, its compositor thread and a separate Viz process, so that scrolling and some animations stay smooth while the main thread is busy. This note is the map for the Critical Rendering Path series; the early stages link to their own deep dives.
 
 ```mermaid
 %% Diagram: RenderingNG end-to-end pipeline with thread/process lanes
@@ -103,7 +103,7 @@ The HTML parser builds the [DOM tree](https://dom.spec.whatwg.org/) incrementall
 - **Synchronous `<script>` is parser-blocking.** A `<script>` without `async` or `defer` halts both download and parsing because the script can call `document.write()` and mutate the input stream — this behaviour is specified in [HTML's tree construction rules](https://html.spec.whatwg.org/multipage/parsing.html#tree-construction). `defer` and `async` are the escape hatches for scripts that don't need synchronous document access: both download in parallel, with `defer` executing after DOM parsing in document order and `async` executing as soon as downloaded without an execution-order guarantee.
 - **The preload scanner** runs ahead of the main parser to discover external resources (CSS, JS, fonts, images) and start fetches early. It is one of the highest-leverage optimizations in modern browsers because it converts parser-blocking serial fetches into parallel ones.
 
-
+See the dedicated [DOM Construction](crp-dom-construction.md) deep dive for the streaming parser, speculative tokenization, and document.write fallout in detail.
 
 ### CSSOM construction
 
@@ -116,7 +116,7 @@ The CSS parser produces the [CSSOM](https://drafts.csswg.org/cssom/), and unlike
   - The [`blocking="render"`](https://html.spec.whatwg.org/multipage/urls-and-fetching.html#blocking-attributes) attribute (supported since Chrome 105 on `<link>`, `<script>`, and `<style>`) explicitly marks a resource as render-blocking until processed while allowing the HTML parser to continue.
 - **Initial render gate**: for the first paint, the browser requires only the parsed HTML chunk plus render-blocking CSS and synchronous scripts in `<head>`; it does not typically wait for the entire HTML document, fonts, images, non-render-blocking scripts at the end of `<body>`, or non-matching `media` CSS.
 
-
+Detail in [CSSOM Construction](crp-cssom-construction.md).
 
 ## Stages 1–8: the main-thread pipeline
 
@@ -162,7 +162,7 @@ Layout also distinguishes **needs layout** from **needs full layout** so it can 
 > }
 > ```
 
-Properties that force layout include `offsetLeft/Top/Width/Height`, `clientLeft/Top/Width/Height`, `scrollLeft/Top/Width/Height`, `getBoundingClientRect()`, `getClientRects()`, `getComputedStyle()` for layout-dependent properties, `innerText`, `focus()`, and `scrollIntoView()`. [Paul Irish maintains the canonical list](https://gist.github.com/paulirish/5d52fb081b3570c81e3a).
+Properties that force layout include `offsetLeft/Top/Width/Height`, `clientLeft/Top/Width/Height`, `scrollLeft/Top/Width/Height`, `getBoundingClientRect()`, `getClientRects()`, `getComputedStyle()` for layout-dependent properties, `innerText`, `focus()`, and `scrollIntoView()`. [Paul Irish maintains the canonical list](https://gist.github.com/paulirish/5d52fb081b3570c81e3a). Deep dive: [Layout](crp-layout.md).
 
 ### 4. Pre-paint
 
@@ -426,6 +426,14 @@ Per [Chromium's RenderingNG threads doc](https://developer.chrome.com/docs/chrom
 - **Media / demux / audio**: video decode and A/V sync, in parallel with the rendering pipeline.
 
 Exactly **one** main thread and **one** compositor thread per renderer process. The number of compositor worker threads scales with device capability.
+
+## Where to go next
+
+The rest of the series, in pipeline order:
+
+1. [DOM Construction](crp-dom-construction.md)
+2. [CSSOM Construction](crp-cssom-construction.md)
+3. [Layout](crp-layout.md)
 
 ## References
 
