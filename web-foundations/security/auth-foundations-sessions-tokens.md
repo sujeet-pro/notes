@@ -1,0 +1,501 @@
+---
+title: "Authentication Foundations: Sessions, Tokens, and Trust"
+description: "Sessions vs. JWTs, password hashing with Argon2id, refresh-token rotation, WebAuthn passkeys, and RBAC vs. ABAC — the core authentication and authorization trade-offs a senior engineer needs to design a real system."
+date: 2023-08-28
+tags: [security, "web-security", authentication]
+---
+# Authentication Foundations: Sessions, Tokens, and Trust
+
+Authentication is mostly a series of trade-offs you cannot postpone: server-side session vs. self-contained token, password vs. passkey, RBAC vs. ABAC, immediate revocation vs. horizontal scale. This article gives a senior engineer the smallest mental model that lets you make those calls deliberately, plus the parameters for the cryptographic and protocol pieces.
+
+```mermaid
+%% Diagram: AAA framework (Authentication, Authorization, Accounting)
+%% Type: flowchart
+%%{init: {'htmlLabels': false}}%%
+flowchart LR
+    User([User / Client])
+
+    subgraph AuthN["Authentication — Who are you?"]
+        direction TB
+        AN1[Password + MFA]
+        AN2[OAuth 2.1 / OIDC]
+        AN3[WebAuthn / Passkeys]
+    end
+
+    subgraph AuthZ["Authorization — What can you do?"]
+        direction TB
+        AZ1[RBAC]
+        AZ2[ABAC]
+        AZ3[ReBAC / Policy]
+    end
+
+    subgraph Acct["Accounting — What did you do?"]
+        direction TB
+        AC1[Audit log]
+        AC2[Anomaly detection]
+        AC3[Forensics / SIEM]
+    end
+
+    User --> AuthN
+    AuthN -->|Identity + claims| AuthZ
+    AuthZ -->|Allow / deny| Acct
+    Acct -.->|Feedback signals| AuthN
+```
+
+*AAA framework: identity flows into permission decisions, which flow into the audit trail; signals from the audit trail tighten future authentication.*
+
+## Mental model
+
+Three orthogonal questions, asked in order on every protected request:
+
+1. **Authentication (AuthN)** — who is the calling principal? Verified via a credential the caller proves they hold (password + factor, possession of a private key, a previously issued session/token).
+2. **Authorization (AuthZ)** — what is that principal allowed to do on this resource right now? Decided by a policy that consumes identity claims, resource attributes, and environment.
+3. **Accounting** — what did the principal actually do? An immutable audit trail that feeds anomaly detection, incident response, and compliance.
+
+Two invariants worth holding in your head before you read further:
+
+- **Sessions vs. tokens is an architectural choice, not a security ranking.** Either can be secure; they fail in different ways and scale through different mechanisms.
+- **Bearer tokens (JWT, OAuth access tokens, opaque session IDs) cannot be truly revoked without infrastructure.** You either accept short lifetimes, run a revocation list, or sender-constrain the token to a key the client holds ([OAuth 2.0 Security BCP draft](https://datatracker.ietf.org/doc/draft-ietf-oauth-security-topics/)).
+
+Common terms used throughout, defined exactly once:
+
+| Term | Definition |
+| :--- | :--- |
+| **Principal** | The authenticated subject — typically a user, but can be a service account or device. |
+| **Credential** | What the principal presents to prove identity (password, private key, passkey, prior session). |
+| **Bearer token** | A token whose holder is treated as the principal (e.g., JWT, opaque session ID). Lose it, lose the account. |
+| **Sender-constrained token** | A token cryptographically bound to a key the client proves possession of (DPoP, mTLS). Stealing the token alone is useless. |
+| **Relying Party (RP)** | The application performing the authentication decision. Borrowed from WebAuthn / OIDC vocabulary. |
+| **Authorization Server (AS)** | The component that issues access/refresh tokens (your own service, or Auth0 / Okta / Cognito / Entra ID). |
+
+## Sessions vs. tokens
+
+Server-side sessions and self-contained tokens both move bytes between client and server on every request; what differs is **where the trust state lives** and **what the server has to do to evaluate it**.
+
+```mermaid
+%% Diagram: Session cookie vs JWT request flow side-by-side
+%% Type: flowchart
+%%{init: {'htmlLabels': false}}%%
+flowchart TB
+    subgraph SessionFlow["Session cookie flow (server-side state)"]
+        direction TB
+        S_C[Client request<br/>Cookie: sid=abc] --> S_LB[Load balancer]
+        S_LB --> S_App[App server]
+        S_App -->|Lookup sid| S_Store[(Session store<br/>Redis / DB)]
+        S_Store -->|user, roles, ttl| S_App
+        S_App -->|200 OK| S_C
+    end
+
+    subgraph JwtFlow["JWT bearer flow (self-contained)"]
+        direction TB
+        J_C[Client request<br/>Authorization: Bearer eyJ...] --> J_LB[Load balancer]
+        J_LB --> J_App[App server]
+        J_App -->|Verify signature<br/>+ aud, iss, exp| J_App
+        J_App -->|Cached JWKS| J_KS[(JWKS endpoint<br/>fetched once / TTL)]
+        J_App -->|200 OK| J_C
+    end
+
+    SessionFlow ~~~ JwtFlow
+```
+
+*Session cookie flow vs. JWT bearer flow: sessions hit a shared store on every request, JWTs verify a signature with cached JWKS.*
+
+### How each one actually works
+
+**Session cookies.** The server generates a high-entropy opaque ID, persists `{sid → {userId, roles, expiresAt}}` in a session store (Redis, Postgres, Memcached), and sets the ID in a cookie scoped to the application's origin. Each request carries the cookie; the server reads the store, applies an idle-timeout check, and rolls the expiry. Logout deletes the row, which ends that session immediately. Cookies are managed by the browser and are subject to the [`SameSite`, `Secure` and `HttpOnly` attributes](https://datatracker.ietf.org/doc/draft-ietf-httpbis-rfc6265bis/), plus [`Partitioned`](https://developer.mozilla.org/en-US/docs/Web/Privacy/Guides/Privacy_sandbox/Partitioned_cookies).
+
+**JWT (or any self-contained token).** The authorization server signs a JSON payload containing the user's identity claims and an expiry. Anyone who holds the issuer's verification key (symmetric secret or, more commonly, a public key fetched from a JWKS endpoint) can validate the token without I/O. A signed JWT is not encrypted: anyone who holds it can base64url-decode the claims, so never put secrets in them ([RFC 7519, §12](https://datatracker.ietf.org/doc/html/rfc7519#section-12)).
+
+### Trade-off matrix
+
+| Aspect | Server session | Self-contained token (JWT) |
+| :--- | :--- | :--- |
+| State lives on | Server (shared store) | Client (the token itself) |
+| Per-request cost | Network round-trip to session store | Signature verification (cheap once JWKS is cached) |
+| Revocation | Immediate — delete the row | Wait for expiry, run a denylist, or rotate signing keys |
+| Cross-domain | Cookie scoping is awkward; needs care with `SameSite=None; Secure; Partitioned` | Native — `Authorization: Bearer …` works anywhere CORS does |
+| Mobile / native clients | Workable (HTTP libraries have cookie jars) but unidiomatic | Native — bearer header in any HTTP client |
+| Token size on the wire | ~30–60 bytes (opaque ID) | ~500 bytes – several KB (claims + signature) |
+| Compromise blast radius | Attacker holds session ID until logout | Attacker holds full claims until token expires |
+| Session store dependency | Hard requirement; outage = global logout | None for verification (issuer outage only blocks new logins) |
+| Multi-region scale | Needs replicated store or sticky routing | Stateless verification at every edge |
+
+### When to pick what
+
+Choose **server sessions** when:
+
+- You can tolerate the session-store dependency (it's almost always a single point of failure for auth — design accordingly).
+- You need **immediate, reliable revocation** — banking, healthcare, internal admin tools.
+- The frontend and backend share an origin and `SameSite=Lax` does the CSRF heavy lifting for you.
+- You want to be able to introspect a live session ("kill all sessions for user X", "show me all devices logged in as Y").
+
+Choose **self-contained tokens** when:
+
+- You're crossing origins or boundaries between independently deployed services (typical SPA/microservices/mobile).
+- Per-request session-store latency is unacceptable (high-fan-out APIs, edge functions).
+- You can live with revocation being eventual, and you're prepared to run refresh-token rotation (below).
+
+The de facto pattern for modern web SPAs is the **hybrid**: a short-lived JWT access token kept in JavaScript memory, plus a refresh token in an `HttpOnly; Secure; SameSite=Strict` cookie. An in-memory token is not sitting in storage for any later script to read, although XSS on the live page can still use or intercept it; `HttpOnly` keeps the refresh token out of JavaScript's reach. Backed by refresh-token rotation, this gives you JWT scalability with most of the revocation properties of a session.
+
+> [!WARNING]
+> "Just store the JWT in `localStorage`" is a recurring footgun. Any XSS on your origin lifts every token from `localStorage` — there is no equivalent of `HttpOnly` for it. Treat `localStorage` as world-readable from your own origin.
+
+### Refresh-token rotation, the right way
+
+Long-lived refresh tokens are the single biggest revocation gap in JWT-based auth. The [OAuth 2.0 Security Best Current Practice](https://datatracker.ietf.org/doc/draft-ietf-oauth-security-topics/) (still an IETF draft) requires that refresh tokens for public clients are either **sender-constrained** ([DPoP](https://datatracker.ietf.org/doc/draft-ietf-oauth-dpop/), still an IETF draft, or mutual-TLS from [RFC 8705](https://datatracker.ietf.org/doc/html/rfc8705)) **or rotated on every use with reuse detection**.
+
+The rotation pattern, with a "token family" tracked server-side:
+
+```mermaid
+%% Diagram: Refresh-token rotation with reuse detection
+%% Type: sequence
+%%{init: {'htmlLabels': false}}%%
+sequenceDiagram
+    participant Client
+    participant AuthZ as Authorization Server
+    participant DB as Token family store
+    participant Attacker
+
+    Note over Client,DB: Normal rotation
+    Client->>AuthZ: POST /token (refresh_token=R1)
+    AuthZ->>DB: Lookup family for R1
+    DB-->>AuthZ: family=F, R1=active
+    AuthZ->>DB: Mark R1 used, issue R2 in F
+    AuthZ-->>Client: access=A2, refresh=R2
+
+    Note over Client,DB: Attacker also captures R1 (XSS, log leak, ...)
+    Client->>AuthZ: POST /token (refresh_token=R2)
+    AuthZ->>DB: R2 active, rotate to R3
+    AuthZ-->>Client: access=A3, refresh=R3
+
+    Note over Client,Attacker: Reuse detected — entire family revoked
+    Attacker->>AuthZ: POST /token (refresh_token=R1) [reused]
+    AuthZ->>DB: R1 already used → compromise of family F
+    AuthZ->>DB: Revoke F (R1, R2, R3, all access tokens)
+    AuthZ-->>Attacker: 400 invalid_grant
+    Note over Client: Next request 401 → re-authenticate
+```
+
+*Refresh-token rotation: each refresh issues a new refresh token; presenting an already-used refresh token revokes the entire family — the canonical reuse-detection signal from the OAuth Security BCP.*
+
+The non-obvious part is **reuse detection**. The legitimate client only ever holds the latest refresh token; if the previous one is presented, you have observed a clone. The correct response is to revoke every refresh token in the family, plus outstanding access tokens if you have a way to (a self-contained JWT stays valid until it expires unless you keep a denylist), and force re-authentication. Hosted identity services such as Auth0 offer this out of the box.[^rt-rotation]
+
+[^rt-rotation]: [Auth0 — Refresh Token Rotation](https://auth0.com/docs/secure/tokens/refresh-tokens/refresh-token-rotation) implements the family-revocation semantics from the [OAuth Security BCP draft](https://datatracker.ietf.org/doc/draft-ietf-oauth-security-topics/).
+
+> [!IMPORTANT]
+> Race conditions are the failure mode you actually hit in production. If two parallel requests both refresh with the same token (mobile background sync, double-clicks, retry storms), naive rotation flags the second one as reuse and logs the user out. Either serialize per-token-family with a short distributed lock, or implement a small grace window (e.g. accept the previous token for ~30 s if the new one was issued from the same IP/device fingerprint).
+
+## Credentials
+
+### Password storage
+
+If you must accept passwords, the storage choice is settled. The current [OWASP Password Storage Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html) ranks algorithms in this order, with these minimum parameters:
+
+| Algorithm | Minimum parameters | Use when |
+| :--- | :--- | :--- |
+| **Argon2id** | `m = 19 MiB, t = 2, p = 1` (or `m = 46 MiB, t = 1, p = 1`; `m = 12 MiB, t = 3, p = 1`; `m = 9 MiB, t = 4, p = 1`; `m = 7 MiB, t = 5, p = 1`) | Default for any new system. Memory-hardness is the best practical defence against GPU and ASIC cracking. |
+| **scrypt** | `N = 2^17 (128 MiB), r = 8, p = 1` | Argon2 unavailable in your runtime. |
+| **bcrypt** | Cost factor ≥ 10; **enforce 72-byte input limit**. | Legacy systems; FIPS not required. |
+| **PBKDF2-HMAC-SHA256** | 600,000 iterations | FIPS-140 compliance is mandatory. |
+
+A common tuning target is **a few hundred milliseconds per hash on the production hardware that does login traffic**, re-checked yearly as hardware improves. OWASP's rule of thumb is that it should take less than one second; beyond that, login latency is noticeable and `/login` becomes a self-DoS amplifier.
+
+```ts title="password.ts"
+import argon2 from "argon2"
+
+const ARGON2_OPTIONS = {
+  type: argon2.argon2id,
+  memoryCost: 19 * 1024,
+  timeCost: 2,
+  parallelism: 1,
+} as const
+
+export async function hashPassword(plain: string): Promise<string> {
+  return argon2.hash(plain, ARGON2_OPTIONS)
+}
+
+export async function verifyPassword(plain: string, hash: string): Promise<boolean> {
+  const ok = await argon2.verify(hash, plain)
+  if (ok && argon2.needsRehash(hash, ARGON2_OPTIONS)) {
+    // Lazy migration after a parameter bump: re-hash in the same login request
+    // and write the new digest back to the database.
+  }
+  return ok
+}
+```
+
+A few non-obvious notes:
+
+- **bcrypt's 72-byte input limit is a real footgun.** If you let users paste a passphrase, every byte after the 72nd is silently ignored — and worse, two different long passphrases that share a 72-byte prefix collide. The obvious workaround, pre-hashing, has its own trap ("password shucking") and OWASP advises against it: enforce the length limit, or use Argon2id.[^bcrypt-72]
+- **Stop enforcing composition rules.** [NIST SP 800-63B](https://pages.nist.gov/800-63-3/sp800-63b.html) advises against mandatory composition rules and arbitrary periodic rotation. Require at least **8 characters** (longer is better), screen against a [breached-password](https://haveibeenpwned.com/Passwords) corpus, and otherwise let users choose.
+- **"Pepper" if you can.** A server-side secret mixed into the hash (ideally as an HMAC key) protects you against database-only compromise (the attacker has the digests but not the pepper). Trade-off: rotating the pepper means a forced password reset across the user base, so tie it to the same secret-rotation cadence as your signing keys.
+
+[^bcrypt-72]: [OWASP Password Storage Cheat Sheet — bcrypt](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html#bcrypt) describes the 72-byte truncation and the shucking problem.
+
+### Multi-factor authentication
+
+A *factor* is meant to come from a different category than the others: knowledge (password), possession (a device or hardware key), or inherence (biometric). Two passwords are not two factors.
+
+The practical hierarchy from worst to best:
+
+| Factor | Phishing-resistant? | SIM-swap-resistant? | Notes |
+| :--- | :---: | :---: | :--- |
+| SMS OTP | No | **No** | Documented account-takeover vector via SIM-swap and SS7 interception. Acceptable only as a last-resort fallback. |
+| Email OTP / magic link | No | n/a | Inherits the security of the email account. |
+| TOTP ([RFC 6238](https://datatracker.ietf.org/doc/html/rfc6238)) | No (phishable) | Yes | Shared secret in user's authenticator app; 30-second window; `window=±1` for clock drift is the conventional setting. |
+| Push notification (out-of-band) | Partially | Yes | Vulnerable to "MFA fatigue" / push-bombing attacks unless you require number-matching. |
+| **WebAuthn / passkey** | **Yes — origin-bound** | Yes | Phishing-resistant by construction; see below. |
+| Hardware security key (FIDO2 device-bound) | **Yes** | Yes | Strongest assurance; the AAL3 option in [NIST SP 800-63B](https://pages.nist.gov/800-63-3/sp800-63b.html). |
+
+If you only ship one factor beyond a password, ship a passkey.
+
+### WebAuthn and passkeys
+
+[WebAuthn](https://www.w3.org/TR/webauthn-3/) is a public-key credential protocol standardised by the W3C and FIDO Alliance. The authenticator (Touch ID, Windows Hello, a YubiKey, an Android secure enclave) holds the private key; the relying party stores only the public key. The authenticator signs an origin-bound challenge — and that origin binding is the entire reason passkeys defeat phishing.
+
+```mermaid
+%% Diagram: WebAuthn registration and assertion (origin-bound passkey)
+%% Type: sequence
+%%{init: {'htmlLabels': false}}%%
+sequenceDiagram
+    participant U as User
+    participant B as Browser
+    participant A as Authenticator<br/>(Touch ID, YubiKey, ...)
+    participant RP as Relying Party<br/>(your server)
+
+    Note over U,RP: Registration (one-time per credential)
+    U->>RP: Begin signup
+    RP-->>B: PublicKeyCredentialCreationOptions<br/>{rpId, challenge, user, pubKeyCredParams}
+    B->>B: Check rpId against the page origin
+    B->>A: Create credential<br/>(rpId, clientDataHash, user)
+    A->>U: User verification (PIN / biometric)
+    U-->>A: Approve
+    A-->>B: Attestation object<br/>(public key, credentialId)
+    B-->>RP: Forward attestation
+    RP->>RP: Verify attestation, store {credentialId, public key}
+
+    Note over U,RP: Authentication (every login)
+    RP-->>B: PublicKeyCredentialRequestOptions<br/>{rpId, challenge, allowCredentials}
+    B->>B: Reject an rpId that does not match the page<br/>→ phishing-resistant
+    B->>A: Get assertion<br/>(rpId, clientDataHash)
+    A->>U: User verification
+    U-->>A: Approve
+    A-->>B: Signature over authenticatorData<br/>+ clientDataHash
+    B-->>RP: Forward assertion
+    RP->>RP: Verify signature, challenge, origin and rpId hash
+    RP-->>B: Set session cookie / issue tokens
+```
+
+*WebAuthn registration and assertion: the credential is scoped to an rpId and the browser enforces it, so a phishing site cannot ask for it even if the user is fully fooled.*
+
+The mechanism: on `navigator.credentials.create()` or `.get()`, the browser writes the *calling page's origin* into `clientDataJSON`, refuses an `rpId` that the origin is not entitled to use (its own domain or a parent domain), and passes a hash of that JSON to the authenticator to sign. The authenticator only releases credentials scoped to that `rpId`, and your server checks the signed origin. A credential registered for `bank.com` cannot be exercised on `bank.com.evil.example`.[^webauthn-origin] No amount of social engineering changes that.
+
+[^webauthn-origin]: [WebAuthn Level 3, §5.1.3 (Create) and §5.1.4 (Get)](https://www.w3.org/TR/webauthn-3/#sctn-createCredential) describe the rpId and origin checks the browser performs.
+
+**Where things stand:**
+
+- [WebAuthn Level 3](https://www.w3.org/TR/webauthn-3/) is still moving through the W3C process; Level 2 is the current Recommendation.
+- **Synced passkeys** (Apple iCloud Keychain, Google Password Manager) roam credentials across the user's devices; the credential is the same key material everywhere.
+- **Cross-ecosystem portability** (e.g. Apple → Google) is not yet available.
+
+> [!TIP]
+> When you launch passkeys, design for the *recovery* path before you design the *enrolment* path. A user who loses their only passkey and only device needs a route back into their account that does not silently degrade your assurance to "what's in their email". Common patterns: enforce two passkeys at enrolment (one platform, one cross-platform), allow a passkey-protected recovery code, or require a video-verified IDV step for high-value accounts.
+
+## JWT mechanics and security
+
+If you're using JWTs, the failure modes you have to design against are nearly all in the verification path.
+
+### Anatomy
+
+A JWT is three base64url-encoded segments joined with dots: `header.payload.signature`. The header declares the algorithm (`alg`) and key id (`kid`); the payload carries the claims; the signature covers `header.payload`.
+
+The standard registered claims you should always set and always verify:
+
+| Claim | Purpose |
+| :--- | :--- |
+| `iss` | Issuer. The audience must check this matches the expected AS. |
+| `sub` | Subject — the principal's stable identifier (NOT email). |
+| `aud` | Audience — the resource server(s) this token is for. Wrong `aud` = reject. |
+| `exp` | Expiry (epoch seconds). Past `exp` = reject. |
+| `nbf` | Not-before (optional). |
+| `iat` | Issued-at, useful for max-age policy. |
+| `jti` | Unique token ID, used for replay-protection and denylists. |
+
+### Algorithm selection
+
+Pick the algorithm based on whether the verifier can hold the signing secret.
+
+| Algorithm | Type | When to use |
+| :--- | :--- | :--- |
+| **EdDSA (Ed25519)** | Asymmetric | First choice for new systems where every verifier supports it. Signs far faster than RSA-2048; small (32-byte) public keys. |
+| **ES256** (ECDSA P-256) | Asymmetric | Mature and widely supported; the safe choice when EdDSA support is missing. |
+| **RS256** (RSA-2048+) | Asymmetric | Slow signing, very fast verification (`e=65537`). The default for OpenID Connect ID tokens. |
+| **HS256** (HMAC-SHA-256) | Symmetric | Only when the issuer and the verifier are the same trust boundary. Sharing an HMAC secret across services is the classic key-sprawl mistake. |
+
+### The four JWT footguns you must defend against
+
+1. **`alg: none`.** [RFC 7519 §6](https://datatracker.ietf.org/doc/html/rfc7519#section-6) defines an "unsecured" JWT with no signature, and some libraries have accepted it by default. Strip the signature, set `alg` to `none`, and a vulnerable verifier passes the token. **Defence:** never verify with the algorithm taken from the token's header — pin the algorithm in the call.
+2. **Algorithm confusion (RS256 → HS256).** A library that accepts both asymmetric and symmetric algorithms can be tricked into using the *public* key as if it were an HMAC secret. Since the public key is, by design, public (often via JWKS), the attacker forges valid HMAC signatures.[^jwt-confusion] **Defence:** explicit allowlist of expected algorithms, such as `jwtVerify(token, keys, { algorithms: ["EdDSA"] })`.
+3. **`kid` injection.** The `kid` header tells the verifier which key to look up. If the verifier reads `kid` as a filesystem path or SQL fragment, you have a path-traversal / SQL-injection bug feeding into your trust root. **Defence:** treat `kid` as an opaque string keyed into a map populated from your trusted JWKS; never as a file path.
+4. **Missing `aud` / `iss` checks.** A token issued by your IdP for service A is happily accepted by service B if B does not check `aud`. **Defence:** every verifier validates `iss`, `aud`, and `exp` *every time*, in addition to the signature.
+
+[^jwt-confusion]: [PortSwigger Web Security Academy — JWT algorithm confusion attacks](https://portswigger.net/web-security/jwt/algorithm-confusion) walks through a working RS256 → HS256 forgery against a public-key endpoint.
+
+```ts title="jwt-verify.ts"
+import { createRemoteJWKSet, jwtVerify, type JWTPayload } from "jose"
+
+// Fetches the issuer's public keys on demand and caches them
+const jwks = createRemoteJWKSet(new URL(process.env.JWKS_URI!))
+
+export async function verifyAccessToken(token: string): Promise<JWTPayload> {
+  const { payload } = await jwtVerify(token, jwks, {
+    algorithms: ["EdDSA"],
+    issuer: process.env.JWT_ISSUER!,
+    audience: process.env.JWT_AUDIENCE!,
+    requiredClaims: ["exp", "sub"],
+  })
+  return payload
+}
+```
+
+### Revoking JWTs
+
+Strictly, you cannot. The token is a signed self-describing claim; once it's out, anyone can verify it until `exp`. The four production patterns:
+
+- **Short access-token TTL + refresh rotation.** The cheapest, most common pattern. 5–15 min for sensitive APIs, 15–30 min for general use. Compromise window equals the access-token TTL.
+- **Denylist by `jti`.** A per-`jti` "revoked until exp" entry in Redis or a Bloom filter at the API gateway. Cheap if the denylist is small; turns into a hot path if you revoke aggressively.
+- **Sender-constrained tokens (DPoP / mTLS).** The token is bound to a client-held key. Stealing the token alone is useless because the verifier requires a fresh proof-of-possession on each request ([DPoP draft](https://datatracker.ietf.org/doc/draft-ietf-oauth-dpop/), [RFC 8705](https://datatracker.ietf.org/doc/html/rfc8705)).
+- **Key rotation as panic button.** Rotate the signing key and drop the old one from the JWKS to revoke *every* token in one action (it takes effect as verifiers refresh their cached keys). Useful for "we have been breached, log everyone out" — destructive, so reserve it for incidents.
+
+## Authorization: RBAC, ABAC, and ReBAC
+
+Once authentication has produced an identity, authorization decides *what they can do*. The three families you will hit in real systems:
+
+### RBAC — Role-Based Access Control
+
+Permissions attach to roles; users are assigned roles. The model is formalised in [ANSI INCITS 359](https://csrc.nist.gov/projects/role-based-access-control), which grew out of NIST's work. It works because most real-world permission requirements track *job function*, not individual users.
+
+RBAC's failure mode is **role explosion**. The moment a permission depends on the resource ("only your own documents") or context ("only during business hours"), pure RBAC starts spawning roles like `editor-team-A-monday-thru-friday-9-to-5`. When you find yourself doing that, you've outgrown RBAC.
+
+```ts title="rbac.ts" mark={15-17}
+type Permission = `${string}:${"create" | "read" | "update" | "delete"}`
+
+const rolePermissions = new Map<string, Set<Permission>>([
+  ["admin", new Set(["user:create", "user:read", "user:update", "user:delete"])],
+  ["editor", new Set(["user:read", "user:update"])],
+  ["viewer", new Set(["user:read"])],
+])
+
+export function userHasPermission(roles: string[], permission: Permission): boolean {
+  return roles.some((r) => rolePermissions.get(r)?.has(permission) ?? false)
+}
+
+export function requirePermission(permission: Permission) {
+  return (req, res, next) => {
+    if (!req.user) return res.status(401).json({ error: "unauthenticated" })
+    if (!userHasPermission(req.user.roles, permission)) {
+      return res.status(403).json({ error: "forbidden" })
+    }
+    next()
+  }
+}
+```
+
+### ABAC — Attribute-Based Access Control
+
+Decisions are computed from attributes of `subject`, `resource`, `action`, and `environment`. The reference is [NIST SP 800-162](https://csrc.nist.gov/publications/detail/sp/800-162/final). ABAC handles the contextual cases RBAC chokes on ("a doctor can read a chart only if assigned to that patient and they are on shift"), at the cost of a real policy engine you have to author, version, and reason about.
+
+The standard production options:
+
+- **OPA / Rego.** Open Policy Agent runs as a sidecar or library; policies are decoupled from application code. Best when many services share the same policy.
+- **AWS Cedar / Amazon Verified Permissions.** Cedar is a typed, formally analysable policy language; Verified Permissions is the managed evaluator. Strong if you're already on AWS.
+- **In-process policy code.** Fine for small surface areas; sets up a future refactor into a real engine.
+
+> [!CAUTION]
+> Always default-deny: an exception during evaluation, an unmatched policy or a missing attribute must resolve to **deny**. Do not assume the engine does this for every case. Cedar, for example, [skips a policy that errors](https://docs.cedarpolicy.com/auth/authorization.html), so a failing `forbid` rule blocks nothing; test the error paths. And if a policy returns `undefined`, that is not "allow".
+
+### ReBAC — Relationship-Based Access Control
+
+When permissions are graph-shaped — "you can read a document if you are in any group that has been granted access, transitively" — RBAC and ABAC both struggle. The dominant ReBAC implementations ([SpiceDB](https://authzed.com/), [OpenFGA](https://openfga.dev/), Google's internal Zanzibar) model authorization as a relationship graph and answer "can `user:alice` perform `read` on `document:42`?" by traversing it. Useful for collaboration products (Drive, Notion, Figma) where the permission *is* the relationship.
+
+### Choosing
+
+| You have… | Start with |
+| :--- | :--- |
+| A small, mostly static set of roles tied to job function | RBAC |
+| Contextual rules on top of roles ("own documents only", "business hours") | RBAC + a small ABAC overlay |
+| Genuinely graph-shaped permissions (sharing, teams, transitive grants) | ReBAC |
+| A regulated environment with explicit policy governance | ABAC with OPA / Cedar |
+
+The pragmatic path is *RBAC first, ABAC where it actually pays for itself, ReBAC only if your domain is genuinely a permission graph*. Migrating from RBAC to ABAC later is straightforward; ripping a misapplied ReBAC out of a product that didn't need it is not.
+
+## Cookie security primer
+
+If you ship sessions or refresh tokens via cookies, the attribute set is doing the heavy lifting. Sensible defaults:
+
+| Attribute | Setting | Why |
+| :--- | :--- | :--- |
+| `HttpOnly` | always on for auth cookies | Cookie is invisible to JavaScript — XSS can't read it. |
+| `Secure` | always on | Cookie only sent over TLS. Required for `SameSite=None` and for `Partitioned`. |
+| `SameSite` | `Lax` (default), `Strict` for high-value actions, `None` only when cross-site is required | Chromium browsers have defaulted to `Lax` since Chrome 80 (2020) but Firefox and Safari do not, so set it explicitly. `Strict` blocks cross-site `GET` navigations too.[^samesite] |
+| `Domain` / `Path` | scope as narrowly as possible | Domain widening is a one-way upgrade you'll regret. |
+| `Partitioned` | when cookie is set in a third-party context (embedded widgets, OAuth pop-ups) | [CHIPS](https://developer.mozilla.org/en-US/docs/Web/Privacy/Guides/Privacy_sandbox/Partitioned_cookies) double-keys the cookie by top-level site, allowing legitimate third-party state without enabling cross-site tracking. Needed as Chrome phases out third-party cookies. |
+| `__Host-` prefix | for cookies that should be locked to a single host | Forces `Secure`, no `Domain`, `Path=/`. The browser refuses to set the cookie if any of those are violated. |
+
+[^samesite]: [PortSwigger — Bypassing SameSite cookie restrictions](https://portswigger.net/web-security/csrf/bypassing-samesite-restrictions) covers default behaviour and the standard bypasses. The attribute itself is being specified in [`draft-ietf-httpbis-rfc6265bis`](https://datatracker.ietf.org/doc/draft-ietf-httpbis-rfc6265bis/), the successor to RFC 6265.
+
+## Operational guardrails
+
+Authentication is one of the few subsystems where the failure mode is "user account silently taken over weeks ago." Treat the operational pieces as load-bearing.
+
+- **Rate-limit `/login`, `/refresh`, `/reset` per identity *and* per IP.** Per-identity catches credential-stuffing against a single user; per-IP catches a botnet hitting many users. Exponential back-off plus a temporary lockout after ~5–10 failures is standard. Always return a constant-time *and* constant-shape response — never reveal whether the email exists.
+- **Detect anomalies in real time.** Impossible-travel (login from two countries inside a token's TTL), new-device sign-in, MFA-fatigue patterns (lots of denied push prompts), and refresh-token reuse should each trigger an account-level signal that can step-up authentication or alert security ops.
+- **Audit every auth event with an immutable, queryable trail.** Login success/failure, token issue/refresh/revoke, MFA enrolment changes, password change, recovery flow — log them with `userId`, `sessionId`, `jti`, IP, user-agent, and a stable correlation id. The audit log is what you'll wish you had when you're the one writing the breach disclosure.
+- **Plan the incident response *before* the incident.** The runbooks you need: revoke a single user's tokens, rotate a signing key (and what breaks when you do), purge a session-store partition, force MFA re-enrolment across a tenant.
+- **Recovery is the auth surface.** A passkey-protected account whose recovery is "click a link in your email" inherits the security of email. Recovery flows must equal the assurance of the strongest enrolment factor — that usually means a second passkey, a recovery code locked at registration, or a verified-identity step.
+- **Re-tune your hashing cost annually.** Hardware moves; a hash that took 250 ms when you tuned it may take far less on the machines of a few years later. Use `argon2.needsRehash()` (or the bcrypt/scrypt equivalent) on every successful login and lazily migrate to current parameters.
+
+## Where this fits
+
+This article deliberately stops short of OAuth/OIDC mechanics, the full CSRF/CORS attack surface, and the broader application threat model.
+
+A note on **Zero Trust**: the slogan "never trust, always verify", worked out in [NIST SP 800-207](https://csrc.nist.gov/publications/detail/sp/800-207/final), is an architectural posture for the whole network and identity plane, not an authentication primitive. The pieces in this article — short-lived tokens, sender-constraining, continuous verification via reuse detection and anomaly signals, default-deny ABAC — are how you implement Zero Trust at the application layer. The framework deserves its own deep dive elsewhere.
+
+## References
+
+**Specifications and standards**
+
+- [`draft-ietf-httpbis-rfc6265bis`](https://datatracker.ietf.org/doc/draft-ietf-httpbis-rfc6265bis/) — HTTP cookies, including `SameSite`, `Secure`, `HttpOnly` and the name prefixes.
+- [RFC 6238](https://datatracker.ietf.org/doc/html/rfc6238) — TOTP.
+- [RFC 6749](https://datatracker.ietf.org/doc/html/rfc6749) — OAuth 2.0 Authorization Framework.
+- [RFC 6750](https://datatracker.ietf.org/doc/html/rfc6750) — Bearer Token Usage.
+- [RFC 7519](https://datatracker.ietf.org/doc/html/rfc7519) — JSON Web Token.
+- [RFC 7636](https://datatracker.ietf.org/doc/html/rfc7636) — OAuth PKCE.
+- [RFC 8252](https://datatracker.ietf.org/doc/html/rfc8252) — OAuth 2.0 for Native Apps.
+- [RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628) — OAuth 2.0 Device Authorization Grant.
+- [RFC 8705](https://datatracker.ietf.org/doc/html/rfc8705) — Mutual-TLS sender-constrained tokens.
+- [RFC 9068](https://datatracker.ietf.org/doc/html/rfc9068) — JWT profile for OAuth 2.0 access tokens.
+- [DPoP](https://datatracker.ietf.org/doc/draft-ietf-oauth-dpop/) — IETF draft.
+- [OAuth 2.0 Security BCP](https://datatracker.ietf.org/doc/draft-ietf-oauth-security-topics/) — IETF draft.
+- [OAuth 2.1](https://datatracker.ietf.org/doc/draft-ietf-oauth-v2-1/) — Internet-Draft, not yet an RFC.
+- [WebAuthn Level 3](https://www.w3.org/TR/webauthn-3/) — in progress at the W3C.
+- [OpenID Connect Core 1.0](https://openid.net/specs/openid-connect-core-1_0.html).
+
+**NIST**
+
+- [SP 800-63-3 / 800-63B](https://pages.nist.gov/800-63-3/) — Digital Identity Guidelines, authentication assurance levels.
+- [SP 800-162](https://csrc.nist.gov/publications/detail/sp/800-162/final) — ABAC.
+- [SP 800-207](https://csrc.nist.gov/publications/detail/sp/800-207/final) — Zero Trust Architecture.
+- [INCITS 359 — RBAC](https://csrc.nist.gov/projects/role-based-access-control).
+
+**OWASP**
+
+- [Password Storage Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html).
+- [Authentication Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html).
+- [Authorization Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html).
+
+**Practitioner references**
+
+- [Auth0 — Refresh Token Rotation](https://auth0.com/docs/secure/tokens/refresh-tokens/refresh-token-rotation).
+- [PortSwigger Web Security Academy — JWT attacks](https://portswigger.net/web-security/jwt).
+- [MDN — Partitioned cookies (CHIPS)](https://developer.mozilla.org/en-US/docs/Web/Privacy/Guides/Privacy_sandbox/Partitioned_cookies).
