@@ -108,7 +108,7 @@ These apply to both transports.
 | `PATCH /api/todos/{id}` | Edit, complete, reopen | `If-Match` required; `412` on a stale version |
 | `DELETE /api/todos/{id}` | Delete | `204`, or `404` |
 
-Errors use one shape, [Problem Details](https://www.rfc-editor.org/rfc/rfc7807) (RFC 7807). The OpenAPI document is the contract, and CI fails if responses do not match it.
+Errors use one shape, [Problem Details](https://www.rfc-editor.org/rfc/rfc9457) (RFC 9457). The OpenAPI document is the contract, and CI fails if responses do not match it.
 
 ### GraphQL
 
