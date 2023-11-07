@@ -81,7 +81,7 @@ These solve different problems and are often confused.
 
 The sender may have at most the smaller of the two windows in flight, so throughput is roughly window size divided by round-trip time.
 
-Congestion control starts with **slow start**: a small initial window (10 segments under [RFC 6928](https://www.rfc-editor.org/rfc/rfc6928)) that roughly doubles each round trip until loss or a threshold, then grows cautiously in **congestion avoidance** ([RFC 5681](https://www.rfc-editor.org/rfc/rfc5681)). The growth rule depends on the algorithm. Linux defaults to **CUBIC** ([RFC 8312](https://www.rfc-editor.org/rfc/rfc8312)), which is designed for fast, long paths. **BBR**, from Google, estimates bandwidth and round-trip time instead of treating every loss as congestion.
+Congestion control starts with **slow start**: a small initial window (10 segments under [RFC 6928](https://www.rfc-editor.org/rfc/rfc6928)) that roughly doubles each round trip until loss or a threshold, then grows cautiously in **congestion avoidance** ([RFC 5681](https://www.rfc-editor.org/rfc/rfc5681)). The growth rule depends on the algorithm. Linux defaults to **CUBIC** ([RFC 9438](https://www.rfc-editor.org/rfc/rfc9438)), which is designed for fast, long paths. **BBR**, from Google, estimates bandwidth and round-trip time instead of treating every loss as congestion.
 
 Slow start is why a fresh connection is slower than a warm one, and why the first round trips of a web page carry so little.
 
