@@ -37,7 +37,7 @@ flowchart TB
 *How a throw or Promise rejection routes through the engine, microtask queue, and top-level handlers.*
 
 > [!NOTE]
-> **Version context** — Claims here are anchored to [ECMAScript 2022](https://tc39.es/ecma262/2022/) (the 13th edition, approved June 2022; see the [finished proposals](https://github.com/tc39/proposals/blob/main/finished-proposals.md)), [Node.js 18 LTS](https://nodejs.org/api/process.html), React 18, TypeScript 4.9, neverthrow 6.0.x, and fp-ts 2.13.x. TC39 proposal stages are as of March 2023.
+> **Version context** — Claims here are anchored to [ECMAScript 2022](https://tc39.es/ecma262/2022/) (the 13th edition, approved June 2022; see the [finished proposals](https://github.com/tc39/proposals/blob/main/finished-proposals.md)), [Node.js 18 LTS](https://nodejs.org/api/process.html), React 18, TypeScript 5.x, neverthrow 6.1.x, and fp-ts 2.16.x. TC39 proposal stages are as of March 2023.
 
 ## Mental model
 
@@ -318,6 +318,7 @@ try {
 The modern surface to know:
 
 - [`AbortSignal.timeout(ms)`](https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal/timeout) returns a signal that aborts with a `TimeoutError` `DOMException`.
+- [`AbortSignal.any([s1, s2])`](https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal/any) composes multiple signals — the first to abort wins.
 - [`signal.throwIfAborted()`](https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal/throwIfAborted) is the cooperative-cancellation entry point inside long-running async work.
 - [`signal.reason`](https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal/reason) carries whatever you passed to `abort(reason)`; pass a typed object to distinguish "user clicked cancel" from "request superseded by newer one".
 
@@ -431,7 +432,7 @@ flowchart TB
 
 *React Error Boundaries cover render / lifecycle / constructor of descendants — not handlers, async, SSR, or the boundary itself.*
 
-For the practical UI, use [`react-error-boundary`](https://github.com/bvaughn/react-error-boundary) — it provides `<ErrorBoundary fallbackRender={...} onReset={...}>`, `useErrorHandler` (to throw async errors back into the boundary), and `withErrorBoundary` for wrapping. Pair it with route-level boundaries plus a top-level fallback so a crash in one route does not blank the whole app.
+For the practical UI, use [`react-error-boundary`](https://github.com/bvaughn/react-error-boundary) — it provides `<ErrorBoundary fallbackRender={...} onReset={...}>`, `useErrorBoundary` (to throw async errors back into the boundary), and `withErrorBoundary` for wrapping. Pair it with route-level boundaries plus a top-level fallback so a crash in one route does not blank the whole app.
 
 ## Recipes
 
@@ -664,7 +665,7 @@ const message = parseNumber("10")
   )
 ```
 
-`fp-ts` (v2.13.x, the current line) is the comprehensive functional toolkit; its `Either<E, A>` is the same shape under different naming (`Left` / `Right`). The killer feature there is the `pipe()` style and the rest of the FP ecosystem (`Option`, `Task`, `Reader`, …).
+`fp-ts` (v2.16.x, the current line) is the comprehensive functional toolkit; its `Either<E, A>` is the same shape under different naming (`Left` / `Right`). The killer feature there is the `pipe()` style and the rest of the FP ecosystem (`Option`, `Task`, `Reader`, …).
 
 | Library                                              | Focus              | API Style          | Notes                            |
 | ---------------------------------------------------- | ------------------ | ------------------ | -------------------------------- |
@@ -714,13 +715,13 @@ Keep `try/catch` at the entry points — HTTP handlers, CLI commands, message-qu
 | **Using `node:domain` for crash isolation**                  | Deprecated; never replaced because the pattern is unsafe by design.                                 | `AsyncLocalStorage` for context; supervisor for restart.                       |
 | **Wrapping with `new Error(e.message)` and dropping `e`**   | Loses stack; loses `cause` chain; loses subclass identity.                                          | `throw new Error("...", { cause: e })`.                                        |
 | **`instanceof Error` across realms**                         | Different `Error` constructor per realm; check returns `false` for foreign errors.                  | A duck-typed guard on `name` + `message`.       |
-| **Catching in a React event handler then re-throwing**      | Throw outside render is invisible to the boundary.                                                  | Set state that throws on next render, or use `useErrorHandler` from `react-error-boundary`. |
+| **Catching in a React event handler then re-throwing**      | Throw outside render is invisible to the boundary.                                                  | Set state that throws on next render, or use `useErrorBoundary`'s `showBoundary`. |
 | **Boundary without `componentDidCatch`**                    | You get a fallback UI but no logging; no signal in production.                                       | Log in `componentDidCatch`.                           |
 | **Using `Promise.any` and forgetting `AggregateError`**      | Catching with `e.message` reads `"All promises were rejected"`; the inner errors are on `e.errors`. | `if (e instanceof AggregateError) for (const inner of e.errors) ...`           |
 
 ## TC39 trajectory
 
-The language is closing some of these gaps. The state of play as of March 2023:
+The language is closing some of these gaps. The state of play as of November 2023:
 
 | Proposal                                                                                                | Stage | Status                                                                                                                                                       |
 | :------------------------------------------------------------------------------------------------------ | :---- | :----------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -822,7 +823,7 @@ flowchart TB
 ### TypeScript / React
 
 - [TypeScript — `useUnknownInCatchVariables`](https://www.typescriptlang.org/tsconfig/useUnknownInCatchVariables.html)
-- [React Error Boundaries](https://reactjs.org/docs/error-boundaries.html)
+- [React Error Boundaries (legacy docs page, still authoritative on the API)](https://legacy.reactjs.org/docs/error-boundaries.html)
 - [`react-error-boundary`](https://github.com/bvaughn/react-error-boundary)
 
 ### TC39 proposals
@@ -837,7 +838,7 @@ flowchart TB
 
 - [neverthrow](https://github.com/supermacro/neverthrow)
 - [eslint-plugin-neverthrow](https://github.com/mdbetancourt/eslint-plugin-neverthrow)
-- [fp-ts](https://gcanti.github.io/fp-ts/) (v2.13.x)
+- [fp-ts](https://gcanti.github.io/fp-ts/) (v2.16.x)
 - [Effect-TS](https://github.com/Effect-TS)
 - [ts-results](https://github.com/vultix/ts-results)
 - [oxide.ts](https://github.com/traverse1984/oxide.ts)
@@ -847,6 +848,8 @@ flowchart TB
 - [Railway Oriented Programming — Scott Wlaschin](https://fsharpforfunandprofit.com/rop/)
 - [Error handling in Go](https://go.dev/blog/error-handling-and-go)
 - [Working with errors in Go 1.13](https://go.dev/blog/go1.13-errors)
+
+For what "Result monad" means, see [Monads](monads.md).
 
 [^v8-trycatch]: [V8 — Launching Ignition and TurboFan](https://v8.dev/blog/launching-ignition-and-turbofan) — the old Crankshaft optimiser could not optimise `try` / `catch` / `finally`; the pipeline introduced in V8 5.9 (on by default from Node 8.3) replaced it.
 
