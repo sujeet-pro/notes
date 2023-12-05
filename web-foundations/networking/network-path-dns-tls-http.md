@@ -88,7 +88,7 @@ A recursive resolver answers your **recursive** query (`RD=1`) by making **itera
 
 Priming has its own specification, [RFC 8109](https://www.rfc-editor.org/rfc/rfc8109).
 
-When a zone's nameservers live inside the zone itself, the referral must also carry their addresses (**glue**), or the lookup would chase its own tail.
+When a zone's nameservers live inside the zone itself, the referral must also carry their addresses (**glue**), or the lookup would chase its own tail. [RFC 9471](https://www.rfc-editor.org/rfc/rfc9471) requires all of that in-domain glue, or the truncation bit set so the resolver retries over TCP.
 
 ### UDP, TCP and packet size
 
