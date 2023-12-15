@@ -432,7 +432,7 @@ Adding `async` to a module script makes it execute immediately when ready, like 
 ### Modulepreload
 
 > [!NOTE]
-> `<link rel="modulepreload">` is supported by Chrome 66+ (2018) and Firefox 115+ (2023).
+> `<link rel="modulepreload">` reached [Baseline](https://web-platform-dx.github.io/web-features-explorer/features/modulepreload/) (newly available) on 2023-09-18: Chrome 66 (2018), Firefox 115 (2023), Safari 17 (2023).
 
 `<link rel="modulepreload">` fetches an ES module and gets it ready to execute:
 
@@ -598,7 +598,7 @@ Use preload hints only when resources are genuinely hidden from the scanner:
 
 ### Refining Scanner Priorities with `fetchpriority`
 
-The preload scanner assigns each discovered resource a default priority (in Chromium: early stylesheets at *Highest*, parser-blocking scripts in `<head>` at *High*, images at *Low* until layout shows they are in the viewport). The [`fetchpriority`](https://web.dev/articles/fetch-priority) attribute (Chromium-based browsers) lets you nudge that decision without changing what the scanner discovers:
+The preload scanner assigns each discovered resource a default priority (in Chromium: early stylesheets at *Highest*, parser-blocking scripts in `<head>` at *High*, images at *Low* until layout shows they are in the viewport, with the first few large ones at *Medium*). The [`fetchpriority`](https://web.dev/articles/fetch-priority) attribute (Chromium-based browsers) lets you nudge that decision without changing what the scanner discovers:
 
 ```html
 <!-- Tell the scanner to fetch the LCP image at High priority. -->
