@@ -97,6 +97,8 @@ A new connection costs a round trip for TCP, at least one more for TLS, and then
 
 Multiplexing changes the load picture too. A few long-lived HTTP/2 connections can carry most of your traffic, so a connection-level load balancer spreads it unevenly. Balancing per request needs a proxy that understands the protocol; see [load balancer architecture](./load-balancers-architecture.md).
 
+Cheap streams are also an abuse surface. In the [HTTP/2 Rapid Reset attack](https://blog.cloudflare.com/technical-breakdown-http2-rapid-reset-ddos-attack/) (CVE-2023-44487, disclosed in October 2023), clients opened streams and cancelled them immediately, forcing server work without ever exceeding the concurrency limit. Servers now need to count resets, not just open streams.
+
 ### Database connection pooling
 
 PostgreSQL uses [one server process per connection](https://www.postgresql.org/docs/current/connect-estab.html), so thousands of mostly idle connections are costly. A pool keeps a small number open and lends them out.
@@ -108,10 +110,10 @@ Size it from Little's law: concurrent connections in use equal throughput times 
 | Mode | Server connection is held for | What you give up |
 | :--- | :--- | :--- |
 | Session | The whole client session | Little, but also the least sharing |
-| Transaction | One transaction | Session state: `SET`, `LISTEN`, session advisory locks, prepared statements |
+| Transaction | One transaction | Session state: `SET`, `LISTEN`, session advisory locks, SQL-level `PREPARE` |
 | Statement | One statement | Multi-statement transactions as well |
 
-Transaction mode is the useful one and the one that surprises people. Protocol-level prepared statements, which many drivers use, do not work in it either, so turn them off in the driver.
+Transaction mode is the useful one and the one that surprises people. Protocol-level prepared statements, which many drivers use, work in it from PgBouncer 1.21 once `max_prepared_statements` is set ([changelog](https://www.pgbouncer.org/changelog.html)).
 
 Keep transactions short. A handler that opens a transaction and then calls a slow third-party API holds a connection for the whole call, and a handful of those empties the pool.
 
@@ -138,7 +140,7 @@ Three details matter in practice:
 - **An event loop must never block.** A synchronous call, a catastrophic regular expression or a large `JSON.parse` stalls every connection on that loop. `async` and `await` make asynchronous code readable; they do not move CPU work anywhere else.
 - **`io_uring` has a security trade-off.** Google [disabled or restricted it](https://security.googleblog.com/2023/06/learnings-from-kctf-vrps-42-linux.html) on its production servers, ChromeOS and Android apps in 2023 after a run of kernel exploits, and some container sandboxes block it too.
 
-Java's [virtual threads](https://openjdk.org/jeps/444) are a preview feature, due to be final in JDK 21. Blocking inside a `synchronized` block still pins the carrier thread, which can stall an application that looks perfectly non-blocking.
+Java's virtual threads became final in [JDK 21](https://openjdk.org/jeps/444). Blocking inside a `synchronized` block still pins the carrier thread, which can stall an application that looks perfectly non-blocking.
 
 ## Replying before the work is safe
 
