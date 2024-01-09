@@ -312,6 +312,7 @@ HTTP/3 helps most on lossy mobile networks, long-distance links and short visits
 | **TTL not lowered before a cutover** | Traffic splits between old and new origins for up to the old TTL, plus browser caching | Lower in steps (86400, 3600, 300 s), wait at least the old TTL, verify across resolvers, then raise it again |
 | **Long negative TTL** | One early lookup caches `NXDOMAIN` for hours | Keep `SOA.MINIMUM` modest |
 | **0-RTT replay** | An on-path attacker re-sends captured early data and a write runs again | Safe methods only, `425 Too Early`, idempotency keys |
+| **HTTP/2 Rapid Reset** ([CVE-2023-44487](https://nvd.nist.gov/vuln/detail/CVE-2023-44487)) | Streams are opened and at once cancelled with `RST_STREAM`, dodging `SETTINGS_MAX_CONCURRENT_STREAMS` while the server still does work; [Cloudflare](https://blog.cloudflare.com/technical-breakdown-http2-rapid-reset-ddos-attack/) saw 201 million requests a second and [Google](https://cloud.google.com/blog/products/identity-security/how-it-works-the-novel-http2-rapid-reset-ddos-attack) 398 million | Patch, limit resets per connection, send `GOAWAY` |
 | **Blocked UDP/443 or mangled ECN** | HTTP/3 fails or degrades on some networks | Keep TCP available; validate ECN per path |
 | **QUIC migration behind a naive load balancer** | A client changes address and hits a server without its state | Route by connection ID before offering HTTP/3 on a multi-node fleet |
 | **Expired DNSSEC signatures** | Validating resolvers return `SERVFAIL` | Automate signing and monitor expiry |
