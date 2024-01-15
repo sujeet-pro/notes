@@ -142,7 +142,7 @@ The de facto pattern for modern web SPAs is the **hybrid**: a short-lived JWT ac
 
 ### Refresh-token rotation, the right way
 
-Long-lived refresh tokens are the single biggest revocation gap in JWT-based auth. The [OAuth 2.0 Security Best Current Practice](https://datatracker.ietf.org/doc/draft-ietf-oauth-security-topics/) (still an IETF draft) requires that refresh tokens for public clients are either **sender-constrained** ([DPoP](https://datatracker.ietf.org/doc/draft-ietf-oauth-dpop/), still an IETF draft, or mutual-TLS from [RFC 8705](https://datatracker.ietf.org/doc/html/rfc8705)) **or rotated on every use with reuse detection**.
+Long-lived refresh tokens are the single biggest revocation gap in JWT-based auth. The [OAuth 2.0 Security Best Current Practice](https://datatracker.ietf.org/doc/draft-ietf-oauth-security-topics/) (still an IETF draft) requires that refresh tokens for public clients are either **sender-constrained** (DPoP from [RFC 9449](https://datatracker.ietf.org/doc/html/rfc9449), or mutual-TLS from [RFC 8705](https://datatracker.ietf.org/doc/html/rfc8705)) **or rotated on every use with reuse detection**.
 
 The rotation pattern, with a "token family" tracked server-side:
 
@@ -295,7 +295,7 @@ The mechanism: on `navigator.credentials.create()` or `.get()`, the browser writ
 **Where things stand:**
 
 - [WebAuthn Level 3](https://www.w3.org/TR/webauthn-3/) is still moving through the W3C process; Level 2 is the current Recommendation.
-- **Synced passkeys** (Apple iCloud Keychain, Google Password Manager) roam credentials across the user's devices; the credential is the same key material everywhere.
+- **Synced passkeys** (Apple iCloud Keychain, Google Password Manager, plus third-party managers like 1Password and Bitwarden) roam credentials across the user's devices; the credential is the same key material everywhere.
 - **Cross-ecosystem portability** (e.g. Apple → Google) is not yet available.
 
 > [!TIP]
@@ -364,7 +364,7 @@ Strictly, you cannot. The token is a signed self-describing claim; once it's out
 
 - **Short access-token TTL + refresh rotation.** The cheapest, most common pattern. 5–15 min for sensitive APIs, 15–30 min for general use. Compromise window equals the access-token TTL.
 - **Denylist by `jti`.** A per-`jti` "revoked until exp" entry in Redis or a Bloom filter at the API gateway. Cheap if the denylist is small; turns into a hot path if you revoke aggressively.
-- **Sender-constrained tokens (DPoP / mTLS).** The token is bound to a client-held key. Stealing the token alone is useless because the verifier requires a fresh proof-of-possession on each request ([DPoP draft](https://datatracker.ietf.org/doc/draft-ietf-oauth-dpop/), [RFC 8705](https://datatracker.ietf.org/doc/html/rfc8705)).
+- **Sender-constrained tokens (DPoP / mTLS).** The token is bound to a client-held key. Stealing the token alone is useless because the verifier requires a fresh proof-of-possession on each request ([RFC 9449](https://datatracker.ietf.org/doc/html/rfc9449), [RFC 8705](https://datatracker.ietf.org/doc/html/rfc8705)).
 - **Key rotation as panic button.** Rotate the signing key and drop the old one from the JWKS to revoke *every* token in one action (it takes effect as verifiers refresh their cached keys). Useful for "we have been breached, log everyone out" — destructive, so reserve it for incidents.
 
 ## Authorization: RBAC, ABAC, and ReBAC
@@ -475,7 +475,7 @@ A note on **Zero Trust**: the slogan "never trust, always verify", worked out in
 - [RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628) — OAuth 2.0 Device Authorization Grant.
 - [RFC 8705](https://datatracker.ietf.org/doc/html/rfc8705) — Mutual-TLS sender-constrained tokens.
 - [RFC 9068](https://datatracker.ietf.org/doc/html/rfc9068) — JWT profile for OAuth 2.0 access tokens.
-- [DPoP](https://datatracker.ietf.org/doc/draft-ietf-oauth-dpop/) — IETF draft.
+- [RFC 9449](https://datatracker.ietf.org/doc/html/rfc9449) — DPoP.
 - [OAuth 2.0 Security BCP](https://datatracker.ietf.org/doc/draft-ietf-oauth-security-topics/) — IETF draft.
 - [OAuth 2.1](https://datatracker.ietf.org/doc/draft-ietf-oauth-v2-1/) — Internet-Draft, not yet an RFC.
 - [WebAuthn Level 3](https://www.w3.org/TR/webauthn-3/) — in progress at the W3C.
