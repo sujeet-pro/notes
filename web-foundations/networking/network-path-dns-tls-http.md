@@ -319,6 +319,8 @@ HTTP/3 helps most on lossy mobile networks, long-distance links and short visits
 | **Expired certificate or missing intermediate** | Handshakes fail (a missing intermediate only for clients that cannot fetch it), with no bypass on HSTS sites | Automate renewal, send the full chain, alert on expiry |
 | **Missing glue or lame delegation** | Lookups fail or time out | `dig +trace` after every registrar change |
 
+Resolvers can be the weak link too. On 4 October 2023, [Cloudflare's 1.1.1.1 returned `SERVFAIL` for valid names](https://blog.cloudflare.com/1-1-1-1-lookup-failures-on-october-4th-2023/) after its software failed to parse a new record type, `ZONEMD`, in the root zone and carried on with an old copy. When that copy's DNSSEC signatures expired, `SERVFAIL` peaked at 15% of queries.
+
 ## Rolling it out
 
 ### Which stack
