@@ -117,7 +117,7 @@ More on choosing TTLs: [DNS records, TTLs and caching](dns-records-ttl-and-cachi
 
 `MX` and `SRV` targets must be names with address records, never a `CNAME`, and each string in a `TXT` record is limited to 255 bytes.
 
-The `HTTPS` and `SVCB` records are still an [IETF draft](https://datatracker.ietf.org/doc/draft-ietf-dnsop-svcb-https/), though major browsers and CDNs already use them.
+The `HTTPS` and `SVCB` records are specified in [RFC 9460](https://www.rfc-editor.org/rfc/rfc9460).
 
 ### Anycast, client subnet and Happy Eyeballs
 
