@@ -59,7 +59,7 @@ Three decisions dominate the design:
 
 OpenTelemetry (OTel) is the standard instrumentation layer: one set of APIs and SDKs, exporting over OTLP (OpenTelemetry Protocol) to whichever backend you choose. The SDK samples in this note use the JavaScript API (`@opentelemetry/api` 1.x).
 
-Its signals matured at different speeds. Tracing reached [release candidate in October 2020](https://medium.com/opentelemetry/tracing-specification-release-candidate-ga-p-eec434d220f2) and is now stable. Metrics are reaching stability language by language, and logs are still experimental. Check the [spec compliance matrix](https://github.com/open-telemetry/opentelemetry-specification/blob/main/spec-compliance-matrix.md) before relying on a feature in your runtime. The logging strategy is deliberately a *bridge* from existing loggers (Logback, `zap`, Python `logging`) rather than a replacement, so each bridge ships on its own schedule.
+Its signals matured at different speeds. Tracing reached [release candidate in October 2020](https://medium.com/opentelemetry/tracing-specification-release-candidate-ga-p-eec434d220f2) and is now stable. Metrics followed, and the [logs data model, Logs Bridge API and SDK specifications are stable](https://opentelemetry.io/docs/specs/status/) too, but **language implementations still vary**. Check the [spec compliance matrix](https://github.com/open-telemetry/opentelemetry-specification/blob/main/spec-compliance-matrix.md) before relying on a feature in your runtime. The logging strategy is deliberately a *bridge* from existing loggers (`slog`, Logback, `zap`, Python `logging`) rather than a replacement, so each bridge ships on its own schedule.
 
 The trace vocabulary (trace, span, parent ID, sampling, and the demand that propagation cost next to nothing) comes from [Google's Dapper paper (Sigelman et al., 2010)](https://research.google/pubs/dapper-a-large-scale-distributed-systems-tracing-infrastructure/). Zipkin and Jaeger built on it, W3C Trace Context standardized the wire format, and OpenTelemetry unified the SDKs.
 
@@ -199,18 +199,18 @@ Structured logging replaces free-form text with machine-readable records, usuall
   "trace_id": "0af7651916cd43dd8448eb211c80319c",
   "span_id": "b7ad6b7169203331",
   "message": "Payment processing failed",
-  "exception.type": "TimeoutException",
+  "error.type": "TimeoutException",
   "exception.message": "Gateway timeout after 30s",
-  "http.method": "POST",
-  "http.target": "/api/v1/payments",
+  "http.request.method": "POST",
+  "url.path": "/api/v1/payments",
   "payment.amount": 99.99,
   "payment.currency": "USD"
 }
 ```
 
 1. **Keep it flat.** Deeply nested JSON is awkward to index and query in most backends.
-2. **Use shared names.** The OpenTelemetry semantic conventions (`http.method`, `exception.type`) make cross-service queries work.
-3. **Know which fields are bounded.** `http.status_code` has a handful of values; `user_id` has as many as you have users.
+2. **Use shared names.** The OpenTelemetry semantic conventions (`http.request.method`, `error.type`) make cross-service queries work.
+3. **Know which fields are bounded.** `http.response.status_code` has a handful of values; `user_id` has as many as you have users.
 
 ### Log levels
 
@@ -231,7 +231,7 @@ If an `ERROR` does not deserve investigation, it is not an error. Teams that log
 Logs are unbounded by nature, so high-cardinality values are not a problem to store. They become a problem when indexed. In a full-text engine, a typical split is:
 
 ```text
-Index:     timestamp, level, service, trace_id, http.status_code
+Index:     timestamp, level, service, trace_id, http.response.status_code
 Not index: user_id, request_body, stack_trace
 ```
 
@@ -639,7 +639,7 @@ The cost ordering (metrics, then traces, then logs) gives the rule of thumb: ins
 - [The RED Method](https://grafana.com/blog/2018/08/02/the-red-method-how-to-instrument-your-services/) — Tom Wilkie's service-oriented monitoring framework.
 - [USE Method](https://www.brendangregg.com/usemethod.html) — Brendan Gregg's resource-oriented analysis method.
 - [OpenTelemetry Sampling](https://opentelemetry.io/docs/concepts/sampling/) — Head and tail sampling strategies.
-- [OpenTelemetry Logs Data Model](https://opentelemetry.io/docs/specs/otel/logs/data-model/) — Logs schema with trace correlation fields.
+- [OpenTelemetry Logs Data Model](https://opentelemetry.io/docs/specs/otel/logs/data-model/) — Stable logs schema with trace correlation fields.
 - [B3 Propagation (Zipkin)](https://github.com/openzipkin/b3-propagation) — Pre-W3C distributed trace headers, still common as a fallback propagator.
 - [Dapper, a Large-Scale Distributed Systems Tracing Infrastructure (Sigelman et al., 2010)](https://research.google/pubs/dapper-a-large-scale-distributed-systems-tracing-infrastructure/) — The original paper that defined trace, span, parent-id, and the low-overhead sampling model.
 - [OpenTelemetry Collector](https://opentelemetry.io/docs/collector/) — Receivers / processors / exporters architecture and deployment patterns (agent + gateway).
