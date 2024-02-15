@@ -30,18 +30,19 @@ The mapping is rarely one to one, which is why it pays to write it down. "Fast",
 
 ## A shared vocabulary: ISO/IEC 25010
 
-There is no single official list of "-ilities"; Wikipedia's [list of system quality attributes](https://en.wikipedia.org/wiki/List_of_system_quality_attributes) is long and overlapping. When a team needs a common set of words, ISO/IEC 25010 is the usual reference. Its 2011 edition defines eight product quality characteristics:
+There is no single official list of "-ilities"; Wikipedia's [list of system quality attributes](https://en.wikipedia.org/wiki/List_of_system_quality_attributes) is long and overlapping. When a team needs a common set of words, ISO/IEC 25010 is the usual reference. Its 2023 revision defines [nine product quality characteristics](https://quality.arc42.org/standards/iso-25010):
 
 | Characteristic | Question it answers | Sub-characteristics include |
 | :--- | :--- | :--- |
 | Functional suitability | Does it do what is needed, correctly? | completeness, correctness, appropriateness |
 | Performance efficiency | How much does it do with its resources? | time behaviour, resource utilisation, capacity |
 | Compatibility | Can it live and work with other systems? | co-existence, interoperability |
-| Usability | Can people use it well? | learnability, operability, user error protection, accessibility |
-| Reliability | Does it keep working? | maturity, availability, fault tolerance, recoverability |
-| Security | Is data protected from the wrong people? | confidentiality, integrity, accountability, authenticity |
+| Interaction capability | Can people use it well? | learnability, operability, user error protection, inclusivity |
+| Reliability | Does it keep working? | faultlessness, availability, fault tolerance, recoverability |
+| Security | Is data protected from the wrong people? | confidentiality, integrity, accountability, authenticity, resistance |
 | Maintainability | Can it be changed safely? | modularity, reusability, analysability, modifiability, testability |
-| Portability | Can it move to another environment? | adaptability, installability, replaceability |
+| Flexibility | Can it adapt to new environments and loads? | adaptability, scalability, installability, replaceability |
+| Safety | Does it avoid causing harm? | fail safe, hazard warning, risk identification |
 
 Treat it as a checklist for "what did we forget to ask?", not as a form to fill in. No system needs the top grade in all of them.
 
@@ -151,6 +152,7 @@ A quality that is not measured erodes one reasonable pull request at a time. Tur
 
 ## References
 
+- [ISO/IEC 25010 product quality model](https://quality.arc42.org/standards/iso-25010) (arc42 summary)
 - [List of system quality attributes](https://en.wikipedia.org/wiki/List_of_system_quality_attributes)
 - Bass, Clements, Kazman: [*Software Architecture in Practice*](https://www.sei.cmu.edu/library/software-architecture-in-practice-fourth-edition/)
 - SEI: [Quality Attribute Workshops, third edition](https://www.sei.cmu.edu/library/quality-attribute-workshops-qaws-third-edition/) and [ATAM](https://www.sei.cmu.edu/library/atam-method-for-architecture-evaluation/)
