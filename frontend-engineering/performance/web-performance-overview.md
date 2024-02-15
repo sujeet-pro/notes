@@ -119,7 +119,7 @@ Infrastructure determines the performance floor. Network round trips, TLS handsh
 
 | Layer            | Key technologies           | Target metrics        |
 | ---------------- | -------------------------- | --------------------- |
-| **DNS**          | SVCB/HTTPS records ([IETF draft](https://datatracker.ietf.org/doc/draft-ietf-dnsop-svcb-https/)) | < 50 ms resolution    |
+| **DNS**          | SVCB/HTTPS records ([RFC 9460](https://datatracker.ietf.org/doc/html/rfc9460)) | < 50 ms resolution    |
 | **Protocol**     | HTTP/3 / QUIC ([RFC 9114](https://datatracker.ietf.org/doc/html/rfc9114)), [TLS 1.3](https://datatracker.ietf.org/doc/html/rfc8446) | < 100 ms connection   |
 | **Edge**         | CDN, edge functions        | > 80 % origin offload |
 | **Origin**       | Load balancing, Redis, connection pooling | < 200 ms TTFB         |
@@ -127,7 +127,7 @@ Infrastructure determines the performance floor. Network round trips, TLS handsh
 
 ### Key techniques
 
-- **DNS protocol discovery.** HTTPS resource records (still an [IETF draft](https://datatracker.ietf.org/doc/draft-ietf-dnsop-svcb-https/)) advertise `alpn=h3` so browsers attempt HTTP/3 on the first request rather than upgrading via `Alt-Svc`, avoiding at least one extra connection setup ([Cloudflare](https://blog.cloudflare.com/speeding-up-https-and-http-3-negotiation-with-dns/)).
+- **DNS protocol discovery.** HTTPS resource records ([RFC 9460](https://datatracker.ietf.org/doc/html/rfc9460), published November 2023) advertise `alpn=h3` so browsers attempt HTTP/3 on the first request rather than upgrading via `Alt-Svc`, avoiding at least one extra connection setup ([Cloudflare](https://blog.cloudflare.com/speeding-up-https-and-http-3-negotiation-with-dns/)).
 - **HTTP/3 and QUIC.** Eliminates TCP head-of-line blocking and merges crypto+transport handshakes. In stable networks the page-load gain over HTTP/2 is modest (single-digit percent) — HTTP/3's real wins are in lossy or high-RTT conditions, where a study cited by CloudPanel reports ~55 % faster page load than HTTP/2 on a mobile network with ~15 % packet loss ([details](https://www.cloudpanel.io/blog/http3-vs-http2/)). Cloudflare's 2020 tests found [12.4 % faster TTFB, yet page loads of its own blog still trailed HTTP/2 by 1–4 %](https://blog.cloudflare.com/http-3-vs-http-2/).
 - **Edge computing.** Runs personalisation, A/B routing, and auth at the CDN edge, removing an origin round-trip for the request paths that touch them.
 - **BFF pattern.** A backend-for-frontend collapses chatty client-to-service calls into one tailored response. Concrete savings vary by workload — typically a meaningful drop in request count and payload, especially for mobile and waterfall-heavy SPAs.
@@ -325,7 +325,7 @@ An example starting point, not a standard. Set your own from field data and from
 - [RFC 9111 — HTTP Caching](https://datatracker.ietf.org/doc/html/rfc9111)
 - [RFC 9114 — HTTP/3](https://datatracker.ietf.org/doc/html/rfc9114)
 - [RFC 9000 — QUIC](https://datatracker.ietf.org/doc/html/rfc9000)
-- [SVCB and HTTPS DNS resource records (IETF draft)](https://datatracker.ietf.org/doc/draft-ietf-dnsop-svcb-https/)
+- [RFC 9460 — SVCB and HTTPS DNS resource records](https://datatracker.ietf.org/doc/html/rfc9460)
 - [RFC 8446 — TLS 1.3](https://datatracker.ietf.org/doc/html/rfc8446)
 - [RFC 6928 — Increasing TCP's Initial Window](https://datatracker.ietf.org/doc/html/rfc6928)
 - [W3C CSS Containment Module Level 2](https://www.w3.org/TR/css-contain-2/)
