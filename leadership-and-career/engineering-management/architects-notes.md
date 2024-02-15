@@ -78,7 +78,7 @@ Then list the constraints you did not choose: budget, deadline, team size and sk
 
 Functional requirements say what the system does: book an appointment, send a reminder, export a report. They shape the components.
 
-Quality attributes say how well it must do it. They usually shape the *structure* more than the features do, because you can add a feature later far more easily than you can add security or partition tolerance. [ISO/IEC 25010](https://iso25000.com/index.php/en/iso-25000-standards/iso-25010) (2011) is a handy checklist, with eight characteristics: functional suitability, performance efficiency, compatibility, usability, reliability, security, maintainability and portability.
+Quality attributes say how well it must do it. They usually shape the *structure* more than the features do, because you can add a feature later far more easily than you can add security or partition tolerance. [ISO/IEC 25010:2023](https://iso25000.com/index.php/en/iso-25000-standards/iso-25010) is a handy checklist, with nine characteristics: functional suitability, performance efficiency, compatibility, interaction capability, reliability, security, maintainability, flexibility and safety.
 
 ### Make them measurable
 
