@@ -300,7 +300,7 @@ The official [`shared` configuration reference](https://webpack.js.org/plugins/m
 > [!WARNING]
 > Hooks, React Context, Redux, and i18n libraries all silently break when two copies of their module load. Always mark the framework, the design system runtime, and any context-bearing library as `singleton: true`. Anything stateless (e.g. lodash) can stay non-singleton to allow per-MFE versioning.
 
-[**Native Federation**](https://www.angulararchitects.io/blog/announcing-native-federation-1-0/), introduced by Manfred Steyer, is the bundler-agnostic cousin: same mental model, but the wire format is plain ECMAScript Modules orchestrated by [import maps](https://html.spec.whatwg.org/multipage/webappapis.html#import-maps). It integrates with the Angular CLI through `@angular-architects/native-federation` and can be used with Vite. Use it when you want the federation pattern without coupling production to Webpack-family tooling.
+[**Native Federation**](https://www.angulararchitects.io/blog/announcing-native-federation-1-0/), introduced by Manfred Steyer, is the bundler-agnostic cousin: same mental model, but the wire format is plain ECMAScript Modules orchestrated by [import maps](https://html.spec.whatwg.org/multipage/webappapis.html#import-maps). It ships first-class for Angular's esbuild-based `ApplicationBuilder` and works with Vite. Use it when you want the federation pattern without coupling production to Webpack-family tooling.
 
 ### Import maps and single-spa — the standards-based path
 
@@ -699,7 +699,7 @@ The lesson from both: loading code at runtime is the tractable part. UX consiste
 - [Cam Jackson — Micro Frontends (martinfowler.com, 2019-06-19)](https://martinfowler.com/articles/micro-frontends.html)
 - [Michael Geers — micro-frontends.org](https://micro-frontends.org/) and the book [_Micro Frontends in Action_](https://www.manning.com/books/micro-frontends-in-action) (Manning, 2020)
 - [Webpack Module Federation reference](https://webpack.js.org/concepts/module-federation/) and [Rspack Module Federation guide](https://rspack.rs/guide/advanced/module-federation)
-- [Manfred Steyer — Native Federation 1.0](https://www.angulararchitects.io/blog/announcing-native-federation-1-0/)
+- [Manfred Steyer — Native Federation 1.0](https://www.angulararchitects.io/blog/announcing-native-federation-1-0/) and the [Angular blog post on Native Federation](https://blog.angular.dev/micro-frontends-with-angular-and-native-federation-7623cfc5f413)
 - [single-spa documentation](https://single-spa.js.org/) — [recommended setup](https://single-spa.js.org/docs/recommended-setup/), [registerApplication API](https://single-spa.js.org/docs/api/), [building applications](https://single-spa.js.org/docs/building-applications/)
 - [WHATWG HTML — Import maps](https://html.spec.whatwg.org/multipage/webappapis.html#import-maps) and [web.dev — Import maps in all modern browsers (2023)](https://web.dev/blog/import-maps-in-all-modern-browsers)
 - [Cloudflare HTMLRewriter docs](https://developers.cloudflare.com/workers/runtime-apis/html-rewriter/)
