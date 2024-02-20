@@ -1,6 +1,6 @@
 ---
 title: "V8 Engine Architecture: Parsing, Optimization, and JIT"
-description: "How V8 runs JavaScript: lazy parsing, Ignition bytecode, hidden classes and inline caches, the Sparkplug and TurboFan compilers, deoptimization, and the Orinoco garbage collector."
+description: "How V8 runs JavaScript: lazy parsing, Ignition bytecode, hidden classes and inline caches, the Sparkplug, Maglev and TurboFan compilers, deoptimization, and the Orinoco garbage collector."
 date: 2022-04-22
 tags: [javascript, runtime, v8, nodejs, "event-loop"]
 ---
@@ -16,19 +16,25 @@ flowchart TD
     Parser --> BC["Bytecode"]
     BC --> Ignition["Ignition: interpreter"]
     Ignition --> Sparkplug["Sparkplug: baseline compiler"]
-    Sparkplug --> TurboFan["TurboFan: optimizing compiler"]
+    Sparkplug --> Maglev["Maglev: mid-tier optimizer"]
+    Maglev --> TurboFan["TurboFan: top-tier optimizer"]
     Ignition -.->|"type feedback"| FV["FeedbackVector"]
+    FV -.-> Maglev
     FV -.-> TurboFan
+    Maglev -.->|"deopt"| Ignition
     TurboFan -.->|"deopt"| Ignition
 ```
 
 Compiling takes time that could have been spent running the program. Spending heavily on a function that runs once is waste; interpreting a function that runs a million times is also waste. So V8 starts every function in the cheapest tier and recompiles only what proves to be hot.
 
-| Tier      | Compile cost                          | Code quality                   |
-| :-------- | :------------------------------------ | :----------------------------- |
-| Ignition  | Bytecode only                         | Interpreted                    |
-| Sparkplug | Very low                              | Native code, not optimized     |
-| TurboFan  | High                                  | Optimized with type feedback   |
+| Tier      | Compile cost                          | Code quality                   | Default trigger[^thresholds] |
+| :-------- | :------------------------------------ | :----------------------------- | :--------------------------- |
+| Ignition  | Bytecode only                         | Interpreted                    | First call                   |
+| Sparkplug | Very low                              | Native code, not optimized     | ~8 invocations               |
+| Maglev    | About 10× Sparkplug                   | Optimized with type feedback   | ~400 invocations             |
+| TurboFan  | About 10× Maglev                      | Most aggressively optimized    | ~3000 invocations            |
+
+[^thresholds]: Heuristics, not guarantees. See V8's [`flag-definitions.h`](https://chromium.googlesource.com/v8/v8/+/main/src/flags/flag-definitions.h). The relative compile costs are from the [Maglev launch post](https://v8.dev/blog/maglev).
 
 V8 does not keep a literal call counter for each tier. Each function has an **interrupt budget** that is spent on returns and loop back-edges, in proportion to the bytecode executed. When it runs out, V8 decides whether to move the function up. A hot loop inside a function that is called only once can still be optimized, by switching tiers mid-execution: **on-stack replacement** (OSR).
 
@@ -201,7 +207,25 @@ registers r0 ... rN         registers r0 ... rN
 
 The debugger, the profiler and exception unwinding therefore work almost unchanged. On-stack replacement becomes easy too: to move a running loop into Sparkplug code, V8 looks up the current bytecode offset in the table and jumps to the matching instruction.
 
-Because it needs no type feedback, it can kick in early. The generated code performs the same checks through the same ICs as the interpreter; it just no longer pays to decode operands and dispatch each bytecode, which also removes hard-to-predict indirect branches. The launch post reported 5–10% better Speedometer scores and 5–15% less V8 main-thread time on replays of real sites.
+Because it needs no type feedback, it can kick in early. The generated code performs the same checks through the same ICs as the interpreter; it just no longer pays to decode operands and dispatch each bytecode, which also removes hard-to-predict indirect branches. The launch post reported 5–10% better Speedometer scores and 5–15% less V8 main-thread time on replays of real sites. The later [Maglev post](https://v8.dev/blog/maglev) measured Sparkplug alone at 45% (JetStream) and 41% (Speedometer) faster than Ignition alone.
+
+## Maglev: the mid-tier optimizer
+
+Before 2023 there was a wide gap between Sparkplug's quick, naive code and TurboFan's excellent, expensive code. Functions that ran hundreds of times, but not thousands, were stuck in it. [Maglev](https://v8.dev/blog/maglev) fills the gap. It compiles roughly ten times slower than Sparkplug and ten times faster than TurboFan.
+
+It uses a conventional SSA (static single assignment) control-flow graph rather than TurboFan's Sea of Nodes, and does as much as it can in few passes ([Maglev post](https://v8.dev/blog/maglev)):
+
+1. **Prepass** over the bytecode: find branch targets and loops, which variables loops assign, and what is still live where.
+2. **Graph building**: interpret the bytecode abstractly and emit specialized nodes straight from the FeedbackVector. A monomorphic `o.x` becomes a Map check and a load, and small hot functions are inlined.
+3. **Representation selection**: decide which values to keep **unboxed**, as raw integers or floats. Loop phis get a separate phase, because values flowing back from the loop body are not yet known when the phi is created.
+4. **Register allocation**: a single forward walk. A value that must be spilled is written to the stack right where it is defined and keeps that slot for good.
+5. **Code generation**: each node emits its own assembly.
+
+While building the graph, Maglev remembers what it has already proved, so one Map check covers later accesses to the same object. It distinguishes facts by how long they last. If no object has ever transitioned away from a Map, Maglev can register a dependency on that and skip re-checking even across calls; if the runtime later breaks the assumption, the code is deoptimized. The same applies to a global that has never changed, which Maglev embeds as a constant.
+
+It leaves the costlier analyses to TurboFan. At its launch in Chrome 117 (September 2023), V8 [reported](https://v8.dev/blog/holiday-season-2023) JetStream up 8.2% and Speedometer up 6%, with 10% less energy used by V8 during Speedometer runs.
+
+A change in feedback postpones the next tier-up, so V8 does not optimize against a moving target.
 
 ## TurboFan: the top-tier optimizer
 
@@ -250,9 +274,11 @@ flowchart TB
 
 Typing gives each node a type, including integer ranges, which lets later passes drop checks. Simplified lowering is where abstract JavaScript numbers become concrete machine types.
 
-### Sea of Nodes
+### From Sea of Nodes to Turboshaft
 
-TurboFan is designed around a **Sea of Nodes** representation: operations are graph nodes, tied down only by their data, control and effect dependencies. Nodes without such ties float freely, which gives the compiler room to reorder them ([Sea of Nodes](https://darksi.de/d.sea-of-nodes/)).
+TurboFan was designed around a **Sea of Nodes** representation: operations are graph nodes, tied down only by their data, control and effect dependencies. Nodes without such ties float freely, which gives the compiler room to reorder them.
+
+V8 has started replacing it with **Turboshaft**, which uses an ordinary control-flow graph. Since Chrome 120, all the CPU-independent backend phases use Turboshaft, and [V8 reports](https://v8.dev/blog/holiday-season-2023) that they compile about twice as fast as before.
 
 ## Deoptimization
 
@@ -342,11 +368,14 @@ While marking is concurrent, JavaScript keeps changing the object graph. **Write
 
 V8's [published results](https://v8.dev/blog/trash-talk): parallel scavenging cut main-thread young-generation GC time by about 20–50%, concurrent marking and sweeping cut pauses in heavy WebGL games by up to 50%, and idle-time GC could reduce Gmail's heap by 45% while idle. Idle-time work is possible because the embedder knows when it has slack, for example between frames in Chrome, and V8 posts optional tasks that fill it.
 
+V8 is also developing a non-moving young-generation collector, Minor Mark-Sweep ([history](https://wingolog.org/archives/2023/12/07/the-last-5-years-of-v8s-garbage-collector)). The parallel scavenger remains the default.
+
 ## How the pipeline got here
 
 - **Full-codegen and Crankshaft (2010–2017).** One compiler produced quick machine code straight from the syntax tree, the other optimized hot functions. Crankshaft handled only part of the language, so ordinary-looking code could fall off a performance cliff.
 - **[Ignition and TurboFan](https://v8.dev/blog/launching-ignition-and-turbofan) (2017).** Bytecode became the single source of truth for both interpreting and optimizing.
-- **Sparkplug (2021)** filled part of the gap between those two.
+- **Sparkplug (2021)** and **Maglev (2023)** filled the gap between those two.
+- **Turboshaft (2023)** started replacing TurboFan's internals.
 
 ## Writing code V8 likes
 
@@ -363,6 +392,7 @@ V8's [published results](https://v8.dev/blog/trash-talk): parallel scavenging cu
 - [Fast properties in V8](https://v8.dev/blog/fast-properties)
 - [Orinoco: young generation garbage collection](https://v8.dev/blog/orinoco-parallel-scavenger)
 - [Sparkplug: a non-optimizing JavaScript compiler](https://v8.dev/blog/sparkplug)
+- [Maglev: V8's fastest optimizing JIT](https://v8.dev/blog/maglev)
 - [Trash talk: the Orinoco garbage collector](https://v8.dev/blog/trash-talk)
 - [Benedikt Meurer: An introduction to speculative optimization in V8](https://benediktmeurer.de/2017/12/13/an-introduction-to-speculative-optimization-in-v8/)
 - [Fedor Indutny: Sea of Nodes](https://darksi.de/d.sea-of-nodes/)
