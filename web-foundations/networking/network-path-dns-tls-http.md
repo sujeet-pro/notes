@@ -98,7 +98,7 @@ DNS starts on UDP. [EDNS(0)](https://www.rfc-editor.org/rfc/rfc6891) lifts the o
 
 - **TTL** is how long, in seconds, an answer may be cached. Authoritative servers send the configured value; caches count it down; `0` means use it once and do not cache.
 - **Negative answers** (`NXDOMAIN`, or a name with no record of that type) are cached for the smaller of the SOA's TTL and its `MINIMUM` field ([RFC 2308](https://www.rfc-editor.org/rfc/rfc2308)). A day-long value means a typo stays broken for a day; 300 to 3600 seconds is a sensible range. [RFC 8020](https://www.rfc-editor.org/rfc/rfc8020) adds that `NXDOMAIN` for a name means nothing exists below it either.
-- **Failures** (`SERVFAIL`, timeouts, validation errors) are cached too, and briefly. [RFC 2308](https://www.rfc-editor.org/rfc/rfc2308#section-7) allows it for up to 5 minutes.
+- **Failures** (`SERVFAIL`, timeouts, validation errors) are cached too, and briefly. [RFC 9520](https://www.rfc-editor.org/rfc/rfc9520) requires at least 1 second and at most 5 minutes.
 - **Serve-stale** ([RFC 8767](https://www.rfc-editor.org/rfc/rfc8767)) lets a resolver hand out an expired record while the authoritative servers are unreachable. It suggests a 30-second TTL on the stale answer and keeping stale data for one to three days.
 - **Prefetch** refreshes popular records just before they expire. In [BIND](https://bind9.readthedocs.io/en/latest/reference.html#namedconf-statement-prefetch), by default, a query arriving with 2 seconds or less left triggers it, for records whose original TTL was at least 9 seconds.
 
