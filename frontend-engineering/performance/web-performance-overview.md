@@ -203,10 +203,10 @@ Images are typically the LCP element on content-heavy pages. A 2 MB hero served 
 
 ### Format selection
 
-| Format   | Size vs JPEG (same quality) | Browser support (April 2022) | Best use case          |
+| Format   | Size vs JPEG (same quality) | Browser support (early 2027) | Best use case          |
 | -------- | --------------------------- | ---------------------- | ----------------------- |
-| **AVIF** | ~30–50 % smaller            | Chrome and Firefox; not Safari or Edge | HDR photos, rich media  |
-| **WebP** | [~25–34 % smaller](https://developers.google.com/speed/webp/docs/webp_study) | All modern browsers | General photos & UI     |
+| **AVIF** | ~30–50 % smaller            | ~97 % ([caniuse](https://caniuse.com/avif)) | HDR photos, rich media  |
+| **WebP** | [~25–34 % smaller](https://developers.google.com/speed/webp/docs/webp_study) | ~97 % ([caniuse](https://caniuse.com/webp)) | General photos & UI     |
 | **JPEG** | baseline                    | 100 %                  | Universal fallback      |
 | **PNG**  | n/a (lossless)              | 100 %                  | Graphics, transparency  |
 
