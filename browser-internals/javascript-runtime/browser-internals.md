@@ -256,10 +256,29 @@ The right-hand column is a practical checklist: if your largest image is on it, 
 ```html
 <script type="speculationrules">
   {
-    "prerender": [{ "source": "list", "urls": ["/next-page", "/product/123"] }]
+    "prerender": [{ "urls": ["/next-page", "/product/123"] }]
   }
 </script>
 ```
+
+The `source` key can be omitted since Chrome 121; earlier versions need `"source": "list"`.
+
+**Eagerness** controls when a rule fires:
+
+| Level          | Trigger                                                          | Notes                                                                           |
+| :------------- | :--------------------------------------------------------------- | :------------------------------------------------------------------------------ |
+| `immediate`    | As soon as the rules are seen                                    | Default for list rules; use sparingly                                           |
+| `eager`        | Currently the same as `immediate`                                | Reserved for a less aggressive heuristic                                        |
+| `moderate`     | ~200 ms of hover, or `pointerdown`                               | A good fit for most link predictions                                            |
+| `conservative` | Pointer or touch down                                            | Default for document rules; cheapest and most likely to be used                 |
+
+Chrome limits how many speculations can be live at once. The interaction-driven levels (`moderate`, `conservative`) are first in, first out: going over the limit drops the oldest.
+
+| Eagerness                      |  Max prefetches | Max prerenders |
+| :----------------------------- | --------------: | -------------: |
+| `immediate` / `eager`          |              50 |             10 |
+| `moderate`                     |               2 |              2 |
+| `conservative`                 |               2 |              2 |
 
 Chrome skips speculation in Data Saver and energy saver modes and under memory pressure. Cross-origin iframes inside a prerendered page are not loaded until activation.
 
@@ -349,7 +368,7 @@ In Chromium, the browser process manages registrations and lifecycle (`ServiceWo
 - **Content scripts.** Run inside the page's renderer process with full DOM access but only a small slice of the extension APIs (chiefly `chrome.runtime` and `chrome.storage`).
 - **Popup, options and side panel pages.** Extension-owned HTML with the same privileges as the service worker. They cannot reach into a website without injecting a content script.
 
-Code you inject into the page's own JavaScript world is subject to the page's CSP.
+Content scripts also run under their own default [Content Security Policy](https://developer.chrome.com/docs/extensions/develop/concepts/content-scripts), `script-src 'self' 'wasm-unsafe-eval' 'inline-speculation-rules' chrome-extension://<id>/; object-src 'self';`, which rules out `eval` and remotely hosted scripts. Code you inject into the page's own JavaScript world is subject to the page's CSP instead.
 
 ### Injection timing
 
