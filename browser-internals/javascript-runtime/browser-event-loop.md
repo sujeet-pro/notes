@@ -13,27 +13,29 @@ This note maps the event loop defined by the [HTML Standard](https://html.spec.w
 ## The model in one picture
 
 ```mermaid
-%% Diagram: Event loop with rendering between tasks
+%% Diagram: Event loop with a parallel rendering-opportunity watcher
 %% Type: flowchart
 %%{init: {'htmlLabels': false}}%%
 flowchart TD
     subgraph EL["Event loop"]
         P["Pick one runnable task"] --> T["Run it to completion"]
         T --> M["Microtask checkpoint"]
-        M --> R["Update the rendering, if there is an opportunity"]
-        R --> P
+        M --> P
     end
+    W["Rendering watcher (in parallel)"] -. "queues an update-the-rendering task" .-> P
     M -. "nothing left to run" .-> I["Idle period: requestIdleCallback"]
     I --> P
 ```
 
-*One task, then all microtasks, then a rendering update if one is due. Idle callbacks fill the gaps.*
+*One task, then all microtasks, then the next task. Rendering arrives as a task of its own, and idle callbacks fill the gaps.*
 
 Three rules explain most surprises:
 
 1. **One task per turn.** The browser chooses which queue to take it from.
 2. **Microtasks drain completely** after that task, including the ones they add.
-3. **Rendering happens between tasks.** After the microtask checkpoint the browser updates the rendering if it has a rendering opportunity. That is not after every task.
+3. **Rendering is a task too.** When the browser has a rendering opportunity, it queues an "update the rendering" task that competes with everything else. The spec has said so since [PR #10007](https://github.com/whatwg/html/pull/10007), merged in January 2024. It is not something that happens after every task.
+
+That change was meant to describe what engines already did, not to alter behaviour. The older model, with rendering as a step after each task, allowed odd cases such as a microtask checkpoint with no current task, and did not explain why long-task reporting could see rendering work.
 
 ## One iteration, step by step
 
@@ -48,8 +50,7 @@ flowchart TD
     F --> R["Run the task"]
     R --> MC[["Microtask checkpoint"]]
     MC --> LT["Report long tasks"]
-    LT --> UR["Update the rendering, if there is an opportunity"]
-    UR --> ID{"Window loop with nothing runnable?"}
+    LT --> ID{"Window loop with nothing runnable?"}
     Q -- "no" --> ID
     ID -- "yes" --> IP["Start an idle period"]
     ID -- "no" --> W{"Worker loop that is closing with empty queues?"}
@@ -58,13 +59,13 @@ flowchart TD
     W -- "no" --> S
 ```
 
-*The processing model, condensed.*
+*The processing model, condensed. Rendering does not appear because it is just another task that step "choose a queue" can pick.*
 
 A task is **runnable** if its document is either null or fully active. Tasks belonging to a document that is not fully active (one sitting in the back/forward cache, say) stay queued until it is active again.
 
 ## Task sources and task queues
 
-A **task source** is a category of work: user interaction, DOM manipulation, networking, timers. A **task queue** is where tasks wait. An event loop has one or more queues, each source is tied to one of them, and several sources may share a queue.
+A **task source** is a category of work: user interaction, DOM manipulation, networking, timers, rendering. A **task queue** is where tasks wait. An event loop has one or more queues, each source is tied to one of them, and several sources may share a queue.
 
 Two details matter:
 
@@ -173,32 +174,37 @@ export function yieldViaPort(): Promise<void> {
 }
 ```
 
-## Rendering: the update-the-rendering steps
+## Rendering: the update-the-rendering task
 
-As part of each turn, the browser checks for **rendering opportunities**. It decides when those happen; the spec's example is that a browser aiming for 60 Hz gets at most one every 16.7 ms, may drop to 30 per second for a page that cannot keep up, and to 4 per second or fewer for a page that is not visible. Each opportunity runs a fixed list of steps:
+Running beside the loop, the browser watches for **rendering opportunities**. It decides when those happen; the spec's example is that a browser aiming for 60 Hz gets at most one every 16.7 ms, may drop to 30 per second for a page that cannot keep up, and to 4 per second or fewer for a page that is not visible. Each opportunity queues one task that walks through a fixed list of steps:
 
 ```mermaid
-%% Diagram: Steps of updating the rendering
+%% Diagram: Steps of the update-the-rendering task
 %% Type: flowchart
 %%{init: {'htmlLabels': false}}%%
 flowchart TD
-    A["Collect fully active documents; drop hidden or unchanged ones"] --> D["Resize and scroll steps"]
-    D --> E["Media queries, animations, fullscreen"]
-    E --> G["requestAnimationFrame callbacks"]
+    A["Collect fully active documents,<br/>parents before their frames"] --> B["Drop render-blocked, hidden or suppressed ones,<br/>and those with nothing to draw and no rAF callbacks"]
+    B --> C["Reveal, autofocus"]
+    C --> D["Resize and scroll steps"]
+    D --> E["Media queries, animations and their events"]
+    E --> F["Fullscreen, canvas context lost or restored"]
+    F --> G["requestAnimationFrame callbacks"]
     G --> H["Style, layout and ResizeObserver loop"]
-    H --> I["Focus fixup"]
+    H --> I["Focus fixup, view transition operations"]
     I --> J["IntersectionObserver"]
     J --> K["Record paint timing, update the rendering"]
+    K --> L["Process top layer removals"]
 ```
 
 *Order matters: resize and scroll events fire before `requestAnimationFrame` callbacks, which run before style and layout. `ResizeObserver` follows layout, and `IntersectionObserver` follows that.*
 
-Not every turn of the loop renders anything.
+Because rendering is a task, input tasks can run ahead of it, and not every turn of the loop renders anything.
 
 ### requestAnimationFrame details
 
 - The browser takes a snapshot of the callback list before running it. A callback that calls `requestAnimationFrame()` again is scheduled for the **next** rendering update.
 - A 25 ms task at 60 Hz misses a frame and delays the next batch of callbacks with it.
+- The timestamp argument is not identical everywhere. As [whatwg/html#9824](https://github.com/whatwg/html/issues/9824) describes, Gecko and Chromium derived it from vsync while WebKit used the start of the rendering step.
 - Ordering has differed too: Safari and legacy Edge [historically ran callbacks before the following render](https://github.com/whatwg/html/issues/2569) instead of the next one, costing a frame.
 - Hidden documents get few or no rendering opportunities, so animation loops pause or crawl.
 
@@ -248,6 +254,8 @@ Specifications:
 Spec history:
 
 - [whatwg/html#2569: rAF timing differences](https://github.com/whatwg/html/issues/2569)
+- [whatwg/html#9824: update-the-rendering mismatches with implementations](https://github.com/whatwg/html/issues/9824)
+- [whatwg/html PR #10007: rendering becomes a task](https://github.com/whatwg/html/pull/10007)
 
 Chromium:
 
