@@ -1,12 +1,12 @@
 ---
 title: Distributed Cache Design
-description: "A deep guide to distributed caching — topologies, consistent hashing, invalidation, hot-key mitigation, and the operational patterns Meta, Twitter, and Discord publish about their production caches."
+description: "A deep guide to distributed caching — topologies, consistent hashing, invalidation, hot-key mitigation, and the operational patterns Meta, Uber, Twitter, and Discord publish about their production caches."
 date: 2023-11-20
 tags: ["system-design", "distributed-systems", caching, performance, redis, memcached]
 ---
 # Distributed Cache Design
 
-A distributed cache trades RAM and operational complexity for latency. This article walks through the four design axes — topology, partitioning, replication, invalidation — then drills into Redis and Memcached internals, hot-key mitigation, stampede prevention, and the published patterns from Meta, Twitter, and Discord. The bar is: you should be able to pick a topology, a partitioning scheme, and an invalidation strategy with explicit reasoning and a known staleness budget. Its companion, [Caching strategies and their failure modes](./caching-strategies-and-failure-modes.md), looks at the same problem from the application side.
+A distributed cache trades RAM and operational complexity for latency. This article walks through the four design axes — topology, partitioning, replication, invalidation — then drills into Redis and Memcached internals, hot-key mitigation, stampede prevention, and the published patterns from Meta, Uber, Twitter, and Discord. The bar is: you should be able to pick a topology, a partitioning scheme, and an invalidation strategy with explicit reasoning and a known staleness budget. Its companion, [Caching strategies and their failure modes](./caching-strategies-and-failure-modes.md), looks at the same problem from the application side.
 
 ```mermaid
 %% Diagram: Multi-tier cache architecture (L1 + L2 + DB)
@@ -787,6 +787,17 @@ Key mechanisms from the paper:
 - **Regional pools**: several frontend clusters in a region share one set of servers for large, rarely read items instead of each caching its own copy.
 - **Commit-log-driven delete pipelines** (`mcsqueal`), with replica regions invalidating only after database replication has delivered the write.
 
+### Uber — CacheFront, an integrated cache
+
+[How Uber Serves Over 40 Million Reads per Second from Online Storage Using an Integrated Cache](https://www.uber.com/us/en/blog/how-uber-serves-over-40-million-reads-per-second-using-an-integrated-cache/) (2024) describes CacheFront. Headline points from the post:
+
+- 40M+ reads/sec served at peak.
+- Cache layer integrated into Docstore (Uber's database abstraction); developers do not manage cache directly.
+- The Redis tier is partitioned independently of the underlying database sharding, so it can scale separately and a failed Redis cluster spreads its misses across all database shards.
+- Sliding-window circuit breakers per cache node — when a node's error rate exceeds a threshold, requests fall through to the database rather than queueing on a sick node.
+
+The architectural takeaway is the integration: Uber moved caching from something each team wired up and operated for itself into a layer of the database that services get by default, so it can be improved once for everyone.
+
 ### Twitter — Haplo timeline cache, Nighthawk, Twemproxy, and Pelikan
 
 Twitter's 2017 [The Infrastructure Behind Twitter: Scale](https://blog.x.com/engineering/en_us/topics/infrastructure/2017/the-infrastructure-behind-twitter-scale) puts the cache tier at hundreds of clusters with ~320M packets/sec aggregate. The key components:
@@ -801,7 +812,7 @@ Timelines use **fanout-on-write** for normal users (push the new tweet ID into e
 
 ### Netflix — EVCache across regions
 
-[Caching for a Global Netflix](http://techblog.netflix.com/2016/03/caching-for-global-netflix.html) describes EVCache, a Memcached-based store replicated across AWS regions.
+[Caching for a Global Netflix](http://techblog.netflix.com/2016/03/caching-for-global-netflix.html) and Netflix's [2023 re:Invent talk](https://d1.awsstatic.com/events/Summits/reinvent2023/NFX304_How-Netflix-uses-AWS-for-multi-Region-cache-replication.pdf) describe EVCache, a Memcached-based store that runs on roughly 22,000 server instances across ~200 clusters, holding ~2 trillion items (~14 PB).
 
 Three design decisions drive most of EVCache's behavior:
 
@@ -863,6 +874,7 @@ A schema or shard migration that triggers cache invalidation drives every read t
 - [Memcached Protocol](https://github.com/memcached/memcached/blob/master/doc/protocol.txt)
 - [Meta — mcrouter](https://github.com/facebook/mcrouter)
 - [Meta — Scaling Memcache at Facebook (engineering blog)](https://engineering.fb.com/2013/04/15/core-infra/scaling-memcache-at-facebook/)
+- [Uber — How Uber Serves Over 40 Million Reads per Second from an Integrated Cache](https://www.uber.com/us/en/blog/how-uber-serves-over-40-million-reads-per-second-using-an-integrated-cache/)
 - [Twitter — The Infrastructure Behind Twitter: Scale](https://blog.x.com/engineering/en_us/topics/infrastructure/2017/the-infrastructure-behind-twitter-scale)
 - [Twitter — Building and Serving Conversations on Twitter (Haplo)](https://blog.x.com/engineering/en_us/topics/infrastructure/2017/building-and-serving-conversations-on-twitter)
 - [Matthew Tejo — Handling Hotkeys in Timeline Storage at Twitter](https://matthewtejo.substack.com/p/handling-hotkeys-in-timeline-storage)
@@ -872,6 +884,7 @@ A schema or shard migration that triggers cache invalidation drives every read t
 - [Twitter — Pelikan cache framework (Yao Yue interview)](https://www.infoq.com/interviews/yue-twitter-pelikan-cache/)
 - [Twitter — Anonymized cache traces](https://github.com/twitter/cache-trace)
 - [Netflix — Caching for a Global Netflix (EVCache)](http://techblog.netflix.com/2016/03/caching-for-global-netflix.html)
+- [Netflix — How Netflix uses AWS for multi-Region cache replication (re:Invent 2023)](https://d1.awsstatic.com/events/Summits/reinvent2023/NFX304_How-Netflix-uses-AWS-for-multi-Region-cache-replication.pdf)
 - [Meta — Introducing mcrouter (engineering blog)](https://engineering.fb.com/2014/09/15/web/introducing-mcrouter-a-memcached-protocol-router-for-scaling-memcached-deployments/)
 - [AWS — DynamoDB Accelerator (DAX) consistency model](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/DAX.consistency.html)
 - [AWS — ElastiCache Global Datastore](https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/Redis-Global-Datastore.html)
