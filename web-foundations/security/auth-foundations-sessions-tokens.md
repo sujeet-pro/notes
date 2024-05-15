@@ -178,9 +178,9 @@ sequenceDiagram
 
 *Refresh-token rotation: each refresh issues a new refresh token; presenting an already-used refresh token revokes the entire family — the canonical reuse-detection signal from the OAuth Security BCP.*
 
-The non-obvious part is **reuse detection**. The legitimate client only ever holds the latest refresh token; if the previous one is presented, you have observed a clone. The correct response is to revoke every refresh token in the family, plus outstanding access tokens if you have a way to (a self-contained JWT stays valid until it expires unless you keep a denylist), and force re-authentication. Hosted identity services such as Auth0 offer this out of the box.[^rt-rotation]
+The non-obvious part is **reuse detection**. The legitimate client only ever holds the latest refresh token; if the previous one is presented, you have observed a clone. The correct response is to revoke every refresh token in the family, plus outstanding access tokens if you have a way to (a self-contained JWT stays valid until it expires unless you keep a denylist), and force re-authentication. Hosted identity services such as Auth0 and Descope offer this out of the box.[^rt-rotation]
 
-[^rt-rotation]: [Auth0 — Refresh Token Rotation](https://auth0.com/docs/secure/tokens/refresh-tokens/refresh-token-rotation) implements the family-revocation semantics from the [OAuth Security BCP draft](https://datatracker.ietf.org/doc/draft-ietf-oauth-security-topics/).
+[^rt-rotation]: [Auth0 — Refresh Token Rotation](https://auth0.com/docs/secure/tokens/refresh-tokens/refresh-token-rotation) and [Descope — Refresh token rotation](https://www.descope.com/blog/post/refresh-token-rotation) both implement the family-revocation semantics from the [OAuth Security BCP draft](https://datatracker.ietf.org/doc/draft-ietf-oauth-security-topics/).
 
 > [!IMPORTANT]
 > Race conditions are the failure mode you actually hit in production. If two parallel requests both refresh with the same token (mobile background sync, double-clicks, retry storms), naive rotation flags the second one as reuse and logs the user out. Either serialize per-token-family with a short distributed lock, or implement a small grace window (e.g. accept the previous token for ~30 s if the new one was issued from the same IP/device fingerprint).
