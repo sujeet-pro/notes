@@ -27,12 +27,12 @@ flowchart TB
 
     subgraph "Core Web Vitals (75th percentile)"
         LCP["LCP ≤2.5s<br/>Perceived Load"]
-        FID["FID ≤100ms<br/>Responsiveness"]
+        INP["INP ≤200ms<br/>Responsiveness"]
         CLS["CLS ≤0.1<br/>Visual Stability"]
     end
 
     INFRA --> LCP
-    JS --> FID
+    JS --> INP
     CSS --> CLS
     IMG --> LCP
 ```
@@ -41,12 +41,12 @@ flowchart TB
 
 ## The stack
 
-Web performance optimisation reduces to three user-centric questions: **how fast does the main content appear?** ([Largest Contentful Paint, LCP](https://web.dev/articles/lcp)), **how quickly does the page respond to interaction?** ([First Input Delay, FID](https://web.dev/articles/fid)), and **does the layout stay stable while loading?** ([Cumulative Layout Shift, CLS](https://web.dev/articles/cls)). These three [Core Web Vitals](https://web.dev/articles/vitals) are Google's user-experience ranking signals, [assessed at the 75th percentile of page loads, separately for mobile and desktop](https://web.dev/articles/vitals). A page passes when all three are "good" at that percentile.
+Web performance optimisation reduces to three user-centric questions: **how fast does the main content appear?** ([Largest Contentful Paint, LCP](https://web.dev/articles/lcp)), **how quickly does the page respond to interaction?** ([Interaction to Next Paint, INP](https://web.dev/articles/inp)), and **does the layout stay stable while loading?** ([Cumulative Layout Shift, CLS](https://web.dev/articles/cls)). These three [Core Web Vitals](https://web.dev/articles/vitals) are Google's user-experience ranking signals, [assessed at the 75th percentile of page loads, separately for mobile and desktop](https://web.dev/articles/vitals). A page passes when all three are "good" at that percentile.
 
 The optimisation stack is a layered dependency chain — each layer caps what the next can achieve:
 
 1. **Infrastructure** (DNS, HTTP/3, CDN, caching) determines the floor for every metric. You cannot optimise your way out of a slow origin or a missing edge cache.
-2. **JavaScript** (bundle size, long tasks, workers) directly gates responsiveness. Keeping First Input Delay under 100 ms forces you to break work into chunks and move computation off the main thread.
+2. **JavaScript** (bundle size, long tasks, workers) directly gates INP. The 200 ms INP budget at p75 forces you to break work into chunks and move computation off the main thread.
 3. **CSS & Typography** (critical path, containment, font loading) affect both LCP and CLS. Inlined critical CSS unblocks first paint; font-metric overrides eliminate text-swap layout shift.
 4. **Images** (formats, responsive sizing, priority hints) usually dominate LCP on content-heavy pages. AVIF/WebP and `fetchpriority="high"` target the actual LCP element.
 
@@ -54,19 +54,23 @@ Each layer has diminishing returns without the previous one being sound. A perfe
 
 ## Core Web Vitals Thresholds
 
-The Core Web Vitals are LCP, FID, and CLS, capturing loading, interactivity, and visual stability.
+As of [March 12, 2024](https://web.dev/blog/inp-cwv-march-12), the Core Web Vitals are LCP, INP, and CLS — capturing loading, interactivity, and visual stability. INP replaced FID on that date and the deprecation period for FID-based APIs ran to [September 9, 2024](https://web.dev/blog/inp-cwv-launch).
 
 | Metric                              | Good   | Needs Improvement | Poor   | What It Measures                          |
 | ----------------------------------- | ------ | ----------------- | ------ | ----------------------------------------- |
 | **LCP** ([Largest Contentful Paint](https://web.dev/articles/lcp))  | ≤ 2.5 s  | 2.5–4.0 s         | > 4.0 s  | When the main content element finishes painting     |
-| **FID** ([First Input Delay](https://web.dev/articles/fid)) | ≤ 100 ms | 100–300 ms | > 300 ms | Delay before the first interaction can be handled |
+| **INP** ([Interaction to Next Paint](https://web.dev/articles/inp)) | ≤ 200 ms | 200–500 ms       | > 500 ms | The slowest interaction's input → next paint duration   |
 | **CLS** ([Cumulative Layout Shift](https://web.dev/articles/cls))   | ≤ 0.1   | 0.1–0.25          | > 0.25   | Largest windowed sum of unexpected layout shifts |
 
 **Supporting metrics (not Core Web Vitals):**
 
 | Metric                        | Good   | Needs Improvement | Poor    | Why It Matters                            |
 | ----------------------------- | ------ | ----------------- | ------  | ----------------------------------------- |
+| **TTFB** ([Time to First Byte](https://web.dev/articles/ttfb)) | ≤ 800 ms | 800–1 800 ms       | > 1 800 ms | Sets the floor for FCP and LCP            |
 | **FCP** ([First Contentful Paint](https://web.dev/articles/fcp)) | ≤ 1.8 s | 1.8–3.0 s | > 3.0 s | First paint of any DOM content; LCP can't be earlier |
+
+> [!NOTE]
+> The web.dev "good" TTFB threshold (≤ 800 ms) is deliberately loose so that the p75 of users still get a "good" FCP under realistic network conditions. As an engineering target for a CDN-fronted, cached origin, treat ≤ 200 ms as the aspirational bar and use 800 ms as the don't-regress red line.
 
 TTFB is excluded from the Core Web Vitals because fast server response does not guarantee good user experience — a page can have 100 ms TTFB but 5 s of JavaScript blocking LCP. However, slow TTFB makes good LCP nearly impossible: at p75, every millisecond of TTFB is a millisecond unavailable for the rest of the LCP budget.
 
@@ -75,7 +79,7 @@ TTFB is excluded from the Core Web Vitals because fast server response does not 
 Google's [threshold methodology](https://web.dev/articles/defining-core-web-vitals-thresholds) weighs two things: whether users perceive the difference, and whether enough real sites can reach "good". For CLS, for example, its authors found shifts of 0.15 and above consistently disruptive, and shifts of 0.1 or lower noticeable but tolerable.
 
 > [!IMPORTANT]
-> **FID is narrow.** It measures only the _input delay_ of the _first_ interaction, the time before the handler starts. Slow handlers and slow later interactions do not show up in it, so watch long tasks as well.
+> **INP is harder than FID was.** [First Input Delay](https://web.dev/articles/fid) measured only the _input delay_ of the _first_ interaction — the time before the handler started. INP measures the _full_ input → processing → presentation duration of every click, tap, and keyboard interaction, then [reports the longest one](https://web.dev/articles/inp#how-to-measure-inp) — except on pages with 50 or more interactions, where the 98th-percentile interaction is reported instead (one outlier dropped per 50 interactions). Most sites that comfortably passed FID failed INP at first because FID ignored both subsequent interactions and processing time entirely.
 
 ### Which metric is failing? Start with the bottleneck
 
@@ -89,16 +93,16 @@ flowchart TB
     START["Failing CWV at p75<br/>(CrUX or RUM)"]
 
     START --> LCP_Q{"LCP &gt; 2.5 s?"}
-    LCP_Q -- yes --> LCP_BR{"Slow<br/>TTFB?"}
+    LCP_Q -- yes --> LCP_BR{"TTFB<br/>&gt; 800 ms?"}
     LCP_BR -- yes --> INFRA["Infrastructure<br/>(HTTP/3, CDN,<br/>edge cache)"]
     LCP_BR -- no --> LCP_ELEM{"LCP element<br/>= image?"}
-    LCP_ELEM -- yes --> IMG["Images<br/>(AVIF/WebP,<br/>preload)"]
+    LCP_ELEM -- yes --> IMG["Images<br/>(AVIF/WebP,<br/>fetchpriority)"]
     LCP_ELEM -- no --> CSS_RB["CSS &amp; Type<br/>(critical CSS,<br/>preload fonts)"]
 
-    LCP_Q -- no --> FID_Q{"FID &gt; 100 ms?"}
-    FID_Q -- yes --> JS["JavaScript<br/>(splitting,<br/>task chunking,<br/>workers)"]
+    LCP_Q -- no --> INP_Q{"INP &gt; 200 ms?"}
+    INP_Q -- yes --> JS["JavaScript<br/>(splitting,<br/>scheduler.yield&#40;&#41;,<br/>workers)"]
 
-    FID_Q -- no --> CLS_Q{"CLS &gt; 0.1?"}
+    INP_Q -- no --> CLS_Q{"CLS &gt; 0.1?"}
     CLS_Q -- yes --> CLS_SRC{"Shift source?"}
     CLS_SRC -- fonts --> CSS_FONT["CSS &amp; Type<br/>(size-adjust,<br/>ascent-override)"]
     CLS_SRC -- "images / ads" --> CSS_DIM["Reserve space<br/>(width/height,<br/>aspect-ratio)"]
@@ -136,7 +140,7 @@ Infrastructure determines the performance floor. Network round trips, TLS handsh
 
 ## 2. JavaScript Optimization
 
-JavaScript directly gates responsiveness. Every millisecond of main-thread blocking is a millisecond added to interaction latency: input cannot be handled while a long task is running. Tasks longer than [50 ms are flagged as Long Tasks](https://www.w3.org/TR/longtasks/) and risk exceeding the budget on mid-tier devices.
+JavaScript directly gates INP. Every millisecond of main-thread blocking is a millisecond added to interaction latency. The 200 ms INP budget means: receive input, run handlers, let the browser paint — all within 200 ms. Tasks longer than [50 ms are flagged as Long Tasks](https://www.w3.org/TR/longtasks/) and risk exceeding the budget on mid-tier devices.
 
 **Detailed coverage:** [JavaScript Performance Optimization](web-performance-javascript-optimization.md)
 
@@ -226,7 +230,7 @@ Continuous monitoring keeps the optimisations effective and catches regressions 
 
 ### Key signals to track
 
-- **Core Web Vitals (field).** LCP, FID, CLS via the [`web-vitals`](https://github.com/GoogleChrome/web-vitals) library or `PerformanceObserver`, sliced by device class and route. Field data — not Lighthouse — is what Search uses.
+- **Core Web Vitals (field).** LCP, INP, CLS via the [`web-vitals`](https://github.com/GoogleChrome/web-vitals) library or `PerformanceObserver`, sliced by device class and route. Field data — not Lighthouse — is what Search uses.
 - **TTFB and origin health.** Server response time and cache hit ratio at the edge and origin.
 - **Bundle sizes.** Track JS/CSS bytes per route in CI; fail the build on regression with `size-limit` or your bundler's stats.
 - **Resource budgets.** Use [Lighthouse CI](https://github.com/GoogleChrome/lighthouse-ci/blob/main/docs/configuration.md) with Lighthouse performance budgets (`budget.json`), or your CDN's analytics, to enforce per-page byte counts.
@@ -296,7 +300,7 @@ An example starting point, not a standard. Set your own from field data and from
 | LCP | 2.5 s |
 | FCP | 1.8 s |
 | TTFB | 200 ms |
-| FID | 100 ms |
+| INP | 200 ms |
 | CLS | 0.1 |
 
 ## Series Articles
@@ -312,10 +316,10 @@ An example starting point, not a standard. Set your own from field data and from
 ## Practical takeaways
 
 - **Measure before you optimise.** Use field data (CrUX or your own RUM) to identify the failing metric at p75. Synthetic Lighthouse scores are a debugging aid, not a pass/fail signal.
-- **Fix the layer that owns the metric.** A site with good infrastructure but poor FID needs JavaScript work, not more CDN tuning. A bad LCP on a content-heavy page is almost always images or TTFB, not CSS.
+- **Fix the layer that owns the metric.** A site with good infrastructure but poor INP needs JavaScript work, not more CDN tuning. A bad LCP on a content-heavy page is almost always images or TTFB, not CSS.
 - **Respect the dependency chain.** Each layer caps what the next can deliver. A 2 s TTFB cannot be hidden by clever code splitting.
 - **Track regressions in CI, not just dashboards.** Bundle-size budgets and Lighthouse CI catch regressions before they reach users; CrUX's 28-day rolling window surfaces them slowly.
-- **Pick one metric per quarter.** Most teams improve more by spending a quarter focused on LCP than by spreading effort across all three CWV at once.
+- **Pick one metric per quarter.** Most teams improve more by spending a quarter focused on INP than by spreading effort across all three CWV at once.
 
 ## References
 
@@ -335,10 +339,12 @@ An example starting point, not a standard. Set your own from field data and from
 
 - [Web Vitals overview](https://web.dev/articles/vitals)
 - [Largest Contentful Paint (LCP)](https://web.dev/articles/lcp)
-- [First Input Delay (FID)](https://web.dev/articles/fid)
+- [Interaction to Next Paint (INP)](https://web.dev/articles/inp)
 - [Cumulative Layout Shift (CLS)](https://web.dev/articles/cls)
+- [Time to First Byte (TTFB)](https://web.dev/articles/ttfb)
 - [First Contentful Paint (FCP)](https://web.dev/articles/fcp)
 - [Defining Core Web Vitals thresholds](https://web.dev/articles/defining-core-web-vitals-thresholds)
+- [INP becomes a Core Web Vital, March 12 2024](https://web.dev/blog/inp-cwv-march-12)
 - [Fetch priority](https://web.dev/articles/fetch-priority)
 
 **Implementation references**
