@@ -35,12 +35,12 @@ Each rendering strategy shifts work across the browser lifecycle. Evaluate trade
 | Metric | Status | Good | Needs improvement | Poor | What rendering strategy changes |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **LCP** (Largest Contentful Paint) | Core Web Vital (stable) | ≤ 2,500 ms | 2,500–4,000 ms | > 4,000 ms | Whether the LCP text/image is discoverable in initial HTML instead of waiting on JS + API waterfalls |
-| **INP** (Interaction to Next Paint) | Pending Core Web Vital (replaces FID in March 2024) | ≤ 200 ms | 200–500 ms | > 500 ms | Total client JS executed on the main thread during hydration and across the entire session |
+| **INP** (Interaction to Next Paint) | Core Web Vital (stable; replaced FID on 2024-03-12) | ≤ 200 ms | 200–500 ms | > 500 ms | Total client JS executed on the main thread during hydration and across the entire session |
 | **CLS** (Cumulative Layout Shift) | Core Web Vital (stable) | ≤ 0.10 | 0.10–0.25 | > 0.25 | Whether initial HTML and streamed/client fallback placeholders match final layout dimensions |
 | **FCP** (First Contentful Paint) | Supplementary | ≤ 1,800 ms | 1,800–3,000 ms | > 3,000 ms | Whether the server delivers paintable markup immediately or an empty shell |
 | **TTFB** (Time to First Byte) | Experimental diagnostic | ≤ 800 ms | 800–1,800 ms | > 1,800 ms | Cache hit vs origin render time and slowest blocking data fetch |
 
-**Why INP changes the calculus:** FID only measures input delay on the *first* interaction. [INP is set to replace it as a Core Web Vital in March 2024](https://web.dev/blog/inp-cwv) and evaluates responsiveness across interactions throughout the session. Hydration ticks, large client-component trees, and post-load re-renders share the main thread with user input.
+**Why INP changed the calculus:** FID only measured input delay on the *first* interaction. [INP became a Core Web Vital on March 12, 2024](https://web.dev/blog/inp-cwv-march-12) and evaluates responsiveness across *every* interaction during the session. Hydration ticks, large client-component trees, and post-load re-renders share the main thread with user input.
 
 **LCP four-subpart breakdown:** Per [web.dev's LCP optimization guide](https://web.dev/articles/optimize-lcp), LCP equals `TTFB + resource load delay + resource load duration + element render delay`. SSR and SSG can eliminate client-JS-induced *resource load delay* by exposing hero elements and image URLs directly in the initial HTML. However, a slow uncached SSR origin inflates `TTFB` and consumes the LCP budget before the browser even sees byte 1.
 
@@ -406,7 +406,7 @@ onTTFB(report);
 
 - web.dev. [Web Vitals](https://web.dev/articles/vitals). Stable Core Web Vitals definitions and p75 thresholds.
 - web.dev. [How the Core Web Vitals metrics thresholds were defined](https://web.dev/articles/defining-core-web-vitals-thresholds). Good/Poor boundaries for LCP, INP, and CLS.
-- web.dev. [Advancing Interaction to Next Paint](https://web.dev/blog/inp-cwv). INP to replace FID in March 2024.
+- web.dev. [INP becomes a Core Web Vital (March 12, 2024)](https://web.dev/blog/inp-cwv-march-12). FID deprecation and INP promotion.
 - web.dev. [How to view Chrome UX Report data on PageSpeed Insights](https://web.dev/chrome-ux-report-pagespeed-insights). FCP and experimental TTFB thresholds.
 - web.dev. [Optimize Largest Contentful Paint](https://web.dev/articles/optimize-lcp). Four LCP subparts.
 - web.dev. [Rendering on the web](https://web.dev/articles/rendering-on-the-web). Shared terminology for CSR, SSR, prerendering, and hydration.
