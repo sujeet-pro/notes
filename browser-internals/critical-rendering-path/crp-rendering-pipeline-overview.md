@@ -66,7 +66,7 @@ The rendering pipeline is a **producer–consumer system across threads and proc
 
 The architectural lever is the [**property trees**](https://developer.chrome.com/docs/chromium/renderingng-data-structures#property-trees) — separate trees for transform, clip, effect, and scroll, each referenced by node ID from composited layers. They replace the old monolithic layer tree and let the compositor update an element's transform or opacity without re-running style, layout, or paint. This is why a transform animation can stay at 60 fps even while the main thread is stuck in a long task.
 
-[**Interaction to Next Paint (INP)**](https://web.dev/articles/inp), the responsiveness metric due to replace First Input Delay as a Core Web Vital in March 2024, measures the time from a user input to the next frame. The pipeline shows up in it twice: main-thread work already running delays the event handler, and the rendering work the handler triggers delays the next paint.
+[**Interaction to Next Paint (INP)**](https://web.dev/articles/inp), the responsiveness Core Web Vital, measures the time from a user input to the next frame. The pipeline shows up in it twice: main-thread work already running delays the event handler, and the rendering work the handler triggers delays the next paint.
 
 ## Mental model: the 12 stages of RenderingNG
 
@@ -81,7 +81,7 @@ Chromium's [RenderingNG architecture page](https://developer.chrome.com/docs/chr
 | 5   | **Scroll**     | Main and/or compositor | Updated scroll offsets in property trees                              | Compositor-only unless non-passive wheel/touch listeners can block it. |
 | 6   | **Paint**      | Main                  | **Display lists** (drawing commands, not pixels)                      | Layerization happens later, from this output.          |
 | 7   | **Layerize**   | Main                  | Composited layer list from display lists                              | Heuristics depend on memory and overlap analysis.      |
-| 8   | **Commit**     | Main → compositor     | Layer list, property trees, and display lists copied to cc            | Synchronous handoff between threads.                  |
+| 8   | **Commit**     | Main → compositor     | Layer list, property trees, and display lists copied to cc            | Mostly non-blocking since Chrome 122.                  |
 | 9   | **Raster + decode** | Compositor (worker threads / Viz) | GPU texture tiles                                                     | Image decode is the most expensive sub-step.           |
 | 10  | **Activate**   | Compositor            | Pending tree → active tree (atomic flip)                              | The active tree stays drawable while pending rasters.  |
 | 11  | **Aggregate**  | Viz (display compositor) | One global compositor frame from all renderers + browser UI           | One Viz process per Chromium instance.                 |
@@ -228,7 +228,7 @@ Layerize breaks display lists into a composited layer list, ready for independen
 
 Commit copies the layer list, property trees, and display lists to the compositor thread.
 
-- **Synchronous handoff**: the main thread blocks while the compositor thread copies the data.
+- **Mostly non-blocking handoff**: historically the main thread blocked for the whole copy. Since Chrome 122, [Non-Blocking Commit](https://chromium-review.googlesource.com/c/chromium/src/+/5177282) is on by default: the commit state is snapshotted and the main thread usually keeps running, waiting only in specific cases, such as when the frame carries the response to an input or when it needs to write data the in-flight commit is still reading.
 - **Atomic per-frame**: all changes in one frame commit together so the compositor never sees a partially updated state.
 - **Frame boundary**: the compositor can process this frame while the main thread works on the next one — the natural pipelining boundary.
 
@@ -327,9 +327,10 @@ sequenceDiagram
     Note over C: BeginImplFrame
     C->>M: BeginMainFrame (BeginFrameArgs)
     Note over M: rAF, Animate, Style, Layout,<br/>Pre-paint, Scroll, Paint, Layerize
-    M->>C: NotifyReadyToCommit<br/>(main thread blocks)
+    M->>C: NotifyReadyToCommit (commit state snapshot)
+    Note over M: Main thread usually keeps running
     C->>C: ScheduledActionCommit<br/>(copy layers, property trees, display lists)
-    C-->>M: Release main thread
+    C-->>M: Signal commit completion
     C->>W: PrepareTiles / raster
     W-->>C: ReadyToActivate
     C->>C: ActivateSyncTree (pending becomes active)
@@ -342,7 +343,7 @@ sequenceDiagram
 
 Three properties of this state machine drive how engineers should reason about a frame budget:
 
-- **Pipelining at the Commit boundary.** Once the commit completes, the main thread can start preparing the next frame while the compositor is still rasterizing and drawing the current one. Commit is the architectural seam that makes that pipelining possible.
+- **Pipelining at the Commit boundary.** With Non-Blocking Commit the main thread usually does not wait for the copy, and it can start preparing the next frame while the compositor is still committing, rasterizing, and drawing the current one. Commit is the architectural seam that makes that pipelining possible.
 - **High-latency mode.** If the main thread misses the scheduler's deadline, `cc::Scheduler` will draw the existing active tree without waiting for a new commit and switch into a "high latency" mode that increases pipelining at the cost of input-to-pixel latency. When subsequent frames recover, the scheduler can drop a `BeginMainFrame` to catch back up.
 - **Slow raster gating activation, not commit.** If raster is the bottleneck, `ActivateSyncTree` is held back. A second `BeginMainFrame` can still be sent, but its commit cannot run until the pending tree has activated. The active tree remains drawable throughout, which is what keeps the page interactive when raster is heavy.
 
