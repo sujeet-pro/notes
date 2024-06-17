@@ -230,7 +230,7 @@ flowchart TB
 
 In practice, P2C is the workhorse algorithm for big pools and shared-LB topologies:
 
-- **Envoy `LEAST_REQUEST`** with equal weights is exactly P2C with `choice_count: 2`. Note: Envoy's *cluster default* is still round robin; `LEAST_REQUEST` is opt-in.
+- **Envoy `LEAST_REQUEST`** with equal weights is exactly P2C with `choice_count: 2`. Note: Envoy's *cluster default* is still round robin; `LEAST_REQUEST` is opt-in. [Envoy Gateway](https://gateway.envoyproxy.io/docs/concepts/load-balancing/) flips that default and uses Least Request out of the box.
 - **Netflix Zuul 2** uses a P2C variant called "Choice-of-2" that scores each candidate on the balancer's own in-flight count, the server-reported utilization, and that server's recent connection-error rate, plus a probation rule that allows only one in-flight request to a server that has not yet responded ([Netflix: Rethinking Edge Load Balancing](https://netflixtechblog.com/rethinking-netflixs-edge-load-balancing-695308b5548c)).
 
 ### Consistent hashing (ring hash, Maglev)
