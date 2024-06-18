@@ -59,7 +59,7 @@ Three architectural decisions compound to determine an SSG site's TTFB, blast ra
 | CloudFront Continuous Deployment | Native blue/green and canary, observable in CloudWatch | Single-distribution constraint and limited traffic-split granularity[^cd]                  |
 | Origin Shield                   | Higher cache hit ratio, request collapsing     | Per-request surcharge and a second hop on cache misses                                     |
 
-[Core Web Vitals](https://web.dev/articles/defining-core-web-vitals-thresholds) "good" thresholds at the 75th percentile, as of 2024: **LCP ≤ 2.5 s**, **CLS ≤ 0.1**, **INP ≤ 200 ms** (INP is due to replace FID on 2024-03-12[^inp]). These are the floor an SSG architecture should aim past, not the ceiling.
+[Core Web Vitals](https://web.dev/articles/defining-core-web-vitals-thresholds) "good" thresholds at the 75th percentile, as of 2024: **LCP ≤ 2.5 s**, **CLS ≤ 0.1**, **INP ≤ 200 ms** (INP replaced FID on 2024-03-12[^inp]). These are the floor an SSG architecture should aim past, not the ceiling.
 
 ## SSG vs SSR vs ISR vs CSR
 
@@ -660,10 +660,10 @@ Decisions worth making once and revisiting only on signal:
 - **Reserve dimensions for everything that loads asynchronously.** Images get `width`/`height`; ad slots get `min-height`; fonts get `size-adjust` overrides.
 - **Wire automatic rollback to CloudWatch alarms on Lambda@Edge errors, CloudFront 5xx rate, and synthetic CWV regressions.** Manual rollback is the failure mode, not the goal.
 
-[^brotli]: [Cloudflare — All the way up to 11: Serve Brotli from origin](https://blog.cloudflare.com/this-is-brotli-from-origin/). Cloudflare's example shows max-level Brotli output 19% smaller than max-level Gzip; actual savings vary by file.
+[^brotli]: [Cloudflare — All the way up to 11: Serve Brotli from origin](https://blog.cloudflare.com/this-is-brotli-from-origin/) and [Paul Calvano — Choosing between gzip, Brotli and zStandard](https://paulcalvano.com/2024-03-19-choosing-between-gzip-brotli-and-zstandard-compression/). Cloudflare's example shows max-level Brotli output 19% smaller than max-level Gzip; actual savings vary by file.
 [^lambda-edge-restrict]: [AWS docs — Restrictions on Lambda@Edge](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/lambda-at-edge-function-restrictions.html). Functions deploy to `us-east-1` and replicate; CloudFront associations must reference a numbered version.
 [^cd]: [AWS docs — Use CloudFront continuous deployment to safely test CDN configuration changes](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/continuous-deployment.html) and [AWS Networking & Content Delivery Blog — Achieving zero-downtime deployments with Amazon CloudFront using blue/green continuous deployments](https://aws.amazon.com/blogs/networking-and-content-delivery/achieving-zero-downtime-deployments-with-amazon-cloudfront-using-blue-green-continuous-deployments/).
-[^inp]: [web.dev — Advancing Interaction to Next Paint](https://web.dev/blog/inp-cwv).
+[^inp]: [web.dev — Interaction to Next Paint becomes a Core Web Vital on March 12](https://web.dev/blog/inp-cwv-march-12).
 [^next-isr]: [Next.js docs — Incremental Static Regeneration](https://nextjs.org/docs/app/guides/incremental-static-regeneration).
 [^astro]: [Astro docs — Islands architecture](https://docs.astro.build/en/concepts/islands/).
 [^invalidation]: [AWS docs — Pay for file invalidation](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/PayingForInvalidation.html). First 1,000 paths/month free, $0.005 per path beyond, wildcards count as one path.
