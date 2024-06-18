@@ -1,12 +1,12 @@
 ---
 title: "LRU Cache Design: Eviction Strategies and Trade-offs"
-description: "From the classic hash map + doubly linked list LRU to modern eviction strategies like 2Q, ARC, and W-TinyLFU — understand the trade-offs between recency, frequency, memory overhead, and concurrency in cache design."
+description: "From the classic hash map + doubly linked list LRU to modern eviction strategies like 2Q, ARC, SIEVE, and W-TinyLFU — understand the trade-offs between recency, frequency, memory overhead, and concurrency in cache design."
 date: 2023-03-21
 tags: ["system-design", "distributed-systems", caching, algorithms, "data-structures", databases, performance]
 ---
 # LRU Cache Design: Eviction Strategies and Trade-offs
 
-Learn the classic LRU cache implementation, understand its limitations, and explore modern alternatives like LRU-K, 2Q, ARC, and W-TinyLFU for building high-performance caching systems.
+Learn the classic LRU cache implementation, understand its limitations, and explore modern alternatives like LRU-K, 2Q, ARC, and SIEVE for building high-performance caching systems.
 
 ```mermaid
 %%{init: {'htmlLabels': false}}%%
@@ -15,13 +15,15 @@ flowchart TB
         LRU["LRU<br/>Least Recently Used<br/>✓ O(1) operations<br/>✗ Scan vulnerable"]
         LRUK["LRU-K<br/>K-th Reference Tracking<br/>✓ Scan resistant<br/>✗ Complex, needs tuning"]
         TwoQ["2Q<br/>Two Queue System<br/>✓ Simple, O(1)<br/>✓ Scan resistant"]
-        ARC["ARC<br/>Adaptive Replacement<br/>✓ Self-tuning<br/>✗ Patented by IBM"]
+        ARC["ARC<br/>Adaptive Replacement<br/>✓ Self-tuning<br/>✓ Patent expired 2024"]
+        SIEVE["SIEVE<br/>Lazy Promotion/Eviction<br/>✓ Simpler than LRU<br/>✓ Better hit rates"]
     end
 
     LRU -->|"Add frequency<br/>awareness"| LRUK
     LRU -->|"Simplified<br/>filtering"| TwoQ
     LRUK -->|"Adaptive<br/>balancing"| ARC
     TwoQ -->|"Self-tuning<br/>replacement"| ARC
+    LRU -->|"Lazy promotion<br/>NSDI'24"| SIEVE
 ```
 
 *Evolution of cache replacement algorithms from basic LRU to modern alternatives*
@@ -35,16 +37,17 @@ Cache eviction is fundamentally a prediction problem: given limited memory, whic
 | Recency (LRU)    | Recent access             | Sequential scans       | Temporal locality |
 | Frequency (LFU)  | Access count              | One-time popular items | Stable popularity |
 | Hybrid (ARC, 2Q) | Both signals              | Complexity overhead    | Mixed workloads   |
+| Lazy (SIEVE)     | Visited bit + FIFO        | Scan-heavy workloads   | Web caches        |
 
 Three design decisions shape every policy:
 
-1. **Recency vs. Frequency**: LRU assumes "recently used = soon needed." This fails catastrophically during sequential scans. Solutions: filter first-time accesses (2Q) or adapt dynamically (ARC).
+1. **Recency vs. Frequency**: LRU assumes "recently used = soon needed." This fails catastrophically during sequential scans. Solutions: filter first-time accesses (2Q) or adapt dynamically (ARC). SIEVE's lazy promotion helps web-cache workloads, but it is [not scan-resistant](https://www.usenix.org/system/files/nsdi24-zhang-yazhuo.pdf).
 
 2. **Exact vs. Approximated**: True LRU requires O(1) linked list operations on every access. Redis samples random keys and Linux approximates recency with page lists or generations, trading some accuracy for much lower overhead and better scalability.
 
-3. **Memory Overhead vs. Accuracy**: Ghost lists (ARC) and history tracking (LRU-K) improve hit rates but consume memory.
+3. **Memory Overhead vs. Accuracy**: Ghost lists (ARC) and history tracking (LRU-K) improve hit rates but consume memory. On web-cache traces, SIEVE achieves comparable results with just one bit per entry on top of its queue.
 
-**Mental Model**: Think of cache eviction as a bouncer at a club with limited capacity. LRU removes whoever hasn't been seen longest. 2Q makes newcomers wait in a probationary area. ARC keeps notes on who was wrongly kicked out and learns from mistakes.
+**Mental Model**: Think of cache eviction as a bouncer at a club with limited capacity. LRU removes whoever hasn't been seen longest. 2Q makes newcomers wait in a probationary area. ARC keeps notes on who was wrongly kicked out and learns from mistakes. SIEVE marks regulars with a wristband and only evicts unmarked patrons.
 
 ## The Classic: Understanding LRU
 
@@ -656,7 +659,7 @@ flowchart TB
 - ✅ Self-tuning: no parameters to configure
 - ✅ Handles mixed workloads dynamically
 - ✅ Ghost lists provide learning without storing values
-- ❌ Covered by an IBM patent ([US6996676B2](https://patents.google.com/patent/US6996676B2/en))
+- ✅ **Patent expired February 22, 2024** ([US6996676B2](https://patents.google.com/patent/US6996676B2/en)) — now freely usable
 - ❌ Memory overhead: 4 data structures + ghost lists can equal cache size
 - ❌ More complex to implement and debug
 - ❌ Ghost list maintenance adds CPU overhead
@@ -670,7 +673,7 @@ ARC was developed by Nimrod Megiddo and Dharmendra S. Modha at IBM Almaden Resea
 | PostgreSQL           | Used ARC in 8.0.0 and 8.0.1, backpatched 2Q into 8.0.2, moved to clock sweep in 8.1 |
 | ZFS                  | Adopted ARC at inception (2005); shipped under Sun's CDDL licence, with the ARC paper cited in the source |
 | MySQL (InnoDB)       | Uses its own scan-resistant, midpoint-insertion LRU rather than ARC |
-| Open-source projects | Generally avoid ARC while the patent is in force                 |
+| Open-source projects | Generally avoided ARC until the patent expired                   |
 
 ZFS cites the paper in [`arc.c`](https://github.com/openzfs/zfs/blob/master/module/zfs/arc.c) and extends the idea with L2ARC, a second tier on SSD.
 
@@ -797,6 +800,118 @@ class ARCCache {
 > [!IMPORTANT]
 > The reference ARC in the paper is O(1) per operation: T1, T2, B1, and B2 are doubly linked lists, eviction takes the tail in O(1), and all four lists together are bounded at `2c` entries. The toy above uses a timestamp scan (O(n)) so the four-list state machine is easier to follow. A production port should mirror the LRU implementation pattern — hash map + DLL per list — and bound `|T1| + |B1| ≤ c`, `|T1| + |T2| + |B1| + |B2| ≤ 2c` exactly as the paper specifies.
 
+### SIEVE: Lazy Promotion (NSDI'24)
+
+**Mechanism:** Maintain a single FIFO queue with one "visited" bit per entry and a "hand" pointer for eviction. Source: [Zhang et al., NSDI 2024](https://www.usenix.org/conference/nsdi24/presentation/zhang-yazhuo).
+
+```mermaid
+%%{init: {'htmlLabels': false}}%%
+flowchart TB
+    Start(["Eviction needed"]) --> Look["hand reads slot"]
+
+    Look --> Check{{"visited bit?"}}
+    Check -->|"1 (give second chance)"| Clear["clear bit, move hand"]
+    Check -->|"0"| Evict["evict slot, move hand"]
+
+    Clear --> Look
+    Evict --> Done(["done"])
+
+    Hit(["get(key) - hit"]) -->|"set visited = 1<br/>no list manipulation"| Item["entry stays in place"]
+    Miss(["put(key) - miss"]) -->|"insert at head<br/>visited = 0"| Item
+
+```
+
+*On a hit, SIEVE only sets the visited bit: no list manipulation and no lock contention. On eviction, the hand sweeps from tail towards head. Visited entries get a second chance and have their bit cleared; the first unvisited entry is evicted.*
+
+**Why It Works:**
+
+- Items accessed multiple times have their visited bit set and survive the hand sweep
+- New items that are never revisited are evicted on the first hand pass (quick demotion)
+- No list manipulation on hits = better cache locality and concurrency
+
+**Best When:**
+
+- Web caches with high throughput requirements
+- Systems where lock contention is a concern
+- Workloads where items tend to be accessed in bursts
+
+**Trade-offs:**
+
+- ✅ Simpler than LRU (no list manipulation on hits)
+- ✅ Better throughput (fewer memory operations)
+- ✅ One bit per entry (minimal memory overhead)
+- ✅ Beats every other algorithm on more than 45% of the 1,559 evaluated traces (next-best beats others on 15%)
+- ❌ Not scan-resistant: on block-cache workloads with frequent scans it can have a higher miss ratio than LRU ([NSDI'24 paper, §7.2](https://www.usenix.org/system/files/nsdi24-zhang-yazhuo.pdf))
+- ❌ Newer algorithm (2024), less battle-tested than LRU/2Q/ARC
+
+**Real-world example:** SIEVE was evaluated on **1,559 traces / 247 billion requests / 14.8 billion objects** sourced from seven production datasets ([NSDI'24 paper](https://www.usenix.org/system/files/nsdi24-zhang-yazhuo.pdf)). On the CDN1 dataset it reduces miss ratio by **21% on average vs. FIFO** ([author writeup](https://cachemon.github.io/SIEVE-website/blog/2023/12/17/sieve-is-simpler-than-lru/)). It has been adopted as a primitive by [TiDB, Pelikan, and several other open-source caches](https://cachemon.github.io/SIEVE-website/) — Pelikan was originally open-sourced from Twitter, but adoption inside Twitter's production cache fleet is not publicly confirmed.
+
+```ts collapse={1-8, 35-61}
+class SIEVECache<K, V> {
+  capacity: number
+  cache: Map<K, { value: V; visited: boolean }>
+  order: K[] // FIFO order: index 0 is the tail (oldest), the end is the head (newest)
+  hand: number // Eviction pointer
+
+  constructor(capacity: number) {
+    this.capacity = capacity
+    this.cache = new Map()
+    this.order = []
+    this.hand = 0
+  }
+
+  get(key: K): V | null {
+    const entry = this.cache.get(key)
+    if (!entry) return null
+
+    // Lazy promotion: just set the visited bit (no list manipulation)
+    entry.visited = true
+    return entry.value
+  }
+
+  put(key: K, value: V): void {
+    if (this.cache.has(key)) {
+      const entry = this.cache.get(key)!
+      entry.value = value
+      entry.visited = true
+      return
+    }
+
+    // Evict if at capacity
+    while (this.cache.size >= this.capacity) {
+      this.evict()
+    }
+
+    // Insert at head (newest position)
+    this.cache.set(key, { value, visited: false })
+    this.order.push(key)
+  }
+
+  private evict(): void {
+    // Move hand from tail toward head, looking for an unvisited item
+    while (this.order.length > 0) {
+      const key = this.order[this.hand]
+      const entry = this.cache.get(key)!
+
+      if (entry.visited) {
+        // Give it another chance, reset visited bit; the item stays where it is
+        entry.visited = false
+        this.hand = (this.hand + 1) % this.order.length
+      } else {
+        // Evict; the next-newer item slides into the hand's position.
+        // An array keeps the example short (splice is O(n)); use a doubly linked list for O(1).
+        this.cache.delete(key)
+        this.order.splice(this.hand, 1)
+        if (this.hand >= this.order.length) this.hand = 0
+        return
+      }
+    }
+  }
+}
+```
+
+**A close relative:** [S3-FIFO](https://s3fifo.com/) (SOSP 2023), from an overlapping group of authors, also drops the linked-list bookkeeping. It uses a small FIFO to filter one-hit wonders, a main FIFO and a ghost queue of recently evicted keys, which gives it the scan filtering that SIEVE lacks.
+
 ### Window TinyLFU (Caffeine)
 
 **Mechanism:** Combine a small "window" LRU cache with a large "main" SLRU cache using frequency-based admission filtering. The 2015 paper proposed a fixed 1% window / 99% main split; Caffeine starts there but [adapts the split via a hill-climbing controller](https://github.com/ben-manes/caffeine/wiki/Design) that probes hit-rate as the workload shifts between recency-heavy and frequency-heavy. Source: [Einziger, Friedman & Manes, ACM TOS 2017](https://arxiv.org/pdf/1512.00727).
@@ -853,9 +968,11 @@ flowchart LR
 - ✅ Near-optimal hit rates across most published traces ([Caffeine simulator results](https://github.com/ben-manes/caffeine/wiki/Efficiency))
 - ✅ ~8 bytes overhead per entry from the 4-bit CountMinSketch ([Caffeine wiki](https://github.com/ben-manes/caffeine/wiki/Efficiency)) — no ghost lists doubling cache size
 - ✅ Battle-tested (Caffeine is the de facto Java cache library; [`moka`](https://github.com/moka-rs/moka) ports it to Rust)
-- ❌ More complex than LRU/2Q
+- ❌ More complex than LRU/2Q/SIEVE
 - ❌ Requires frequency decay (aging) — adds CPU overhead
 - ❌ Reference implementation is Java; ports lag
+
+**Real-world example:** Caffeine's author has [reported](https://news.ycombinator.com/item?id=36465421) that on a trace whose workload mix changes mid-run, adaptive W-TinyLFU reaches almost **40% hit rate while LRU, ARC and LIRS sit at 20%**. The idea behind it: rather than remembering evicted keys (ARC's ghost lists), estimate the frequency of every observed key with a sketch.
 
 ## How to Choose
 
@@ -867,32 +984,35 @@ flowchart TB
     Q1{{"Frequent full scans<br/>or batch jobs?"}}
     Q2{{"Workload patterns<br/>change over time?"}}
     Q3{{"Skewed popularity<br/>(Zipf-like)?"}}
+    Q4{{"Need maximum throughput<br/>and minimal overhead?"}}
     Q5{{"Memory or simplicity<br/>matters most?"}}
 
     Start --> Q1
     Q1 -->|"yes"| Q5
-    Q1 -->|"no"| Q2
+    Q1 -->|"no"| Q4
     Q2 -->|"yes"| ARC["Pick ARC<br/>(self-tuning)"]
     Q2 -->|"no"| Q3
     Q3 -->|"yes"| WTLFU["Pick W-TinyLFU<br/>(Caffeine, moka)"]
     Q3 -->|"no"| LRU["Pick LRU<br/>(simplest baseline)"]
+    Q4 -->|"yes"| SIEVE["Pick SIEVE<br/>(lazy promotion)"]
+    Q4 -->|"no"| Q2
     Q5 -->|"yes"| TWOQ["Pick 2Q<br/>(O(1), no patents)"]
     Q5 -->|"no"| ARC
 
 ```
 
-*Walk the tree from the access pattern you actually have, not the one you wish you had. Scans push you toward 2Q or ARC; shifting workloads push you toward ARC; skewed popularity pushes you toward W-TinyLFU.*
+*Walk the tree from the access pattern you actually have, not the one you wish you had. Scans push you toward 2Q or ARC; throughput-bound web caches without scans suit SIEVE; shifting workloads push you toward ARC; skewed popularity pushes you toward W-TinyLFU.*
 
 ### Side by side
 
-| Factor | LRU | LRU-K | 2Q | ARC | W-TinyLFU |
-| ------ | --- | ----- | -- | --- | --------- |
-| Signal | Recency | K-th most recent access | Recency + second-hit filter | Adaptive recency/frequency | Window + frequency estimate |
-| Scan resistance | Poor | Good (K > 1) | Good | Very good | Very good |
-| Implementation complexity | Low | High | Medium | High | High |
-| Time per operation | O(1) | O(log n) with a heap | O(1) | O(1) | O(1) |
-| Tuning | None | K | Queue sizes | Automatic | Partly automatic |
-| Relative throughput | High | Low | Medium | Medium | High |
+| Factor | LRU | LRU-K | 2Q | ARC | SIEVE | W-TinyLFU |
+| ------ | --- | ----- | -- | --- | ----- | --------- |
+| Signal | Recency | K-th most recent access | Recency + second-hit filter | Adaptive recency/frequency | Visited bit + FIFO order | Window + frequency estimate |
+| Scan resistance | Poor | Good (K > 1) | Good | Very good | Poor | Very good |
+| Implementation complexity | Low | High | Medium | High | Low | High |
+| Time per operation | O(1) | O(log n) with a heap | O(1) | O(1) | O(1) amortised | O(1) |
+| Tuning | None | K | Queue sizes | Automatic | None | Partly automatic |
+| Relative throughput | High | Low | Medium | Medium | Highest | High |
 
 ### Choosing by workload
 
@@ -902,8 +1022,8 @@ flowchart TB
 | Frequent full scans | 2Q or ARC | Probation keeps one-off reads out |
 | Shifting or unpredictable patterns | ARC | Adapts the recency/frequency split itself |
 | Skewed (Zipf) popularity | W-TinyLFU | Frequency-based admission |
-| High-throughput web or CDN traffic | W-TinyLFU | Higher hit rate on skewed traffic |
-| Tight memory | LRU | Little policy metadata |
+| High-throughput web or CDN traffic | SIEVE or W-TinyLFU | No list moves on hits, or a better hit rate |
+| Tight memory | SIEVE or LRU | Little policy metadata |
 
 ## Memory overhead
 
@@ -915,6 +1035,7 @@ Metadata takes space that could hold data.
 | LRU-K (K=2) | ~56-66 bytes (+ K timestamps)                   | ~1.25 MB                     |
 | 2Q          | ~60-80 bytes (2 maps + metadata)                | ~1.35 MB                     |
 | ARC         | ~80-120 bytes (4 structures + ghosts)           | ~1.6 MB                      |
+| SIEVE       | ~40-50 bytes (hash + queue links) + 1 bit       | ~1.1 MB                      |
 | W-TinyLFU   | ~48-58 bytes (hash + links + ~8-byte sketch)    | ~1.2 MB                      |
 
 *Rough, language-dependent estimates: totals are entries × (64 B value + overhead) and exclude key bytes.*
@@ -971,7 +1092,7 @@ The Linux kernel evolved from a two-list approach to Multi-Generational LRU ([ke
 - 85% decrease in low-memory kills at the **75th percentile**.
 - 18% decrease in **app launch time** at the **50th percentile** (commonly summarized as "smoother UI").
 
-**Distribution support:** whether MGLRU is on depends on how the kernel was built (`CONFIG_LRU_GEN_ENABLED`); `/sys/kernel/mm/lru_gen/enabled` shows the current state.
+**Distribution support:** whether MGLRU is on depends on how the kernel was built (`CONFIG_LRU_GEN_ENABLED`); `/sys/kernel/mm/lru_gen/enabled` shows the current state. Fedora, Arch Linux, Debian and Ubuntu kernel configs enable it by default.
 
 ### Memcached: Segmented LRU
 
@@ -1050,7 +1171,7 @@ flowchart LR
 *Sharded (striped) LRU: a stable hash routes each request to one of N stripes, each owning its own hash map, doubly linked list and mutex. Throughput scales with N until a hot key concentrates traffic on one stripe.*
 
 > [!NOTE]
-> A read-write lock is the wrong default for a strict LRU. Every `get` has to move the touched node to the head of the doubly linked list, which is a write to the order structure even when the value is unchanged. Either drop strictness (e.g. CLOCK's `usage_count`) or batch the order updates the way Caffeine does — its read buffer is a striped ring buffer that records hits and a single drain task replays them under the eviction lock, so the read path stays effectively lock-free.
+> A read-write lock is the wrong default for a strict LRU. Every `get` has to move the touched node to the head of the doubly linked list, which is a write to the order structure even when the value is unchanged. Either drop strictness (e.g. SIEVE's visited bit, CLOCK's `usage_count`) or batch the order updates the way Caffeine does — its read buffer is a striped ring buffer that records hits and a single drain task replays them under the eviction lock, so the read path stays effectively lock-free.
 
 **Production Recommendation:** Don't implement concurrent caches yourself. Use battle-tested libraries:
 
@@ -1123,11 +1244,13 @@ class StampedeProtectedCache<K, V> {
 
 - Megiddo, N., & Modha, D. S. (2003). [ARC: A Self-Tuning, Low Overhead Replacement Cache](https://www.cs.cmu.edu/~natassa/courses/15-721/papers/arcfast.pdf). USENIX FAST 2003, 115-130.
 
+- Zhang, Y., Yang, J., Yue, Y., Vigfusson, Y., & Rashmi, K.V. (2024). [SIEVE is Simpler than LRU: an Efficient Turn-Key Eviction Algorithm for Web Caches](https://www.usenix.org/conference/nsdi24/presentation/zhang-yazhuo). USENIX NSDI 2024.
+
 - Einziger, G., Friedman, R., & Manes, B. (2017). [TinyLFU: A Highly Efficient Cache Admission Policy](https://dl.acm.org/doi/10.1145/3149371). ACM Transactions on Storage.
 
 ### Patents
 
-- [US Patent 6,996,676](https://patents.google.com/patent/US6996676B2/en) - ARC (IBM). Granted February 7, 2006.
+- [US Patent 6,996,676](https://patents.google.com/patent/US6996676B2/en) - ARC (IBM). Granted February 7, 2006. **Expired February 22, 2024**.
 
 - [US Patent Application 20060069876](https://patents.google.com/patent/US20060069876A1/en) - CAR (IBM). Filed September 30, 2004.
 
@@ -1140,6 +1263,10 @@ class StampedeProtectedCache<K, V> {
 - [PostgreSQL Buffer Manager](https://www.interdb.jp/pg/pgsql08.html) - Detailed explanation of clock sweep algorithm.
 
 - [Caffeine Wiki - Efficiency](https://github.com/ben-manes/caffeine/wiki/Efficiency) - W-TinyLFU benchmarks and design.
+
+- [SIEVE Project Website](https://cachemon.github.io/SIEVE-website/) - Algorithm details and implementations.
+
+- [S3-FIFO](https://s3fifo.com/) - The FIFO-queue relative of SIEVE.
 
 ### PostgreSQL history
 
