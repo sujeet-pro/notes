@@ -120,7 +120,7 @@ flowchart TB
 
 | Strategy | Assembly point | Dominant techniques | When it fits |
 | --- | --- | --- | --- |
-| **Client-side** | Browser | [Module Federation](https://webpack.js.org/concepts/module-federation/), [Native Federation](https://www.angulararchitects.io/blog/announcing-native-federation-1-0/), [Web Components](https://developer.mozilla.org/en-US/docs/Web/API/Web_components), [single-spa](https://single-spa.js.org/), iframes | SPA-like products with rich shared interactivity and authenticated state |
+| **Client-side** | Browser | [Module Federation](https://module-federation.io/), [Native Federation](https://www.angulararchitects.io/blog/announcing-native-federation-1-0/), [Web Components](https://developer.mozilla.org/en-US/docs/Web/API/Web_components), [single-spa](https://single-spa.js.org/), iframes | SPA-like products with rich shared interactivity and authenticated state |
 | **Server-side** | Origin | SSR frameworks ([Next.js](https://nextjs.org/), [Nuxt](https://nuxt.com/)), [Podium](https://podium-lib.io/), [Tailor](https://github.com/zalando/tailor) (archived 2022) | SEO-critical, cacheable surfaces where you want HTML out of the door fast |
 | **Edge-side** | CDN PoP | [Cloudflare Workers + HTMLRewriter](https://developers.cloudflare.com/workers/runtime-apis/html-rewriter/), [ESI 1.0](https://www.w3.org/TR/esi-lang/), [fragment piercing](https://blog.cloudflare.com/fragment-piercing/) | Global audience, per-fragment caching, incremental migration of legacy apps |
 
@@ -295,10 +295,12 @@ sequenceDiagram
 
 *With `singleton: true`, the highest available version is used; a consumer whose `requiredVersion` it does not satisfy logs a warning, or throws if `strictVersion` is also set.*
 
-The official [`shared` configuration reference](https://webpack.js.org/plugins/module-federation-plugin/#sharing-hints) is non-negotiable reading: `singleton: true` enforces one instance, `requiredVersion` drives semver compatibility, and `strictVersion: true` upgrades version mismatches from a console warning to a runtime error. Without `singleton`, you can quietly ship two copies of React and break every hook that relies on module-scoped context.
+The official [`shared` configuration reference](https://module-federation.io/configure/shared) is non-negotiable reading: `singleton: true` enforces one instance, `requiredVersion` drives semver compatibility, and `strictVersion: true` upgrades version mismatches from a console warning to a runtime error. Without `singleton`, you can quietly ship two copies of React and break every hook that relies on module-scoped context.
 
 > [!WARNING]
 > Hooks, React Context, Redux, and i18n libraries all silently break when two copies of their module load. Always mark the framework, the design system runtime, and any context-bearing library as `singleton: true`. Anything stateless (e.g. lodash) can stay non-singleton to allow per-MFE versioning.
+
+[**Module Federation 2.0**](https://module-federation.io/blog/announcement.html) (`@module-federation/enhanced`), released in April 2024, is the current production target. It decouples the runtime from the bundler, publishes an `mf-manifest.json` for deployment tracking, ships a [Chrome DevTools extension](https://module-federation.io/guide/debug/chrome-devtool) for dependency-graph inspection, and adds dynamic TypeScript type hints for remote modules. [Rspack](https://rspack.rs/guide/advanced/module-federation) ships built-in support for v1.5; v2.0 needs the `@module-federation/enhanced` plugin (or the Rsbuild plugin). If you are starting today, target the v2.0 runtime regardless of bundler.
 
 [**Native Federation**](https://www.angulararchitects.io/blog/announcing-native-federation-1-0/), introduced by Manfred Steyer, is the bundler-agnostic cousin: same mental model, but the wire format is plain ECMAScript Modules orchestrated by [import maps](https://html.spec.whatwg.org/multipage/webappapis.html#import-maps). It ships first-class for Angular's esbuild-based `ApplicationBuilder` and works with Vite. Use it when you want the federation pattern without coupling production to Webpack-family tooling.
 
@@ -344,13 +346,13 @@ The [single-spa recommended setup](https://single-spa.js.org/docs/recommended-se
 
 The split versus Module Federation is real:
 
-| Concern | Module Federation | Import maps + single-spa |
+| Concern | Module Federation 2.0 | Import maps + single-spa |
 | --- | --- | --- |
 | Browser support | Any (bundler ships runtime) | All evergreen browsers natively; older needs SystemJS / `es-module-shims` |
 | Shared deps | Negotiated via `shared` scope, semver, singleton | Whatever you put in the import map (no negotiation) |
-| Build output | Container entry + chunks | Plain ESM modules |
-| Type safety across boundary | Manual or build-time codegen | Manual or build-time codegen |
-| Runtime debug tools | Browser DevTools sources / network | Browser DevTools sources / network |
+| Build output | Container manifest + chunks | Plain ESM modules |
+| Type safety across boundary | First-class via `mf-manifest.json` | Manual or build-time codegen |
+| Runtime debug tools | Dedicated Chrome DevTools panel | Browser DevTools sources / network |
 
 Use Module Federation when you need versioned, negotiated sharing of stateful libraries. Use import maps + single-spa when standards-only delivery and a thinner runtime are worth giving up automatic version negotiation.
 
@@ -467,7 +469,7 @@ flowchart TB
 
 What this requires beyond "team has a CI job":
 
-- **A registry that is the source of truth.** An import map, a JSON manifest, or a database row keyed by environment. The shell reads it at request time. Promotion is updating the registry, not redeploying the shell.
+- **A registry that is the source of truth.** An import map, an `mf-manifest.json`, or a database row keyed by environment. The shell reads it at request time. Promotion is updating the registry, not redeploying the shell.
 - **Contract tests at the boundary.** Schema and event contracts are negotiated; consumer-driven contracts (e.g. [Pact](https://pact.io/)) catch breaking changes before promotion. Visual diffing on the seam (e.g. [Chromatic](https://www.chromatic.com/), Percy) catches the rest.
 - **Canary at the registry layer.** Promote 1%, then 5%, then 100% of traffic to the new version by writing two registry entries and using a header or cookie to pick. This is dramatically cheaper than canarying the whole shell.
 - **Per-MFE error isolation.** Catch boot and runtime errors per MFE and render a fallback. A crashed cart MFE must never blank the entire dashboard.
@@ -660,7 +662,7 @@ The decision rarely flows top-down from a clean blank slate. More often it works
 - **Need to embed untrusted content or a legacy app you cannot touch.** Iframes or sandboxed Web Components.
 - **SEO and TTFB are top priority, content is largely cacheable, audience is global.** Edge composition (Workers + HTMLRewriter, or fragment piercing).
 - **SEO and TTFB are top priority, but content is personalised.** Server composition (SSR, with [Podium](https://podium-lib.io/) for fragments; [Tailor](https://github.com/zalando/tailor) is archived).
-- **SPA-like product, multiple teams, heavy shared interactivity, authenticated users.** Client composition (Module Federation, Native Federation, or import maps + single-spa).
+- **SPA-like product, multiple teams, heavy shared interactivity, authenticated users.** Client composition (Module Federation 2.0, Native Federation, or import maps + single-spa).
 - **Migrating a legacy CSR app one surface at a time.** Fragment piercing.
 
 ## Failure modes and anti-patterns
@@ -674,7 +676,7 @@ The pattern collects failure modes the way microservices did a decade ago. The o
 - **Mega frontend.** One MFE balloons into "everything except auth." Cause: easiest place to add the next feature. Fix: enforce size and ownership budgets in CI; split when an MFE has more than one team.
 - **Knot frontend.** N×N cross-MFE messaging. Cause: skipping URL/event hierarchy and reaching for a shared store. Fix: re-route ephemeral coupling through events, persistent coupling through the URL.
 - **Golden hammer.** Every project is now a micro-frontend, including the marketing site. Cause: org-level momentum. Fix: a written checklist (the criteria at the top of this article) gating new MFE projects.
-- **Dependency multiplication.** Production payload is dominated by duplicate copies of React, the design system, and a logging client. Cause: not marking shared deps as singletons or not externalising them in import maps. Fix: enforce a singleton list in CI; report duplicate copies via a bundle analyzer.
+- **Dependency multiplication.** Production payload is dominated by duplicate copies of React, the design system, and a logging client. Cause: not marking shared deps as singletons or not externalising them in import maps. Fix: enforce a singleton list in CI; report duplicate copies via the [MF Chrome DevTools extension](https://module-federation.io/guide/debug/chrome-devtool) or a bundle analyzer.
 - **No CI/CD.** Independent deployment is aspirational; in practice everything ships from a Friday release branch. The fix is the boring one — invest in pipelines before the split, not after.
 
 ## Production lessons worth borrowing
@@ -698,6 +700,7 @@ The lesson from both: loading code at runtime is the tractable part. UX consiste
 
 - [Cam Jackson — Micro Frontends (martinfowler.com, 2019-06-19)](https://martinfowler.com/articles/micro-frontends.html)
 - [Michael Geers — micro-frontends.org](https://micro-frontends.org/) and the book [_Micro Frontends in Action_](https://www.manning.com/books/micro-frontends-in-action) (Manning, 2020)
+- [Module Federation documentation](https://module-federation.io/) and [Module Federation 2.0 release notes](https://github.com/module-federation/core/discussions/2397)
 - [Webpack Module Federation reference](https://webpack.js.org/concepts/module-federation/) and [Rspack Module Federation guide](https://rspack.rs/guide/advanced/module-federation)
 - [Manfred Steyer — Native Federation 1.0](https://www.angulararchitects.io/blog/announcing-native-federation-1-0/) and the [Angular blog post on Native Federation](https://blog.angular.dev/micro-frontends-with-angular-and-native-federation-7623cfc5f413)
 - [single-spa documentation](https://single-spa.js.org/) — [recommended setup](https://single-spa.js.org/docs/recommended-setup/), [registerApplication API](https://single-spa.js.org/docs/api/), [building applications](https://single-spa.js.org/docs/building-applications/)
