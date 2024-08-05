@@ -298,7 +298,7 @@ stateDiagram-v2
 | **[Envoy `outlier_detection`](https://www.envoyproxy.io/docs/envoy/latest/api-v3/config/cluster/v3/outlier_detection.proto)** | `consecutive_5xx=5`, `interval=10s`, `base_ejection_time=30s`, `max_ejection_percent=10%` | Per-host passive breaker; ejection duration scales by `base_ejection_time × ejection_count` |
 | **[Netflix Hystrix](https://github.com/Netflix/Hystrix)** | `requestVolumeThreshold=20`, `errorThresholdPercentage=50%`, `sleepWindowInMilliseconds=5,000 ms` | **Maintenance mode since Nov 2018**; single-probe HALF_OPEN is fragile |
 | **[Polly v8 (.NET)](https://www.pollydocs.org/strategies/circuit-breaker.html)** | `FailureRatio`, `SamplingDuration`, `MinimumThroughput`, `BreakDuration` | Supports `BreakDurationGenerator` for exponential open-state backoff |
-| **[Sony gobreaker (Go)](https://github.com/sony/gobreaker)** | `MaxRequests=1` (half-open), `Timeout=60s`, custom `ReadyToTrip` callback | Small `Execute` wrapper; zero-dependency Go idiom |
+| **[Sony gobreaker v2 (Go)](https://github.com/sony/gobreaker)** | `MaxRequests=1` (half-open), `Timeout=60s`, custom `ReadyToTrip` callback | Typed generic `Execute` wrapper; zero-dependency Go idiom |
 
 **Do not double-stack per-host breakers:** if Envoy/Istio already runs `outlier_detection` per endpoint, do not add another per-host breaker inside application code.
 
