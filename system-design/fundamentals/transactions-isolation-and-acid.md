@@ -81,7 +81,7 @@ OS page caches buffer writes; power loss wipes unflushed buffers. Calling `fsync
 
 **PostgreSQL's 2018 `fsync()` surprise:** Linux can mark dirty pages clean after a failed writeback, so retrying a failed `fsync()` can falsely return success while data is permanently lost ([LWN](https://lwn.net/Articles/752063/)). Since PostgreSQL 11.2 and the matching minor releases of older branches (Feb 2019), [`data_sync_retry`](https://www.postgresql.org/docs/current/runtime-config-error-handling.html#GUC-DATA-SYNC-RETRY) defaults to `off`—PostgreSQL immediately triggers `PANIC` on `fsync()` error and recovers from WAL instead of trusting page-cache state.
 
-**MySQL InnoDB durability ([`innodb_flush_log_at_trx_commit`](https://dev.mysql.com/doc/refman/8.0/en/innodb-parameters.html#sysvar_innodb_flush_log_at_trx_commit)):**
+**MySQL InnoDB durability ([`innodb_flush_log_at_trx_commit`](https://dev.mysql.com/doc/refman/8.4/en/innodb-parameters.html#sysvar_innodb_flush_log_at_trx_commit)):**
 
 | Value | Behavior at commit | Loss window on crash |
 | :--- | :--- | :--- |
@@ -116,7 +116,7 @@ Engines combine two concurrency-control families: **Two-Phase Locking (2PL)** (a
 
 - Every tuple carries `xmin` (creating transaction ID) and `xmax` (deleting/updating transaction ID, `0` if live). Visibility checks compare `xmin`/`xmax` against the transaction's snapshot and commit log.
 - Because dead tuples live inside table heap pages, heavy update workloads rely on `autovacuum` to reclaim space and freeze old transaction IDs (preventing 32-bit XID wraparound).
-- Even an `UPDATE` that changes no values writes a new tuple version (MySQL, by contrast, [does not update a column set to its current value](https://dev.mysql.com/doc/refman/8.0/en/update.html)). A HOT (Heap-Only Tuple) update still writes that version; it only avoids new index entries, when no indexed column changes and the new version fits on the same page.
+- Even an `UPDATE` that changes no values writes a new tuple version (MySQL, by contrast, [does not update a column set to its current value](https://dev.mysql.com/doc/refman/8.4/en/update.html)). A HOT (Heap-Only Tuple) update still writes that version; it only avoids new index entries, when no indexed column changes and the new version fits on the same page.
 
 ### MySQL InnoDB MVCC details
 
@@ -410,7 +410,7 @@ When writes span multiple databases, brokers, or external APIs (e.g., Stripe + P
 | **Calvin (Thomson et al., 2012)** | Deterministic serializability | Replicated sequencer log; no 2PC coordinator blocking. **Requires read/write sets known upfront** (no interactive SQL). | Batching interval + Raft/Paxos RTT | Partitioned non-interactive stored procedures. |
 | **Transactional Outbox (+ CDC or poll)** | Local ACID + **at-least-once** async delivery | Zero 2PC blocking; broker outages queue rows safely in DB. Consumers must be idempotent. | Async relay lag (ms–s) | **Default for DB + message broker dual-writes.** |
 | **Saga (orchestrated / choreographed)** | Eventual atomicity | **No cross-step isolation:** concurrent sagas see intermediate states. Requires semantic compensations (refund, cancel—not `DELETE`). | Sum of local steps | **Default for multi-service checkout/fulfillment flows.** |
-| **Idempotency Keys** | Safe at-least-once retry | Client sends unique key per logical attempt; server caches outcome (e.g., [Stripe](https://stripe.com/docs/api/idempotent_requests) retains keys ≥ 24 h). | 1 key lookup | **Mandatory at payment/external HTTP boundaries.** |
+| **Idempotency Keys** | Safe at-least-once retry | Client sends unique key per logical attempt; server caches outcome (e.g., [Stripe](https://docs.stripe.com/api/idempotent_requests) retains keys ≥ 24 h). | 1 key lookup | **Mandatory at payment/external HTTP boundaries.** |
 
 ### Two-Phase Commit (2PC) blocking failure
 
@@ -523,7 +523,7 @@ The PostgreSQL links point at `current`, which moves with each major release. Ve
 
 ### Other database engines
 
-- [MySQL 8.0: InnoDB Transaction Isolation Levels](https://dev.mysql.com/doc/refman/8.0/en/innodb-transaction-isolation-levels.html) · [InnoDB Parameters (`innodb_flush_log_at_trx_commit`)](https://dev.mysql.com/doc/refman/8.0/en/innodb-parameters.html#sysvar_innodb_flush_log_at_trx_commit).
+- [MySQL 8.4: InnoDB Transaction Isolation Levels](https://dev.mysql.com/doc/refman/8.4/en/innodb-transaction-isolation-levels.html) · [InnoDB Parameters (`innodb_flush_log_at_trx_commit`)](https://dev.mysql.com/doc/refman/8.4/en/innodb-parameters.html#sysvar_innodb_flush_log_at_trx_commit).
 - [Microsoft Learn: `SET TRANSACTION ISOLATION LEVEL` (SQL Server)](https://learn.microsoft.com/en-us/sql/t-sql/statements/set-transaction-isolation-level-transact-sql).
 - [Oracle Database Concepts: Data Concurrency and Consistency](https://docs.oracle.com/en/database/oracle/oracle-database/19/cncpt/data-concurrency-and-consistency.html).
 
@@ -532,7 +532,7 @@ The PostgreSQL links point at `current`, which moves with each major release. Ve
 - Berenson, Bernstein, Gray, Melton, O'Neil, O'Neil (1995), [*A Critique of ANSI SQL Isolation Levels*](https://www.microsoft.com/en-us/research/wp-content/uploads/2016/02/tr-95-51.pdf) (SIGMOD 1995 / MSR-TR-95-51) — `P0`–`P4`, `A5A`, `A5B`.
 - Adya (1999), *Weak Consistency: A Generalized Theory and Optimistic Implementations for Distributed Transactions* ([MIT PhD Thesis](https://publications.csail.mit.edu/lcs/pubs/pdf/MIT-LCS-TR-786.pdf); summarized in Adya, Liskov & O'Neil, [*Generalized Isolation Level Definitions*](https://web.archive.org/web/20210122030451/http://pmg.csail.mit.edu/papers/icde00.pdf), ICDE 2000) — `G0`, `G1a/b/c`, `G2-item`, `G2`.
 - Fekete, Liarokapis, O'Neil, O'Neil, Shasha (2005), [*Making Snapshot Isolation Serializable*](https://dl.acm.org/doi/10.1145/1071610.1071615) (ACM TODS 30(2):492–528) — SI write-skew graph characterization and materializing conflicts.
-- Cahill, Röhm, Fekete (2008), [*Serializable Isolation for Snapshot Databases*](https://doi.org/10.1145/1376616.1376690) (SIGMOD 2008) & Ports & Grittner (2012), [*Serializable Snapshot Isolation in PostgreSQL*](https://www.vldb.org/pvldb/vol5/p1850_danrkports_vldb2012.pdf) (VLDB 2012).
+- Cahill, Röhm, Fekete (2008), [*Serializable Isolation for Snapshot Databases*](https://web.archive.org/web/20240616060835/http://people.eecs.berkeley.edu/~kubitron/courses/cs262a-F13/handouts/papers/p729-cahill.pdf) (SIGMOD 2008) & Ports & Grittner (2012), [*Serializable Snapshot Isolation in PostgreSQL*](https://www.vldb.org/pvldb/vol5/p1850_danrkports_vldb2012.pdf) (VLDB 2012).
 - Mohan et al. (1992), [*ARIES: A Transaction Recovery Method*](https://web.stanford.edu/class/cs345d-01/rl/aries.pdf) (IBM Research / ACM TODS).
 - Skeen (1981), [*Nonblocking Commit Protocols*](https://web.eecs.umich.edu/~manosk/assets/papers/Ske81.pdf) (SIGMOD 1981).
 
@@ -541,6 +541,6 @@ The PostgreSQL links point at `current`, which moves with each major release. Ve
 - Corbett et al. (2012), [*Spanner: Google's Globally-Distributed Database*](https://research.google.com/archive/spanner-osdi2012.pdf) (OSDI 2012) — TrueTime `[earliest, latest]`, `1–7 ms` ε, commit wait.
 - [CockroachDB Docs: Transaction Layer](https://www.cockroachlabs.com/docs/stable/architecture/transaction-layer.html) · [Cockroach Labs: Living Without Atomic Clocks](https://www.cockroachlabs.com/blog/living-without-atomic-clocks/) — HLC + NTP uncertainty windows and read restarts.
 - Thomson et al. (2012), [*Calvin: Fast Distributed Transactions for Partitioned Database Systems*](http://cs.yale.edu/homes/thomson/publications/calvin-sigmod12.pdf) (SIGMOD 2012).
-- [Stripe Docs: Idempotent Requests](https://stripe.com/docs/api/idempotent_requests) · [Brandur Leach: Implementing Stripe-like Idempotency Keys in Postgres](https://brandur.org/idempotency-keys).
+- [Stripe Docs: Idempotent Requests](https://docs.stripe.com/api/idempotent_requests) · [Brandur Leach: Implementing Stripe-like Idempotency Keys in Postgres](https://brandur.org/idempotency-keys).
 - [Microservices.io: Saga Pattern](https://microservices.io/patterns/data/saga.html) · [Transactional Outbox Pattern](https://microservices.io/patterns/data/transactional-outbox.html).
 - Kleppmann (2017), [*Designing Data-Intensive Applications*](https://dataintensive.net/) (Chapter 7: Transactions) · Petrov (2019), [*Database Internals*](https://www.databass.dev/).
