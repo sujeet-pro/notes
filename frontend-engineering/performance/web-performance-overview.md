@@ -233,7 +233,7 @@ Continuous monitoring keeps the optimisations effective and catches regressions 
 - **Core Web Vitals (field).** LCP, INP, CLS via the [`web-vitals`](https://github.com/GoogleChrome/web-vitals) library or `PerformanceObserver`, sliced by device class and route. Field data — not Lighthouse — is what Search uses.
 - **TTFB and origin health.** Server response time and cache hit ratio at the edge and origin.
 - **Bundle sizes.** Track JS/CSS bytes per route in CI; fail the build on regression with `size-limit` or your bundler's stats.
-- **Resource budgets.** Use [Lighthouse CI](https://github.com/GoogleChrome/lighthouse-ci/blob/main/docs/configuration.md) with Lighthouse performance budgets (`budget.json`), or your CDN's analytics, to enforce per-page byte counts.
+- **Resource budgets.** Use [Lighthouse CI assertions](https://github.com/GoogleChrome/lighthouse-ci/blob/main/docs/configuration.md) (Lighthouse itself dropped `budget.json` support in v12) or your CDN's analytics to enforce per-page byte counts.
 
 ### Monitoring tools
 
