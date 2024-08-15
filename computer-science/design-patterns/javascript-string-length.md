@@ -76,13 +76,13 @@ Text exists at three abstraction layers, and JavaScript's `length` operates at t
 
 **The design constraint**: JavaScript adopted Java's UCS-2 encoding in 1995 when Unicode fit in 16 bits. When Unicode expanded (UTF-16, 1996), JavaScript preserved backward compatibility by exposing surrogate pairs as separate characters rather than breaking existing code.
 
-**The solution**: Use [`Intl.Segmenter`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/Segmenter) (in Chrome, Edge and Safari, not yet in Firefox) for grapheme-aware operations. For code point operations, use spread `[...str]` or the `u` regex flag. Reserve `string.length` for UTF-16 code-unit work (offsets, surrogate handling).
+**The solution**: Use [`Intl.Segmenter`](https://web.dev/blog/intl-segmenter) (Baseline since 16 April 2024) for grapheme-aware operations. For code point operations, use spread `[...str]` or the `u` regex flag. Reserve `string.length` for UTF-16 code-unit work (offsets, surrogate handling).
 
 **Critical gotchas**:
 
 - `string.slice(0, n)` can corrupt emoji by splitting surrogate pairs
 - `split('')` breaks supplementary plane characters into invalid halves
-- A TC39 proposal will add [`isWellFormed()` and `toWellFormed()`](https://github.com/tc39/proposal-is-usv-string) to detect and fix lone surrogates
+- ES2024 added [`isWellFormed()` and `toWellFormed()`](https://github.com/tc39/proposal-is-usv-string) to detect and fix lone surrogates
 
 ```mermaid
 %% Diagram: Which JavaScript string API to reach for
@@ -97,7 +97,7 @@ flowchart TD
     Q4{"UTF-16 unit\n(legacy / wasm)?"}
 
     A1["Intl.Segmenter\n granularity 'grapheme' \n(reuse instance)"]
-    A2["[...str] / for...of\ncodePointAt(i)\nregex /u"]
+    A2["[...str] / for...of\ncodePointAt(i)\nregex /u or /v"]
     A3["TextEncoder\n.encode(s).byteLength\nor Buffer.byteLength"]
     A4["string.length\ncharCodeAt(i)\ncharAt(i)"]
     A5["Default to\nIntl.Segmenter"]
@@ -113,7 +113,7 @@ flowchart TD
     Q4 -- no --> A5
 ```
 
-*Pick the API by what you actually need to count: user-perceived characters → Intl.Segmenter; Unicode code points → spread / for…of / /u; UTF-8 bytes → TextEncoder; legacy UTF-16 indexing → string.length.*
+*Pick the API by what you actually need to count: user-perceived characters → Intl.Segmenter; Unicode code points → spread / for…of / /u / /v; UTF-8 bytes → TextEncoder; legacy UTF-16 indexing → string.length.*
 
 ## The Problem: What You See vs. What You Get
 
@@ -141,7 +141,7 @@ The family emoji `👨‍👩‍👧‍👦` consists of 7 code points (4 emoji 
 
 ## The Solution: Intl.Segmenter
 
-`Intl.Segmenter` implements [Unicode Standard Annex #29](https://unicode.org/reports/tr29/) (UAX #29), which defines grapheme cluster boundaries. It is defined in [ECMA-402](https://tc39.es/ecma402/#segmenter-objects) (ECMAScript Internationalization API). Chrome, Edge and Safari ship it; Firefox does not yet, so you need a library there.
+`Intl.Segmenter` implements [Unicode Standard Annex #29](https://unicode.org/reports/tr29/) (UAX #29), which defines grapheme cluster boundaries. It became [Baseline](https://web.dev/blog/intl-segmenter) in April 2024 and is defined in [ECMA-402](https://tc39.es/ecma402/#segmenter-objects) (ECMAScript Internationalization API).
 
 **Why a separate API?** Grapheme cluster rules are complex and locale-sensitive. UAX #29 includes 13+ rules covering Hangul syllables, Indic conjuncts, emoji ZWJ sequences, and regional indicators. This logic doesn't belong in core string methods.
 
@@ -191,7 +191,7 @@ JavaScript couldn't break existing code by changing `length` semantics. The solu
 // Lone surrogate (invalid UTF-16, valid JavaScript string)
 const invalid = "\uD800" // High surrogate without low surrogate
 invalid.length // 1
-/\p{Surrogate}/u.test(invalid) // true: a lone surrogate
+invalid.isWellFormed() // false (ES2024)
 ```
 
 **Design trade-off**: Backward compatibility over correctness. Existing string manipulation code continued to work, but character counting became unreliable for supplementary characters.
@@ -305,22 +305,23 @@ emoji.at(0)          // '\uD83D' (still code unit based - ES2022)
 ;[...emoji][0]       // '💩' (code point)
 ```
 
-### Detecting Lone Surrogates
+### ES2024: Well-Formed String Detection
 
-With the `u` flag a properly paired surrogate counts as one code point, so `\p{Surrogate}` matches only lone ones. Check for them before calling APIs that require valid UTF-16:
+ES2024 added `isWellFormed()` and `toWellFormed()` to detect and fix lone surrogates—a common source of bugs when interfacing with APIs that require valid UTF-16:
 
 ```typescript
-const loneSurrogate = /\p{Surrogate}/u
+const wellFormed = "Hello 💩"
+const illFormed = "Hello \uD800" // lone high surrogate
 
-loneSurrogate.test("Hello 💩") // false
-loneSurrogate.test("Hello \uD800") // true
+wellFormed.isWellFormed() // true
+illFormed.isWellFormed() // false
 
 // Fix by replacing lone surrogates with U+FFFD (replacement character)
-const fixed = "Hello \uD800".replace(/\p{Surrogate}/gu, "\uFFFD") // "Hello �"
+illFormed.toWellFormed() // "Hello �"
 
 // Use case: encodeURI throws on ill-formed strings
-encodeURI("Hello \uD800") // URIError
-encodeURI(fixed) // "Hello%20%EF%BF%BD"
+encodeURI(illFormed) // URIError
+encodeURI(illFormed.toWellFormed()) // "Hello%20%EF%BF%BD"
 ```
 
 ## Safe Unicode Operations
@@ -367,7 +368,11 @@ The `u` flag (ES6) enables code point matching and Unicode property escapes:
 ;/\p{Script=Latin}/u.test("A")    // true
 ;/\p{Script=Cyrillic}/u.test("а") // true (Cyrillic 'а', not Latin 'a')
 
+// Whole emoji sequence matching (ES2024 /v flag)
+;/^\p{RGI_Emoji}$/v.test("👨‍👩‍👧‍👦") // true - matches full ZWJ sequence
 ```
+
+The [`/v` flag](https://github.com/tc39/proposal-regexp-v-flag) (Stage 4 in May 2023, shipped in ES2024) is a strict superset of `/u` that adds set notation, nested character classes, and ["properties of strings"](https://v8.dev/features/regexp-v-flag) like `\p{RGI_Emoji}` — the only built-in way to match a full Recommended-for-General-Interchange emoji ZWJ sequence with a regex.
 
 ### String Normalization
 
@@ -406,7 +411,7 @@ INSERT INTO users VALUES ('Hello 💩'); -- Error or truncation
 CREATE TABLE users (name VARCHAR(255) CHARACTER SET utf8mb4);
 ```
 
-As of MySQL 8.0, `utf8` is a deprecated alias for `utf8mb3` and `utf8mb4` is the default character set. PostgreSQL's `UTF8` encoding has always supported the full Unicode range.
+As of MySQL 8.0, [`utf8` is a deprecated alias for `utf8mb3`](https://dev.mysql.com/doc/refman/8.4/en/charset-unicode-utf8mb3.html) and `utf8mb4` is the default character set. PostgreSQL's `UTF8` encoding has always supported the full Unicode range.
 
 ### API Design
 
@@ -422,7 +427,7 @@ const sanitized = userInput
   .replace(/[^\P{Cc}\t\n\r]/gu, "")
 
 // Validate well-formedness before external APIs
-if (/\p{Surrogate}/u.test(sanitized)) {
+if (!sanitized.isWellFormed()) {
   throw new Error("Invalid Unicode input")
 }
 ```
@@ -568,7 +573,7 @@ function validateUsername(username: string): { valid: boolean; error?: string } 
   const normalized = username.normalize("NFC")
 
   // Check well-formedness
-  if (/\p{Surrogate}/u.test(normalized)) {
+  if (!normalized.isWellFormed()) {
     return { valid: false, error: "Invalid Unicode" }
   }
 
@@ -599,7 +604,7 @@ class TextProcessor {
   // Normalize and validate on input
   static ingest(raw: string): string {
     const normalized = raw.normalize("NFC")
-    if (/\p{Surrogate}/u.test(normalized)) {
+    if (!normalized.isWellFormed()) {
       throw new Error("Ill-formed Unicode input")
     }
     return normalized
@@ -613,7 +618,7 @@ class TextProcessor {
 
   // Ensure well-formed output
   static emit(text: string): string {
-    return text.replace(/\p{Surrogate}/gu, "\uFFFD") // Replace any lone surrogates
+    return text.toWellFormed() // Replace any lone surrogates
   }
 }
 ```
@@ -629,7 +634,7 @@ The fix isn't to "repair" `length`—it's to use the right abstraction layer for
 - **Byte-level operations** (buffer sizing, wire format): UTF-8 byte length (`TextEncoder`, `Buffer.byteLength`)
 - **UTF-16 offsets and surrogate handling**: Code units (`length`, `charCodeAt`)
 
-For systems that require valid UTF-16, check for lone surrogates with `/\p{Surrogate}/u` before handing strings over. The proposed `isWellFormed()` and `toWellFormed()` will make that built in.
+ES2024's `isWellFormed()` and `toWellFormed()` cover the remaining case: handing strings to systems that require valid UTF-16.
 
 ## Terminology
 
@@ -647,6 +652,7 @@ For systems that require valid UTF-16, check for lone surrogates with `/\p{Surro
 - [ECMA-402: Intl.Segmenter](https://tc39.es/ecma402/#segmenter-objects) - Internationalization API specification for text segmentation
 - [UAX #29: Unicode Text Segmentation](https://unicode.org/reports/tr29/) - Unicode Standard Annex defining grapheme cluster boundaries
 - [JavaScript's internal character encoding: UCS-2 or UTF-16? - Mathias Bynens](https://mathiasbynens.be/notes/javascript-encoding) - Historical analysis of JavaScript's encoding choice
-- [Well-Formed Unicode Strings proposal](https://github.com/tc39/proposal-is-usv-string) - proposed `isWellFormed` and `toWellFormed`
+- [String.prototype.isWellFormed - MDN](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/isWellFormed) - ES2024 well-formed string detection
 - [Intl.Segmenter - MDN](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/Segmenter) - API documentation and browser support
+- [Intl.Segmenter is now part of Baseline - web.dev](https://web.dev/blog/intl-segmenter) - Browser support announcement (April 2024)
 - [MySQL 8.0: When to use utf8mb3 over utf8mb4](https://dev.mysql.com/blog-archive/mysql-8-0-when-to-use-utf8mb3-over-utf8mb4/) - Database charset guidance
