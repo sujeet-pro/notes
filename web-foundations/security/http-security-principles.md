@@ -194,7 +194,7 @@ Cross-Origin-Opener-Policy: same-origin
 
 Adjust before copying: `includeSubDomains` assumes every subdomain speaks HTTPS, the nonce needs a server that renders it, and `same-origin` opener policy breaks pop-up sign-in flows that rely on `window.opener` (`same-origin-allow-popups` is the softer option).
 
-Set them in one place (the CDN, reverse proxy or a single middleware), then check what actually arrives with `curl -I` or the [Mozilla Observatory](https://observatory.mozilla.org/). Headers that a proxy silently drops protect nobody.
+Set them in one place (the CDN, reverse proxy or a single middleware), then check what actually arrives with `curl -I` or the [HTTP Observatory](https://developer.mozilla.org/en-US/observatory). Headers that a proxy silently drops protect nobody.
 
 ## References
 
