@@ -100,7 +100,7 @@ Key-value engines map a primary key (or partition key + sort key) to a value wit
 
 Two distinct operational shapes sit under this label:
 
-- **In-memory data-structure stores** (Redis, Memcached): sub-millisecond ephemeral caching, session state, rate limits, leaderboards, and locks. Optional persistence trades latency/memory overhead for crash recovery.
+- **In-memory data-structure stores** (Redis, Valkey, Memcached): sub-millisecond ephemeral caching, session state, rate limits, leaderboards, and locks. Optional persistence trades latency/memory overhead for crash recovery.
 - **Durable managed key-value / wide-row hybrids** (Amazon DynamoDB): multi-AZ persistence, optional Streams, GSIs, and item collections keyed by `(partition key, sort key)`.
 
 **Amazon DynamoDB limits and unit costs** (binary units: `1 KB = 1,024` bytes):
@@ -206,7 +206,7 @@ Practical rule: **heavy random updates + ad-hoc reads** lean B-tree; **heavy seq
 | **Engine structure** | B-tree + MVCC | B-tree (WiredTiger) | Hash-partitioned / in-memory | LSM-tree |
 | **Write scaling** | Vertical + replicas (shard/NewSQL later) | Sharded primary sets | Native horizontal (watch hot keys) | Native horizontal (watch partitions/tombstones) |
 | **Typical failure mode** | Unindexed scans, lock waits, WAL/vacuum lag | Unbounded arrays, N+1 app joins, cache pressure | Full table scans, hot key throttling, 400 KB cap | Tombstone blowups, wide partitions, compaction lag |
-| **Operational floor** | Low (managed RDS/Aurora/Cloud SQL) | Low–Medium (managed Atlas) | Low (managed DynamoDB/Redis) | High self-hosted; Medium managed |
+| **Operational floor** | Low (managed RDS/Aurora/Cloud SQL) | Low–Medium (managed Atlas) | Low (managed DynamoDB/Valkey) | High self-hosted; Medium managed |
 
 ### Northloom workload mapping
 
@@ -216,7 +216,7 @@ Do not force one engine to cover every workload at mature scale—and do not spi
 | :--- | :--- | :--- | :--- | :--- |
 | **Product Catalog** (`20K` SKUs, `100K` variants, `ASSUMPTION:`) | **PostgreSQL (SQL + `jsonb`)** | Typed tables for products, variants, categories, market prices; bounded `jsonb` + GIN (`jsonb_path_ops`) for sparse attributes. | `Read Committed` for reads; atomic transactions for publish updates. Keep full-text search as a derived index when needed. | Document loses clean cross-entity pricing/category constraints; KV/wide-column cannot answer arbitrary facet filters. |
 | **Orders & Inventory** | **PostgreSQL (SQL)** | Separate high-contention stock rows from broad catalog reads; row-level locks (`SELECT ... FOR UPDATE`) or conditional atomic `UPDATE`. | Strict: prevent oversell and double-charge; explicit idempotency key on checkout writes. | Eventual consistency allows concurrent oversell; cross-entity refunds/allocations outgrow wide-column LWT. |
-| **Session Store & Hot Cart Pointers** | **Key-Value (Redis or DynamoDB)** | Opaque value keyed by `session_id` with explicit TTL expiry. Never store authoritative stock counts in cache. | Read-your-writes for active session mutations; accept cache-miss rebuild for ephemeral reads. | Running short-lived TTL session churn through SQL inflates WAL and autovacuum overhead unnecessarily. |
+| **Session Store & Hot Cart Pointers** | **Key-Value (Valkey/Redis or DynamoDB)** | Opaque value keyed by `session_id` with explicit TTL expiry. Never store authoritative stock counts in cache. | Read-your-writes for active session mutations; accept cache-miss rebuild for ephemeral reads. | Running short-lived TTL session churn through SQL inflates WAL and autovacuum overhead unnecessarily. |
 | **Clickstream / Telemetry Events** | **Wide-Column (Cassandra/ScyllaDB) or DynamoDB** | Partition key `(entity_id, time_bucket)` + clustering timestamp; **TWCS** compaction for TTL expiration. | Eventual OK (`LOCAL_ONE` / `0.5` RCU eventual); cap partition size and avoid row-level deletes. | High-rate immutable appends compete with OLTP B-tree cache and write I/O on the catalog primary. |
 
 ## Real-world tradeoff patterns
@@ -240,10 +240,10 @@ Do not force one engine to cover every workload at mature scale—and do not spi
 - **Approach:** Adopted **Vitess** starting in 2017. By 2020 publication, Vitess served **`99%` of Slack's MySQL query load** (`2.3M` QPS), letting teams re-shard along finer keys without abandoning SQL.
 - **Tradeoff & pitfall:** Sharding middleware carries its own operational cost. Slack's [2-22-22 incident](https://slack.engineering/slacks-incident-on-2-22-22) showed how omitting a shard key turns lookups into **scatter queries** that hit every shard in a keyspace and amplify load during traffic spikes.
 
-### Stripe: Online migrations
+### Stripe: Online migrations and sorted B-tree imports
 
-- **Problem:** Moving critical financial records between stores or shards without downtime or silent divergence ([Stripe Engineering: Online Migrations](https://stripe.com/blog/online-migrations)).
-- **Approach:** Four-phase dual-write cutover verified by Scientist-style shadow reads.
+- **Problem:** Moving critical financial records between stores or shards without downtime or silent divergence ([Stripe Engineering: Online Migrations](https://stripe.com/blog/online-migrations), [DocDB Migrations](https://stripe.com/blog/how-stripes-document-databases-supported-99.999-uptime-with-zero-downtime-data-migrations)).
+- **Approach:** Four-phase dual-write cutover verified by Scientist-style shadow reads. In their later MongoDB-backed DocDB migration platform, sorting bulk import rows by common index attributes matched B-tree page locality and boosted write throughput by **`10x`**, followed by CDC async replication to catch up live writes.
 
 ## Anti-patterns and migration triggers
 
@@ -338,3 +338,4 @@ Never swap a production datastore with a big-bang cutover. Follow the four-step 
 - [Slack: Scaling Datastores at Slack with Vitess](https://slack.engineering/scaling-datastores-at-slack-with-vitess)
 - [Slack: Incident on 2-22-22 (scatter queries)](https://slack.engineering/slacks-incident-on-2-22-22)
 - [Stripe: Online Migrations at Scale](https://stripe.com/blog/online-migrations)
+- [Stripe: Zero-Downtime Document Database Shard Migrations](https://stripe.com/blog/how-stripes-document-databases-supported-99.999-uptime-with-zero-downtime-data-migrations)
