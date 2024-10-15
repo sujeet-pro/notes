@@ -108,7 +108,7 @@ flowchart TB
             cdn[CDN PoP]
             cdn --> hr[HTMLRewriter Workers]
             cdn --> esi[ESI 1.0 Note]
-            cdn --> wf[Fragment Piercing]
+            cdn --> wf[Web Fragments / Piercing]
         end
     end
 
@@ -122,7 +122,7 @@ flowchart TB
 | --- | --- | --- | --- |
 | **Client-side** | Browser | [Module Federation](https://module-federation.io/), [Native Federation](https://www.angulararchitects.io/blog/announcing-native-federation-1-0/), [Web Components](https://developer.mozilla.org/en-US/docs/Web/API/Web_components), [single-spa](https://single-spa.js.org/), iframes | SPA-like products with rich shared interactivity and authenticated state |
 | **Server-side** | Origin | SSR frameworks ([Next.js](https://nextjs.org/), [Nuxt](https://nuxt.com/)), [Podium](https://podium-lib.io/), [Tailor](https://github.com/zalando/tailor) (archived 2022) | SEO-critical, cacheable surfaces where you want HTML out of the door fast |
-| **Edge-side** | CDN PoP | [Cloudflare Workers + HTMLRewriter](https://developers.cloudflare.com/workers/runtime-apis/html-rewriter/), [ESI 1.0](https://www.w3.org/TR/esi-lang/), [fragment piercing](https://blog.cloudflare.com/fragment-piercing/) | Global audience, per-fragment caching, incremental migration of legacy apps |
+| **Edge-side** | CDN PoP | [Cloudflare Workers + HTMLRewriter](https://developers.cloudflare.com/workers/runtime-apis/html-rewriter/), [ESI 1.0](https://www.w3.org/TR/esi-lang/), [Web Fragments](https://web-fragments.dev/) | Global audience, per-fragment caching, incremental migration of legacy apps |
 
 You will often combine two — for example, edge composition for the public, cacheable shell and client-side composition for the authenticated dashboard inside it. What you almost never want is to mix all three for a single page, because each layer adds its own debug surface.
 
@@ -392,7 +392,7 @@ Two operational details matter for production:
 
 The CSS-selector dialect supports most useful patterns (`E F`, `E > F`, attribute selectors) but [omits some pseudo-selectors](https://developers.cloudflare.com/workers/runtime-apis/html-rewriter/#selectors) like `:last-child`. Plan placeholder element shapes accordingly.
 
-[**ESI 1.0**](https://www.w3.org/TR/esi-lang/) is the older, declarative cousin — submitted to the W3C as a Note in August 2001 by Akamai, Oracle, and others, and never promoted to a formal Recommendation. It still works on [Akamai](https://techdocs.akamai.com/property-mgr/docs/esi-edge-side-includes), [Fastly via VCL](https://www.fastly.com/blog/using-esi-part-1-simple-edge-side-include), and [Varnish](https://varnish-cache.org/), but vendor support diverges in subtle ways. You can also [implement `<esi:include/>` parsing inside a Cloudflare Worker](https://blog.cloudflare.com/edge-side-includes-with-cloudflare-workers). Reach for ESI when you are already on a CDN that supports it well and the assembly is a static include shape; reach for HTMLRewriter or fragment piercing when you need conditional logic, parallel fetches, or streaming.
+[**ESI 1.0**](https://www.w3.org/TR/esi-lang/) is the older, declarative cousin — submitted to the W3C as a Note in August 2001 by Akamai, Oracle, and others, and never promoted to a formal Recommendation. It still works on [Akamai](https://techdocs.akamai.com/property-mgr/docs/esi-edge-side-includes), [Fastly via VCL](https://www.fastly.com/blog/using-esi-part-1-simple-edge-side-include), and [Varnish](https://varnish-cache.org/), but vendor support diverges in subtle ways. You can also [implement `<esi:include/>` parsing inside a Cloudflare Worker](https://blog.cloudflare.com/edge-side-includes-with-cloudflare-workers). Reach for ESI when you are already on a CDN that supports it well and the assembly is a static include shape; reach for HTMLRewriter or Web Fragments when you need conditional logic, parallel fetches, or streaming.
 
 ### Fragment piercing — incrementally migrating a legacy SPA
 
@@ -423,7 +423,7 @@ sequenceDiagram
 
 *Fragment piercing lets you ship a new MFE inside a legacy SPA without rewriting the shell or paying a hydration tax on the new code path.*
 
-Cloudflare published the technique in November 2022 with an open-source [demo application](https://github.com/cloudflare/workers-web-experiments/tree/main/productivity-suite) built on Workers. Treat it as a reference implementation rather than a packaged library. If you are migrating a large client-rendered legacy app, it is a path with a small blast radius.
+The pattern first shipped as a [demo application](https://github.com/cloudflare/workers-web-experiments/tree/main/productivity-suite). Its maintained, open-source successor is [Web Fragments](https://web-fragments.dev/), a project whose research Cloudflare [sponsored, and whose first mission-critical deployment it piloted](https://github.com/web-fragments/web-fragments). Its gateway runs on Cloudflare Workers, Netlify Edge Functions, Node.js, and other fetch-style middleware. If you are migrating a large client-rendered legacy app, this is the path with the lowest blast radius.
 
 ## Independent deployment in practice
 
@@ -637,7 +637,7 @@ flowchart TB
 
     mod[Modular monolith\nNo MFE]
     iframe[Iframes\nor sandboxed\nWeb Components]
-    edge[Edge composition\nWorkers · ESI · Fragment piercing]
+    edge[Edge composition\nWorkers · ESI · Web Fragments]
     server[Server composition\nSSR · Tailor · Podium]
     client[Client composition\nModule Federation ·\nNative Federation · single-spa]
 
@@ -660,10 +660,10 @@ The decision rarely flows top-down from a clean blank slate. More often it works
 
 - **One team, one product.** Modular monolith. Skip MFEs.
 - **Need to embed untrusted content or a legacy app you cannot touch.** Iframes or sandboxed Web Components.
-- **SEO and TTFB are top priority, content is largely cacheable, audience is global.** Edge composition (Workers + HTMLRewriter, or fragment piercing).
+- **SEO and TTFB are top priority, content is largely cacheable, audience is global.** Edge composition (Workers + HTMLRewriter, or Web Fragments).
 - **SEO and TTFB are top priority, but content is personalised.** Server composition (SSR, with [Podium](https://podium-lib.io/) for fragments; [Tailor](https://github.com/zalando/tailor) is archived).
 - **SPA-like product, multiple teams, heavy shared interactivity, authenticated users.** Client composition (Module Federation 2.0, Native Federation, or import maps + single-spa).
-- **Migrating a legacy CSR app one surface at a time.** Fragment piercing.
+- **Migrating a legacy CSR app one surface at a time.** Fragment piercing with Web Fragments.
 
 ## Failure modes and anti-patterns
 
@@ -708,7 +708,7 @@ The lesson from both: loading code at runtime is the tractable part. UX consiste
 - [Cloudflare HTMLRewriter docs](https://developers.cloudflare.com/workers/runtime-apis/html-rewriter/)
 - [W3C ESI Language Specification 1.0 Note (2001-08-04)](https://www.w3.org/TR/esi-lang/)
 - [Cloudflare — Edge-Side-Includes with Cloudflare Workers](https://blog.cloudflare.com/edge-side-includes-with-cloudflare-workers) and [Making Edge Side Includes (ESI) Automatic and Easy](https://blog.cloudflare.com/making-edge-side-includes-esi-automatic-and-e)
-- [Cloudflare — Incremental adoption of micro-frontends with Cloudflare Workers (fragment piercing)](https://blog.cloudflare.com/fragment-piercing/)
+- [Cloudflare — Incremental adoption of micro-frontends with Cloudflare Workers (fragment piercing)](https://blog.cloudflare.com/fragment-piercing/) and [Web Fragments project](https://web-fragments.dev/)
 - [DAZN Engineering — How DAZN manages micro-frontend infrastructure](https://medium.com/dazn-tech/how-dazn-manages-micro-frontend-infrastructure-f045d7c634c2)
 - [Zalando Engineering — Micro Frontends: from Fragments to Renderers](https://engineering.zalando.com/posts/2021/03/micro-frontends-part1.html) and [Tailor (GitHub)](https://github.com/zalando/tailor)
 - [Nolan Lawson — Shadow DOM and accessibility: the trouble with ARIA](https://nolanlawson.com/2022/11/28/shadow-dom-and-accessibility-the-trouble-with-aria/)
