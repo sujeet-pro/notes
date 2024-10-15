@@ -419,7 +419,7 @@ flowchart LR
     subgraph App["Application process"]
         direction TB
         Code["App code"]
-        Auto["Auto-instrumentation"]
+        Auto["Zero-code /<br/>auto-instrumentation"]
         SDK["OpenTelemetry SDK<br/>(API + Bridge + SDK)"]
         Code --> SDK
         Auto --> SDK
@@ -454,7 +454,9 @@ The Collector is assembled from [pluggable components](https://opentelemetry.io/
 | :------------- | :--------------------------------------------------------- | :------------------------------------------------------------------------------------ |
 | **Receivers**  | Accept incoming telemetry over a wire format.              | `otlp` (gRPC + HTTP), `prometheus` (scrape), `jaeger`, `zipkin`, `kafka`, `filelog`. |
 | **Processors** | Transform, filter, batch, sample, or enforce limits.              | `batch`, `memory_limiter`, `tail_sampling`, `attributes`, `resourcedetection`, `k8sattributes`. |
-| **Exporters**  | Push telemetry out to one or more backends.                | `otlp`, `prometheusremotewrite`, `loki`, vendor exporters (e.g. `datadog`). |
+| **Exporters**  | Push telemetry out to one or more backends.                | `otlp`, `otlphttp` (also for Loki), `prometheusremotewrite`, vendor exporters (e.g. `datadog`). |
+
+The `loki` exporter is deprecated: Loki ingests OTLP natively.
 
 Why not export straight from the SDK to the backend:
 
