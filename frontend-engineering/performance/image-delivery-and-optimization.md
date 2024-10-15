@@ -73,7 +73,7 @@ Do not assume library defaults match your quality/size target ([Sharp output doc
 | :--- | :--- | :--- | :--- |
 | `sharp().jpeg()` | `80` | n/a | `progressive: false`, `mozjpeg: false` (`mozjpeg: true` enables trellis quantisation, overshoot deringing, progressive scans, and quantisation table 3) |
 | `sharp().webp()` | `80` | `4` (0–6) | `alphaQuality: 100` (can bloat transparent images if not tuned) |
-| `sharp().avif()` | **`50`** | `4` (0–9) | **`chromaSubsampling: '4:4:4'`** by default—set `'4:2:0'` explicitly for typical photographic savings |
+| `sharp().avif()` | **`50`** | `4` (0–9) | **`chromaSubsampling: '4:4:4'`** by default—set `'4:2:0'` explicitly for typical photographic savings; `bitdepth: 8` |
 
 ## Responsive delivery: `srcset`, `sizes`, and `<picture>`
 
@@ -103,6 +103,7 @@ Per the [WHATWG `sizes` and `srcset` algorithm](https://html.spec.whatwg.org/mul
 ### Rules people miss
 
 - **Omitting `sizes` with `w` descriptors defaults to `100vw`.** A 200 px card grid without `sizes` makes a desktop browser fetch a 1440 px image, erasing responsive savings.
+- **`sizes="auto"` for lazy images:** The HTML spec and MDN ([MDN `<img>`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/img)) allow `sizes="auto"` **only when combined with `loading="lazy"`** and explicit dimensions/CSS width. The browser substitutes the actual rendered width before fetching, eliminating duplicated layout math between CSS and HTML. Pair with a fallback list (`sizes="auto, (max-width: 640px) 50vw, 200px"`) for older engines.
 - **Cap DPR at `2×` for catalog photography:** Serving `3×` DPR sends roughly `2.25×` the pixel area of `2×` (`ASSUMPTION:` ~`1.75×` encoded bytes after compression efficiency gains) for negligible perceptual difference on typical handheld viewing distances. Reserve `3×` only for sharp UI icons or vector assets (where SVG makes DPR irrelevant).
 - **Do not mix `w` and `x` descriptors** in the same `srcset` attribute—it is invalid per spec.
 
@@ -185,9 +186,9 @@ Do not preload an LCP `<img>` that is already present in initial HTML—the prel
 Browser support: Chrome 77+, Edge 79+, Firefox 121+ (75+ for images), Safari 16.4+ (15.4+ for images) ([caniuse](https://raw.githubusercontent.com/Fyrd/caniuse/main/features-json/loading-lazy-attr.json)).
 
 - **Distance thresholds are browser-defined** ([WHATWG — will lazy load image steps](https://html.spec.whatwg.org/#will-lazy-load-image-steps)):
-  - **Chromium:** `1,250 px` from viewport on 4G, `2,500 px` on 3G or slower (reduced from `3,000 px` / `4,000 px`) ([web.dev](https://web.dev/articles/browser-level-image-lazy-loading)).
+  - **Chromium:** `1,250 px` from viewport on 4G, `2,500 px` on 3G or slower (reduced from `3,000 px` / `4,000 px`) ([web.dev, updated `2024-08-13`](https://web.dev/articles/browser-level-image-lazy-loading)).
   - **Firefox / Safari:** Load near intersection; treat exact margins as opaque.
-- **`display: none` vs `opacity: 0`:** Per web.dev, **Chrome, Safari, and Firefox all skip fetching lazy images hidden via `display: none`** (eager images are still fetched). By contrast, `opacity: 0` **still downloads the image**.
+- **`display: none` vs `opacity: 0`:** Per web.dev's `2024-08-13` documentation, **Chrome, Safari, and Firefox all skip fetching lazy images hidden via `display: none`** (eager images are still fetched). By contrast, `opacity: 0` **still downloads the image**.
 - **JavaScript disabled:** Native `loading="lazy"` falls back to eager loading when JS is disabled.
 - **Custom scroll containers or guaranteed pre-warm margins:** Reach for [`IntersectionObserver`](https://developer.mozilla.org/en-US/docs/Web/API/Intersection_Observer_API) with `rootMargin`, `threshold`, and `img.decode()` before toggling a loaded class. For native cases (~95% of pages, `ASSUMPTION:`), avoid the JS overhead.
 
@@ -315,7 +316,7 @@ Raw studio and user-uploaded photos carry embedded baggage that breaks rendering
 | Failure mode | Mechanism | Visible symptom | Mitigation |
 | :--- | :--- | :--- | :--- |
 | Lazy-loaded LCP hero | Browser waits for layout intersection before issuing GET | LCP jumps by 500 ms–2 s+ (`ASSUMPTION:`) | Remove `loading="lazy"` on hero; set `eager` + `fetchpriority="high"`; CI check |
-| Omitted `sizes` with `w` descriptors | Spec defaults missing `sizes` to `100vw` | Mobile/grid downloads desktop-width assets | Require `sizes` in template lint |
+| Omitted `sizes` with `w` descriptors | Spec defaults missing `sizes` to `100vw` | Mobile/grid downloads desktop-width assets | Require `sizes` (or `sizes="auto"` with `loading="lazy"`) in template lint |
 | Missing `width` / `height` | Zero height reserved before decode | High CLS; 0×0 lazy images can all count as in view and load at once | Enforce dimensions in CMS/PIM ingestion and component props |
 | `opacity: 0` hidden images | Browser still fetches off-screen/hidden slides | Wasted egress and contention on initial load | Use `loading="lazy"` with `display: none`, or defer DOM rendering until visible |
 | Lazy images missing in print | Some engines print before deferred images load (Chromium now force-loads them) | Blank boxes in printed pages/PDF | Force `loading = 'eager'` before print or generate server-side PDF |
@@ -400,7 +401,7 @@ Track CLS via `PerformanceObserver` (`type: 'layout-shift'`, filtering `!entry.h
 ## References
 
 ### Specifications
-- [WHATWG HTML — Images (`srcset`, `sizes`, `<picture>`)](https://html.spec.whatwg.org/multipage/images.html)
+- [WHATWG HTML — Images (`srcset`, `sizes`, `sizes="auto"`, `<picture>`)](https://html.spec.whatwg.org/multipage/images.html)
 - [WHATWG HTML — Fetch priority & lazy-loading attributes](https://html.spec.whatwg.org/multipage/urls-and-fetching.html#fetch-priority-attribute)
 - [WHATWG HTML — Mapping `width`/`height` to `aspect-ratio`](https://html.spec.whatwg.org/multipage/rendering.html#map-to-the-aspect-ratio-property-(using-dimension-rules))
 - [Google — WebP container specification](https://developers.google.com/speed/webp/docs/riff_container)
@@ -418,7 +419,7 @@ Track CLS via `PerformanceObserver` (`type: 'layout-shift'`, filtering `!entry.h
 - [MDN — `HTMLImageElement.decode()`](https://developer.mozilla.org/en-US/docs/Web/API/HTMLImageElement/decode)
 - [MDN — CSS `aspect-ratio`](https://developer.mozilla.org/en-US/docs/Web/CSS/aspect-ratio)
 - [MDN — Intersection Observer API](https://developer.mozilla.org/en-US/docs/Web/API/Intersection_Observer_API)
-- [web.dev — Browser-level image lazy loading](https://web.dev/articles/browser-level-image-lazy-loading)
+- [web.dev — Browser-level image lazy loading (updated `2024-08-13`)](https://web.dev/articles/browser-level-image-lazy-loading)
 - [web.dev — Optimize resource loading with Fetch Priority](https://web.dev/articles/fetch-priority)
 - [web.dev — Preload responsive images](https://web.dev/articles/preload-responsive-images)
 - [web.dev — Optimize LCP](https://web.dev/articles/optimize-lcp) / [CLS](https://web.dev/articles/cls) / [`content-visibility`](https://web.dev/articles/content-visibility)
