@@ -105,7 +105,18 @@ From [web.dev: Web Vitals](https://web.dev/articles/vitals) and the thresholds i
 - **Reporting stops on first interaction:** Any tap, scroll, or keypress finalizes LCP candidate reporting.
 - **Cross-origin iframe blind spot:** If the LCP element renders inside a cross-origin iframe (such as an embedded video poster), CrUX can report it while page-level RUM cannot observe it.
 
-**Four non-overlapping LCP subparts** make the number debuggable: time to first byte, resource load delay, resource load duration, and element render delay.
+**Four non-overlapping LCP subparts** (CrUX image-LCP navigations: each value is the median across origins of that origin's p75 for the subpart, so a row does not sum to a page's LCP; from [web.dev: Common misconceptions about optimizing LCP](https://web.dev/blog/common-misconceptions-lcp)):
+
+| Origin's p75 LCP rating | TTFB (ms) | Resource load delay (ms) | Resource load duration (ms) | Element render delay (ms) |
+| --- | --- | --- | --- | --- |
+| **Good** | `600` | `350` | `160` | `230` |
+| **Needs improvement** | `1,360` | `720` | `270` | `310` |
+| **Poor** | `2,270` | `1,290` | `350` | `360` |
+
+Two operational lessons fall straight out of that table:
+
+1. **The majority of poor-LCP origins spend under 10% of their p75 LCP time downloading the image.** Late discovery (`resourceLoadDelay`, `1,290 ms` median in poor origins) dominates download time (`350 ms`). Ensure the LCP asset is discoverable in initial HTML by the preload scanner with `fetchpriority="high"` and never `loading="lazy"`.
+2. **High TTFB caps everything downstream.** At the median poor-LCP origin, where p75 TTFB is `2,270 ms`, almost the entire `2,500 ms` budget is spent before HTML parsing starts.
 
 As a rule of thumb ([web.dev: Optimize LCP](https://web.dev/articles/optimize-lcp)), target roughly `40%` TTFB, `< 10%` resource load delay, `40%` resource load duration, and `< 10%` element render delay—guidelines for diagnosing imbalance, not hard limits.
 
@@ -488,6 +499,7 @@ Starting-point thresholds (`ASSUMPTION:` tune after 2–4 weeks of baseline vari
 - [web.dev: INP replaces FID on March 12, 2024](https://web.dev/blog/inp-cwv-march-12) — official Core Web Vital transition date
 - [web.dev: LCP](https://web.dev/articles/lcp) — qualifying elements, removed-node behavior, interaction freeze
 - [web.dev: Optimize LCP](https://web.dev/articles/optimize-lcp) — subpart breakdown and guideline distribution
+- [web.dev: Common misconceptions about optimizing LCP](https://web.dev/blog/common-misconceptions-lcp) — CrUX median subpart timings for good, needs-improvement, and poor origins
 - [web.dev: CLS](https://web.dev/articles/cls) — session windows, impact/distance fraction, `hadRecentInput`
 - [web.dev: Evolving CLS](https://web.dev/blog/evolving-cls) — session-window design rationale
 - [web.dev: FCP](https://web.dev/articles/fcp) — First Contentful Paint definition and thresholds
