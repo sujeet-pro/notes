@@ -288,7 +288,7 @@ sequenceDiagram
 
 *WebAuthn registration and assertion: the credential is scoped to an rpId and the browser enforces it, so a phishing site cannot ask for it even if the user is fully fooled.*
 
-The mechanism: on `navigator.credentials.create()` or `.get()`, the browser writes the *calling page's origin* into `clientDataJSON`, refuses an `rpId` that the origin is not entitled to use (its own domain or a parent domain), and passes a hash of that JSON to the authenticator to sign. The authenticator only releases credentials scoped to that `rpId`, and your server checks the signed origin. A credential registered for `bank.com` cannot be exercised on `bank.com.evil.example`.[^webauthn-origin] No amount of social engineering changes that.
+The mechanism: on `navigator.credentials.create()` or `.get()`, the browser writes the *calling page's origin* into `clientDataJSON`, refuses an `rpId` that the origin is not entitled to use (its own domain, a parent domain, or one that lists it as a related origin), and passes a hash of that JSON to the authenticator to sign. The authenticator only releases credentials scoped to that `rpId`, and your server checks the signed origin. A credential registered for `bank.com` cannot be exercised on `bank.com.evil.example`.[^webauthn-origin] No amount of social engineering changes that.
 
 [^webauthn-origin]: [WebAuthn Level 3, §5.1.3 (Create) and §5.1.4 (Get)](https://www.w3.org/TR/webauthn-3/#sctn-createCredential) describe the rpId and origin checks the browser performs.
 
