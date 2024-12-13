@@ -154,10 +154,22 @@ Breaking up long work means putting a **task** boundary in it. A microtask bound
 
 | Technique                      | New task? | Notes                                                                 |
 | :----------------------------- | :-------- | :-------------------------------------------------------------------- |
+| `scheduler.yield()`            | Yes       | The continuation runs ahead of other tasks of the same priority.      |
 | `scheduler.postTask()`         | Yes       | Explicit priority: `user-blocking`, `user-visible`, `background`.     |
 | `MessageChannel`               | Yes       | Posted-message task source; no timer clamp.                           |
 | `setTimeout(fn, 0)`            | Yes       | Goes to the back of the line and is subject to the 4 ms nested clamp. |
 | `queueMicrotask()` / `.then()` | **No**    | Runs before anything else gets a turn.                                |
+
+[`scheduler.yield()`](https://developer.chrome.com/blog/use-scheduler-yield) is the purpose-built option. It is available in Chrome 129+, but not in Firefox or Safari, so keep a fallback:
+
+```ts title="yield-to-main.ts"
+async function yieldToMain(): Promise<void> {
+  if (typeof globalThis.scheduler?.yield === "function") {
+    return globalThis.scheduler.yield();
+  }
+  return new Promise((resolve) => setTimeout(resolve, 0));
+}
+```
 
 `MessageChannel` is the classic way to dodge the timer clamp: posting on one port queues a `message` task on the [other](https://html.spec.whatwg.org/multipage/web-messaging.html#message-ports). `window.postMessage` to your own origin also yields without a clamp, but every `message` listener on the window sees it.
 
@@ -236,7 +248,7 @@ Post your final results before calling `close()`. Anything queued during shutdow
 
 ## Practical takeaways
 
-- **Break long tasks with task boundaries,** not promise chains.
+- **Break long tasks with task boundaries,** not promise chains. Prefer `scheduler.yield()` where it exists.
 - **Do not rely on timer precision.** Queue priorities and the nesting clamp both move your deadline.
 - **Use `requestAnimationFrame` for visual writes** and `requestIdleCallback` for work that can wait, with a timeout if it must happen.
 - **Test in more than one engine.** Timer clamping, frame timing, scheduling APIs and idle callbacks all differ, and a perf test is a nicer way to find out than a bug report.
@@ -265,6 +277,7 @@ Chromium:
 Further reading and watching:
 
 - [MDN: Using microtasks](https://developer.mozilla.org/en-US/docs/Web/API/HTML_DOM_API/Microtask_guide)
+- [MDN: `Scheduler.yield()`](https://developer.mozilla.org/en-US/docs/Web/API/Scheduler/yield)
 - [Jake Archibald: Tasks, microtasks, queues and schedules](https://jakearchibald.com/2015/tasks-microtasks-queues-and-schedules/)
 - [Jake Archibald on the event loop (JSConf talk)](https://youtu.be/cCOL7MC4Pl0)
 - [Philip Roberts: What the heck is the event loop anyway? (JSConf EU)](https://youtu.be/8aGhZQkoFbQ)
