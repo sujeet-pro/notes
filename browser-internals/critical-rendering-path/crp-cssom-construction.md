@@ -276,7 +276,7 @@ flowchart TB
 
 ### `@scope` and Scope Proximity
 
-[Cascade L6 § 3.5](https://drafts.csswg.org/css-cascade-6/#scope-atrule) defines `@scope <root> to <limit>` (the optional `to <limit>` enables "donut scoping"). Inside a scope, the `:scope` pseudo-class matches the scoping root, and the engine uses **scope proximity** (fewer hops from root to subject) as a cascade tie-breaker that runs **after** specificity and before source order. Two practical consequences:
+[Cascade L6 § 3.5](https://drafts.csswg.org/css-cascade-6/#scope-atrule) defines `@scope <root> to <limit>` (the optional `to <limit>` enables "donut scoping"). Inside a scope, the `:scope` pseudo-class matches the scoping root (an explicit `:scope` counts as an ordinary pseudo-class, while `&` behaves like `:where(:scope)` and adds no specificity), and the engine uses **scope proximity** (fewer hops from root to subject) as a cascade tie-breaker that runs **after** specificity and before source order. Two practical consequences:
 
 - A scoped `.card img { … }` beats a globally-scoped `.card img { … }` of equal specificity — by proximity, not specificity, so you don't need to invent extra selector weight.
 - `@scope` selectors do **not** inherit the prelude's specificity (unlike CSS Nesting), so deeply-nested scopes stay cheap to author.
@@ -285,7 +285,7 @@ flowchart TB
 
 Container size queries ([CSS Conditional Rules L5](https://drafts.csswg.org/css-conditional-5/#container-queries)) require the queried ancestor to be a query container via `container-type: inline-size` or `size` (`normal`, the default, only supports style queries). Two cost considerations the spec is explicit about:
 
-- Establishing `container-type: size` (or `inline-size`) applies **layout containment** and **style containment** plus **size** (or inline-size) **containment**, and makes the element an independent formatting context. Because its size on the queried axis cannot depend on its contents, the browser can resolve the query without circular layout.
+- Establishing `container-type: size` (or `inline-size`) applies **style containment** plus **size** (or inline-size) **containment**, and makes the element an independent formatting context. Because its size on the queried axis cannot depend on its contents, the browser can resolve the query without circular layout. (It used to apply layout containment too; that was [dropped in 2024](https://github.com/w3c/csswg-drafts/issues/10544), from Chrome 129.)
 - A `@container` rule re-evaluates only when the **nearest matching ancestor container** changes its queried axis. This is much cheaper than a viewport media query that invalidates style for the whole document, but every additional `container-type` adds an isolation point the layout pass must respect. Use it on actual reusable components, not on every `<div>`.
 
 ### `:has()` and Style Invalidation
@@ -297,7 +297,7 @@ Container size queries ([CSS Conditional Rules L5](https://drafts.csswg.org/css-
 - Mutations that match still avoid a full traversal: the upward walk happens only where the `AncestorsOrAncestorSiblingsAffectedByHas` bit is set.
 
 > [!IMPORTANT]
-> The cost of `:has()` is proportional to **how often the elements inside its argument actually mutate**, not to how many `:has()` rules you author. Putting `:has(:focus-within)` on a low-traffic component is usually cheap; putting it on a body-level selector that watches a high-frequency widget is not. Measure the Recalculate Style cost in the Chrome DevTools Performance panel before and after adding the rule.
+> The cost of `:has()` is proportional to **how often the elements inside its argument actually mutate**, not to how many `:has()` rules you author. Putting `:has(:focus-within)` on a low-traffic component is usually cheap; putting it on a body-level selector that watches a high-frequency widget is not. Use Chrome DevTools' **Performance → Recalculate Style → Selector Stats** to measure ([Chrome for Developers reference](https://developer.chrome.com/docs/devtools/performance/selector-stats)).
 
 ---
 
@@ -369,7 +369,7 @@ From [Paul Irish's comprehensive list](https://gist.github.com/paulirish/5d52fb0
 
 ## Media Queries and Render-Blocking Behavior
 
-Not all stylesheets block rendering. The browser evaluates media queries at parse time and only blocks on stylesheets that could affect the current viewport. The combined picture — what blocks, what is discovered early, and how the [`blocking="render"`](https://html.spec.whatwg.org/multipage/urls-and-fetching.html#blocking-attributes) opt-in fits in — is summarized below; web.dev's [Render-blocking CSS](https://web.dev/articles/critical-rendering-path/render-blocking-css) is a good secondary reference.
+Not all stylesheets block rendering. The browser evaluates media queries at parse time and only blocks on stylesheets that could affect the current viewport. The combined picture — what blocks, what is discovered early, and how the [`blocking="render"`](https://html.spec.whatwg.org/multipage/urls-and-fetching.html#blocking-attributes) opt-in fits in — is summarized below; web.dev's [Render-blocking CSS](https://web.dev/articles/critical-rendering-path/render-blocking-css) and [Avoid render-blocking resources](https://web.dev/learn/performance/optimize-resource-loading) are the canonical secondary references.
 
 ```mermaid
 %% Diagram: Render-blocking CSS waterfall vs preload media-swap
@@ -650,6 +650,7 @@ The CSSOM's render-blocking nature is a deliberate design trade-off: the browser
 - [W3C CSS Values & Units Level 4](https://www.w3.org/TR/css-values-4/) — Value computation surface (used by resolved values)
 - [WHATWG HTML Standard: Blocking attributes](https://html.spec.whatwg.org/multipage/urls-and-fetching.html#blocking-attributes) — `blocking="render"` opt-in
 - [web.dev: Render-Blocking CSS](https://web.dev/articles/critical-rendering-path/render-blocking-css) — Practical render-blocking guidance
+- [web.dev: Avoid Render-Blocking Resources](https://web.dev/learn/performance/optimize-resource-loading) — Preload scanner and discovery
 - [web.dev: Defer Non-Critical CSS](https://web.dev/articles/defer-non-critical-css) — Preload + media-swap async pattern
 - [web.dev: Extract Critical CSS](https://web.dev/articles/extract-critical-css) — Above-the-fold inlining
 - [web.dev: Reduce the Scope and Complexity of Style Calculations](https://web.dev/articles/reduce-the-scope-and-complexity-of-style-calculations) — Selector cost profiling
@@ -657,6 +658,7 @@ The CSSOM's render-blocking nature is a deliberate design trade-off: the browser
 - [Chrome for Developers: BlinkNG and the rendering pipeline](https://developer.chrome.com/docs/chromium/blinkng) — `StyleEngine`, immutable `ComputedStyle`, document lifecycle
 - [Chromium source: CSS Style Invalidation in Blink](https://chromium.googlesource.com/chromium/src/+/HEAD/third_party/blink/renderer/core/css/style-invalidation.md) — Invalidation sets and pending invalidations
 - [Igalia: How Blink invalidates styles when `:has()` is in use](https://blogs.igalia.com/blee/posts/2023/05/31/how-blink-invalidates-styles-when-has-in-use.html) — `AffectedBySubjectHas` flags and ancestor walks
+- [Chrome DevTools: Selector Stats](https://developer.chrome.com/docs/devtools/performance/selector-stats) — Measuring style recalc cost
 - [Paul Irish: What Forces Layout/Reflow](https://gist.github.com/paulirish/5d52fb081b3570c81e3a) — Forced synchronous layout catalogue
 - [RFC 6928: Increasing TCP's Initial Window](https://www.rfc-editor.org/rfc/rfc6928) — `initcwnd = 10` underpinning the 14 KB rule
 - [MDN: Critical Rendering Path](https://developer.mozilla.org/en-US/docs/Web/Performance/Critical_rendering_path) — CRP overview and CSSOM role
