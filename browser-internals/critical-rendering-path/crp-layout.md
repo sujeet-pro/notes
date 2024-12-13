@@ -240,7 +240,6 @@ The containing block is the reference rectangle for percentage-based sizes and f
 - `transform`, `perspective`, `rotate`, `scale`, or `translate` (any value other than `none`).
 - `filter` or `backdrop-filter` (any value other than `none`).
 - `contain: layout`, `paint`, `strict`, or `content`.
-- `container-type: size` or `inline-size` (it implies layout containment).
 - `content-visibility: auto` (it implies `contain: layout paint`).
 - `will-change` listing a property that would itself create a containing block (e.g., `will-change: transform`).
 
@@ -259,7 +258,7 @@ The containing block is the reference rectangle for percentage-based sizes and f
 The behaviour is intentional: a transform creates a new coordinate space, and "fixed" must be fixed *to a coordinate space*. The footgun is real — adding `transform` for a paint-perf optimisation can silently break a modal that was supposed to overlay the viewport.
 
 > [!CAUTION]
-> Layout and paint containment (`contain: layout | paint | strict | content`) `content-visibility: auto`, and `container-type: size | inline-size` (which implies layout containment) implicitly create a containing block for `position: fixed` descendants. Audit any such rule for fixed-position children before shipping.
+> Layout and paint containment (`contain: layout | paint | strict | content`) and `content-visibility: auto` implicitly create a containing block for `position: fixed` descendants. Audit any such rule for fixed-position children before shipping. `container-type` no longer does this in Chrome: the layout containment it used to imply was [dropped from the spec](https://github.com/w3c/csswg-drafts/issues/10544) (Chrome 129).
 
 ---
 
@@ -517,7 +516,7 @@ A short list of layout heuristics worth keeping in working memory:
 - **Reach for `display: flow-root`** when you need a BFC root without side effects. `overflow: hidden` is a footgun (it clips).
 - **Put `contain: layout` on independent widgets** (sidebars, cards, modals) — but check that you do not need their baseline for outside alignment.
 - **Pair `content-visibility: auto` with `contain-intrinsic-size: auto <px>`** for any below-the-fold section. Validate that no script measures it during page load.
-- **Audit ancestors before adding `transform`, `filter`, `contain`, `container-type`, or `content-visibility: auto`.** Each of them creates a containing block that can re-anchor `position: fixed` descendants.
+- **Audit ancestors before adding `transform`, `filter`, `contain`, or `content-visibility: auto`.** Each of them creates a containing block that can re-anchor `position: fixed` descendants.
 - **Batch DOM reads before writes** in the same frame. If you cannot, isolate measurement work in a `requestAnimationFrame` whose callback reads first.
 - **Investigate any "small CSS change → 50 ms layout"** — that is the exponential-layout signature the LayoutNG team describes; look first at deeply nested flex/grid, where constraints may be changing often enough to defeat the cache.
 
