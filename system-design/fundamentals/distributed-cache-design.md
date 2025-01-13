@@ -765,7 +765,7 @@ Cache-aside scales effortlessly across regions because the application owns the 
 
 | Service                                                                                                    | Cross-region model                                                                                            | Consistency window                                              |
 | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
-| [AWS ElastiCache Global Datastore (Redis)](https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/Redis-Global-Datastore.html) | Active primary cluster + up to two read-only secondary clusters; managed async replication                    | Typically < 1 s; manual failover for DR                         |
+| [AWS ElastiCache Global Datastore (Redis/Valkey)](https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/Redis-Global-Datastore.html) | Active primary cluster + up to two read-only secondary clusters; managed async replication                    | Typically < 1 s; manual failover for DR                         |
 | [Netflix EVCache](http://techblog.netflix.com/2016/03/caching-for-global-netflix.html)                     | Per-region clusters + Kafka-backed replication of invalidations and (optionally) values across AWS regions   | Best-effort eventual; bounded by Kafka consumer lag             |
 | [Meta Memcache + mcsqueal](https://www.usenix.org/system/files/conference/nsdi13/nsdi13-final170_update.pdf) | One primary region takes writes; each region's mcsqueal reads its local commit log and broadcasts deletes via mcrouter | Bounded by DB replication lag plus delete delivery; no synchronous coordination |
 
@@ -812,7 +812,7 @@ Timelines use **fanout-on-write** for normal users (push the new tweet ID into e
 
 ### Netflix — EVCache across regions
 
-[Caching for a Global Netflix](http://techblog.netflix.com/2016/03/caching-for-global-netflix.html) and Netflix's [2023 re:Invent talk](https://d1.awsstatic.com/events/Summits/reinvent2023/NFX304_How-Netflix-uses-AWS-for-multi-Region-cache-replication.pdf) describe EVCache, a Memcached-based store that runs on roughly 22,000 server instances across ~200 clusters, holding ~2 trillion items (~14 PB).
+[Caching for a Global Netflix](http://techblog.netflix.com/2016/03/caching-for-global-netflix.html), Netflix's [2023 re:Invent talk](https://d1.awsstatic.com/events/Summits/reinvent2023/NFX304_How-Netflix-uses-AWS-for-multi-Region-cache-replication.pdf) and a [2024 InfoQ article](https://www.infoq.com/articles/netflix-global-cache/) by Netflix engineers describe EVCache, a Memcached-based store that runs on roughly 22,000 server instances across ~200 clusters, holding ~2 trillion items (~14 PB).
 
 Three design decisions drive most of EVCache's behavior:
 
@@ -884,6 +884,7 @@ A schema or shard migration that triggers cache invalidation drives every read t
 - [Twitter — Pelikan cache framework (Yao Yue interview)](https://www.infoq.com/interviews/yue-twitter-pelikan-cache/)
 - [Twitter — Anonymized cache traces](https://github.com/twitter/cache-trace)
 - [Netflix — Caching for a Global Netflix (EVCache)](http://techblog.netflix.com/2016/03/caching-for-global-netflix.html)
+- [InfoQ — Building a Global Caching System at Netflix (Rangarajan, Karumanchi)](https://www.infoq.com/articles/netflix-global-cache/)
 - [Netflix — How Netflix uses AWS for multi-Region cache replication (re:Invent 2023)](https://d1.awsstatic.com/events/Summits/reinvent2023/NFX304_How-Netflix-uses-AWS-for-multi-Region-cache-replication.pdf)
 - [Meta — Introducing mcrouter (engineering blog)](https://engineering.fb.com/2014/09/15/web/introducing-mcrouter-a-memcached-protocol-router-for-scaling-memcached-deployments/)
 - [AWS — DynamoDB Accelerator (DAX) consistency model](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/DAX.consistency.html)
