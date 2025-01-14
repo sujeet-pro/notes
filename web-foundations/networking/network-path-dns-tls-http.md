@@ -234,6 +234,8 @@ HTTP/2 ([RFC 9113](https://www.rfc-editor.org/rfc/rfc9113), which replaced RFC 7
 - **Priorities:** the original dependency tree is deprecated in favour of the `Priority` header (urgency `u=0` to `7`, incremental `i`) and the `PRIORITY_UPDATE` frame ([RFC 9218](https://www.rfc-editor.org/rfc/rfc9218)).
 - **Server Push** (`PUSH_PROMISE`) often sent what the browser already had, and raced the browser's own requests. [Chrome disabled it by default](https://developer.chrome.com/blog/removing-push) in version 106 (2022). Use `103 Early Hints` ([RFC 8297](https://www.rfc-editor.org/rfc/rfc8297)) with `rel=preload` instead.
 
+Firefox followed in [version 132](https://developer.mozilla.org/en-US/docs/Mozilla/Firefox/Releases/132) (October 2024).
+
 **What HTTP/2 did not fix:** in the words of [RFC 9113](https://www.rfc-editor.org/rfc/rfc9113#section-1), "TCP head-of-line blocking is not addressed by this protocol." One lost segment stalls every stream behind it. On a lossy link, six HTTP/1.1 connections can beat one HTTP/2 connection.
 
 ### HTTP/3 and QUIC
