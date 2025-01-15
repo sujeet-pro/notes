@@ -37,7 +37,7 @@ flowchart TB
 *How a throw or Promise rejection routes through the engine, microtask queue, and top-level handlers.*
 
 > [!NOTE]
-> **Version context** — Claims here are anchored to [ECMAScript 2022](https://tc39.es/ecma262/2022/) (the 13th edition, approved June 2022; see the [finished proposals](https://github.com/tc39/proposals/blob/main/finished-proposals.md)), [Node.js 18 LTS](https://nodejs.org/api/process.html), React 18, TypeScript 5.x, neverthrow 6.1.x, and fp-ts 2.16.x. TC39 proposal stages are as of March 2023.
+> **Version context** — Claims here are anchored to [ECMAScript 2024](https://tc39.es/ecma262/2024/) (the 15th edition, approved June 2024; see the [finished proposals](https://github.com/tc39/proposals/blob/main/finished-proposals.md)), [Node.js 22 LTS](https://nodejs.org/api/process.html), React 18, TypeScript 5.x, neverthrow 8.1.x, and fp-ts 2.16.x. TC39 proposal stages are as of January 2025.
 
 ## Mental model
 
@@ -238,6 +238,15 @@ const [a, b] = await Promise.all([
 // Use Promise.allSettled when you need every outcome
 const settled = await Promise.allSettled([fetch("/a"), fetch("/b")])
 ```
+
+[`Promise.try`](https://github.com/tc39/proposal-promise-try) (Stage 4, finished 2024-10-09, due in ES2025) exists to collapse the sync-or-async ambiguity at any callback boundary into one rejection path:
+
+```js
+// Works for sync throw, async throw, and plain return.
+await Promise.try(() => maybeSyncOrAsync()).catch(handle)
+```
+
+Reach for it whenever you wrap a callback supplied by user code or by a library you do not control — it removes the "sync exception escaped my Promise chain" footgun without an extra `try/catch`.
 
 ### TypeScript: `catch (e: unknown)` and narrowing
 
@@ -457,6 +466,20 @@ export function parseJson<T>(input: string): Result<T, ParseError> {
 ```
 
 Inside the boundary the function looks throwing; outside it the function looks `Result`-returning. Callers compose declaratively without re-running the conversion.
+
+### `Promise.try` for sync-or-async callbacks
+
+Anywhere you accept a callback that _might_ throw synchronously and _might_ return a Promise, route through `Promise.try` so the rejection path is single:
+
+```ts
+async function safeRun<T>(fn: () => T | Promise<T>): Promise<Result<T, Error>> {
+  try {
+    return ok(await Promise.try(fn))
+  } catch (cause) {
+    return err(cause instanceof Error ? cause : new Error(String(cause), { cause }))
+  }
+}
+```
 
 ### From exceptions to values: the trade-off
 
@@ -721,11 +744,11 @@ Keep `try/catch` at the entry points — HTTP handlers, CLI commands, message-qu
 
 ## TC39 trajectory
 
-The language is closing some of these gaps. The state of play as of November 2023:
+The language is closing some of these gaps. The state of play as of April 2025:
 
 | Proposal                                                                                                | Stage | Status                                                                                                                                                       |
 | :------------------------------------------------------------------------------------------------------ | :---- | :----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`Promise.try`](https://github.com/tc39/proposal-promise-try)                                          | 1     | Unified sync / async error path for callback wrappers.                                                                                  |
+| [`Promise.try`](https://github.com/tc39/proposal-promise-try)                                          | 4     | Finished, expected in ES2025. Unified sync / async error path for callback wrappers.                                                                                  |
 | [Pipeline operator — Hack pipe](https://github.com/tc39/proposal-pipeline-operator)                     | 2     | Topic-token bikeshed (`%` vs `^` vs `#`) ongoing. Use Babel for experimentation; do not ship.                                                                 |
 | [Pattern matching `match`](https://github.com/tc39/proposal-pattern-matching)                          | 1     | Stage 1 since 2018; the natural Result consumer if it ever ships.                                                                                            |
 | [`throw` expressions](https://github.com/tc39/proposal-throw-expressions)                               | 2     | Not yet supported by TypeScript; Babel has a plugin. Useful for default-parameter validation and arrow shorthand.                                             |
@@ -794,8 +817,8 @@ flowchart TB
 
 ### Specifications
 
-- [ECMA-262 (latest editor's draft)](https://tc39.es/ecma262/) — the ES2023 draft
-- [ECMA-262 (ES2022)](https://tc39.es/ecma262/2022/) — 13th edition, latest yearly snapshot
+- [ECMA-262 (latest editor's draft)](https://tc39.es/ecma262/) — the ES2025 draft
+- [ECMA-262 (ES2024)](https://tc39.es/ecma262/2024/) — 15th edition, latest yearly snapshot
 - [ECMA-262 §14.15 — `try` Statement](https://tc39.es/ecma262/#sec-try-statement)
 - [ECMA-262 §14.14 — `throw` Statement](https://tc39.es/ecma262/#sec-throw-statement)
 - [ECMA-262 §20.5 — Error Objects](https://tc39.es/ecma262/#sec-error-objects)
@@ -828,7 +851,7 @@ flowchart TB
 
 ### TC39 proposals
 
-- [`Promise.try` (Stage 1)](https://github.com/tc39/proposal-promise-try)
+- [`Promise.try` (Stage 4)](https://github.com/tc39/proposal-promise-try)
 - [Pipeline operator (Stage 2)](https://github.com/tc39/proposal-pipeline-operator)
 - [Pattern matching `match`](https://github.com/tc39/proposal-pattern-matching)
 - [`throw` expressions (Stage 2)](https://github.com/tc39/proposal-throw-expressions)
