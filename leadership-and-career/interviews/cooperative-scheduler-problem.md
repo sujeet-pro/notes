@@ -144,5 +144,5 @@ scheduler.schedule(highlightMatches(query), { priority: "high" })
 - **Cost of checking.** Yielding after every tiny item is cheap compared with a macrotask hop, because the scheduler only leaves when the slice is used up.
 - **Cancellation.** Accept an `AbortSignal` and drop aborted jobs before resuming them.
 - **Reacting to input.** Chromium's [`navigator.scheduling.isInputPending()`](https://developer.mozilla.org/en-US/docs/Web/API/Scheduling/isInputPending) lets a loop yield only when someone is waiting.
-- **Native help.** [`scheduler.postTask()`](https://developer.mozilla.org/en-US/docs/Web/API/Scheduler/postTask) provides prioritised tasks in Chromium. It is not available in every browser, so keep a fallback.
+- **Native help.** [`scheduler.postTask()`](https://developer.mozilla.org/en-US/docs/Web/API/Scheduler/postTask) provides prioritised tasks, and [`scheduler.yield()`](https://developer.mozilla.org/en-US/docs/Web/API/Scheduler/yield) (Chrome 129 and later) lets an `async` function pause and resume ahead of other queued tasks. Neither is available in every browser, so keep a fallback.
 - **Server side.** In Node.js, use `setImmediate` to hand control back: a busy `MessageChannel` loop there can starve timers.
