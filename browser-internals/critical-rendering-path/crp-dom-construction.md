@@ -598,7 +598,7 @@ Use preload hints only when resources are genuinely hidden from the scanner:
 
 ### Refining Scanner Priorities with `fetchpriority`
 
-The preload scanner assigns each discovered resource a default priority (in Chromium: early stylesheets at *Highest*, parser-blocking scripts in `<head>` at *High*, images at *Low* until layout shows they are in the viewport, with the first few large ones at *Medium*). The [`fetchpriority`](https://web.dev/articles/fetch-priority) attribute (Chromium-based browsers) lets you nudge that decision without changing what the scanner discovers:
+The preload scanner assigns each discovered resource a default priority (in Chromium: early stylesheets at *Highest*, parser-blocking scripts in `<head>` at *High*, images at *Low* until layout shows they are in the viewport, with the first few large ones at *Medium*). The [`fetchpriority`](https://web.dev/articles/fetch-priority) attribute (Baseline 2024) lets you nudge that decision without changing what the scanner discovers:
 
 ```html
 <!-- Tell the scanner to fetch the LCP image at High priority. -->
