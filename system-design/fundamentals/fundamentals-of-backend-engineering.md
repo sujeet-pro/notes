@@ -121,7 +121,7 @@ Keep transactions short. A handler that opens a transaction and then calls a slo
 
 An L7 proxy terminates client connections and multiplexes their requests onto a smaller set of upstream connections. A **sidecar** is such a proxy deployed next to each service instance, so that TLS, retries, timeouts and telemetry are handled outside the application, in any language. Service meshes such as Linkerd and Istio are built this way. The price is an extra hop on each side of a call, more processes to run and upgrade, and one more place where timeouts must agree.
 
-Kubernetes models this as [sidecar containers](https://kubernetes.io/docs/concepts/workloads/pods/sidecar-containers/) (alpha in 1.28), which start before the application and stop after it. Istio is also experimenting with an ambient mode, a mesh without per-pod sidecars.
+Kubernetes models this as [sidecar containers](https://kubernetes.io/docs/concepts/workloads/pods/sidecar-containers/) (alpha in 1.28), which start before the application and stop after it. Istio also offers [ambient mode](https://istio.io/latest/blog/2024/ambient-reaches-ga/), a mesh without per-pod sidecars.
 
 ## Waiting without wasting threads
 
