@@ -615,8 +615,8 @@ Several patterns capture the organisational and performance wins MFEs were meant
 | Pattern | Captures | Trade-off |
 | --- | --- | --- |
 | **Modular monolith** with strict package boundaries | Code ownership, selective build via Nx / Turborepo affected | One repo, one runtime, one release train |
-| **React Server Components** ([RSC](https://legacy.reactjs.org/blog/2020/12/21/data-fetching-with-react-server-components.html), still experimental) | Per-route server rendering, near-zero client JS for non-interactive surfaces, server-only data access | Single deployable; team independence still comes from package boundaries, not runtime split |
-| **Islands architecture** ([Astro Islands](https://docs.astro.build/en/concepts/islands/), [Qwik resumability](https://qwik.builder.io/docs/concepts/resumable/)) | Per-component JS budget, per-island hydration timing, content-first delivery | Strong perf story, but assumes one app and one team for the orchestration layer |
+| **React Server Components** ([RSC, stable since React 19](https://react.dev/reference/rsc/server-components)) | Per-route server rendering, near-zero client JS for non-interactive surfaces, server-only data access | Single deployable; team independence still comes from package boundaries, not runtime split |
+| **Islands architecture** ([Astro Islands](https://docs.astro.build/en/concepts/islands/), [Astro Server Islands](https://docs.astro.build/en/guides/server-islands/), [Qwik resumability](https://qwik.dev/docs/concepts/resumable/)) | Per-component JS budget, per-island hydration timing, content-first delivery | Strong perf story, but assumes one app and one team for the orchestration layer |
 | **Multi-zone routing** ([Next.js Multi-Zones](https://nextjs.org/docs/app/guides/multi-zones)) | Each zone deploys independently behind a single domain via path rewrites | Coarse-grained — the unit is a whole app, not a fragment; cross-zone navigation is a hard reload |
 
 In most cases a modular monolith plus RSC or islands closes the perf and ownership gaps without a registry, a shell, or a federation runtime. Reach for true MFEs only when the org argument — multiple teams, independent release cadence, stable seams — survives that comparison. Also distinguish **micro-frontends** (independent UI modules composed into a single product) from **microsites** (small, standalone websites built for a specific campaign, topic, or product — closer to multi-zone or separate-origin deployments).
@@ -667,7 +667,7 @@ The decision rarely flows top-down from a clean blank slate. More often it works
 
 ## Failure modes and anti-patterns
 
-The pattern collects failure modes the way microservices did a decade ago. The ones that come up most in production are:
+The pattern collects failure modes the way microservices did a decade ago. The [arXiv catalogue of micro-frontend anti-patterns](https://arxiv.org/html/2411.19472v4) (Silva, Rodrigues, and Conte, 2024) covers the field; the ones that come up most in production are:
 
 > [!CAUTION]
 > The biggest risk is shipping a **distributed monolith**: you pay every cost of micro-frontends and get none of the autonomy. Every cross-cutting change still requires every team to redeploy in lockstep, only now also across N pipelines instead of one.
@@ -677,7 +677,7 @@ The pattern collects failure modes the way microservices did a decade ago. The o
 - **Knot frontend.** N×N cross-MFE messaging. Cause: skipping URL/event hierarchy and reaching for a shared store. Fix: re-route ephemeral coupling through events, persistent coupling through the URL.
 - **Golden hammer.** Every project is now a micro-frontend, including the marketing site. Cause: org-level momentum. Fix: a written checklist (the criteria at the top of this article) gating new MFE projects.
 - **Dependency multiplication.** Production payload is dominated by duplicate copies of React, the design system, and a logging client. Cause: not marking shared deps as singletons or not externalising them in import maps. Fix: enforce a singleton list in CI; report duplicate copies via the [MF Chrome DevTools extension](https://module-federation.io/guide/debug/chrome-devtool) or a bundle analyzer.
-- **No CI/CD.** Independent deployment is aspirational; in practice everything ships from a Friday release branch. The fix is the boring one — invest in pipelines before the split, not after.
+- **No CI/CD.** Independent deployment is aspirational; in practice everything ships from a Friday release branch. The catalogue's practitioner survey scored this the most harmful anti-pattern; the fix is the boring one — invest in pipelines before the split, not after.
 
 ## Production lessons worth borrowing
 
@@ -709,8 +709,9 @@ The lesson from both: loading code at runtime is the tractable part. UX consiste
 - [W3C ESI Language Specification 1.0 Note (2001-08-04)](https://www.w3.org/TR/esi-lang/)
 - [Cloudflare — Edge-Side-Includes with Cloudflare Workers](https://blog.cloudflare.com/edge-side-includes-with-cloudflare-workers) and [Making Edge Side Includes (ESI) Automatic and Easy](https://blog.cloudflare.com/making-edge-side-includes-esi-automatic-and-e)
 - [Cloudflare — Incremental adoption of micro-frontends with Cloudflare Workers (fragment piercing)](https://blog.cloudflare.com/fragment-piercing/) and [Web Fragments project](https://web-fragments.dev/)
+- [Silva et al. — A Catalog of Micro Frontends Anti-patterns (arXiv 2024)](https://arxiv.org/html/2411.19472v4)
 - [DAZN Engineering — How DAZN manages micro-frontend infrastructure](https://medium.com/dazn-tech/how-dazn-manages-micro-frontend-infrastructure-f045d7c634c2)
 - [Zalando Engineering — Micro Frontends: from Fragments to Renderers](https://engineering.zalando.com/posts/2021/03/micro-frontends-part1.html) and [Tailor (GitHub)](https://github.com/zalando/tailor)
 - [Nolan Lawson — Shadow DOM and accessibility: the trouble with ARIA](https://nolanlawson.com/2022/11/28/shadow-dom-and-accessibility-the-trouble-with-aria/)
 - [MDN — Web components](https://developer.mozilla.org/en-US/docs/Web/API/Web_components), [`ElementInternals`](https://developer.mozilla.org/en-US/docs/Web/API/ElementInternals), [`attachShadow({ delegatesFocus })`](https://developer.mozilla.org/en-US/docs/Web/API/Element/attachShadow)
-- Adjacent patterns: [React Server Components introduction](https://legacy.reactjs.org/blog/2020/12/21/data-fetching-with-react-server-components.html), [Astro Islands](https://docs.astro.build/en/concepts/islands/), [Qwik resumability](https://qwik.builder.io/docs/concepts/resumable/), [Next.js Multi-Zones](https://nextjs.org/docs/app/guides/multi-zones)
+- Adjacent patterns: [React Server Components reference](https://react.dev/reference/rsc/server-components), [Astro Islands](https://docs.astro.build/en/concepts/islands/) and [Server Islands](https://docs.astro.build/en/guides/server-islands/), [Qwik resumability](https://qwik.dev/docs/concepts/resumable/), [Next.js Multi-Zones](https://nextjs.org/docs/app/guides/multi-zones)
