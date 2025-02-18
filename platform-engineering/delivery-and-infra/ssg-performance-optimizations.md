@@ -63,7 +63,7 @@ Three architectural decisions compound to determine an SSG site's TTFB, blast ra
 
 ## SSG vs SSR vs ISR vs CSR
 
-Few products need one rendering mode everywhere: modern frameworks (Next.js 14, Astro 4, SvelteKit) let you mix per route. Pick the mode by data freshness and personalization cost, not by ideology.
+Few products need one rendering mode everywhere: modern frameworks (Next.js 15, Astro 5, SvelteKit) let you mix per route. Pick the mode by data freshness and personalization cost, not by ideology.
 
 | Property                        | SSG                                | SSR                            | ISR (revalidate)                                | CSR                                              |
 | ------------------------------- | ---------------------------------- | ------------------------------ | ----------------------------------------------- | ------------------------------------------------ |
@@ -77,6 +77,8 @@ Few products need one rendering mode everywhere: modern frameworks (Next.js 14, 
 In Next.js, per-route ISR is the `revalidate` route segment config[^next-isr].
 
 Astro mixes static HTML with hydrated islands[^astro].
+
+Since Astro 5, Server Islands also let a static marketing page stream in a personalized header without rendering the whole page on demand[^server-islands].
 
 Everything from here on assumes pure SSG output served from S3 + CloudFront with optional edge functions. Hybrid frameworks plug in cleanly because the deployment substrate is the same.
 
@@ -161,7 +163,7 @@ The two AWS edge compute primitives look interchangeable on a slide. They are no
 | Max execution time     | < 1 ms                             | 5 s (viewer) / 30 s (origin)                   |
 | Per-request peak scale | Millions/sec                       | Thousands/sec/region                           |
 | Memory                 | 2 MB                               | 128 MB viewer / 128 MB – 10,240 MB origin[^lambda-edge-quotas] |
-| Code package           | 10 KB                              | 1 MB (viewer) / 50 MB (origin), compressed[^lambda-edge-quotas] |
+| Code package           | 10 KB                              | 50 MB compressed (viewer and origin)[^lambda-edge-quotas] |
 | Languages              | JavaScript (`cloudfront-js-2.0`: ES 5.1 + selected ES6–ES12; `1.0`: ES 5.1)[^cff-runtime] | Node.js, Python                                |
 | Network access         | No                                 | Yes, any destination |
 | Body access            | No request body                    | Request body; can replace, but not read, the origin response body |
@@ -417,7 +419,7 @@ The Lambda@Edge pattern is still the right call when:
 - You need cohort logic (geo, IP hash, account ID) that isn't expressible as a weight or sticky header.
 - You're running a multi-tenant CDN where the routing logic is data-driven from a database.
 
-Whatever drives the routing must be part of the cache key, or the first cached response is served to both cohorts.
+Simple cookie- or header-based origin switching can also run in CloudFront Functions through [`cf.updateRequestOrigin()`](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/helper-functions-origin-modification.html). Whichever you use, whatever drives the routing must be part of the cache key, or the first cached response is served to both cohorts.
 
 ```javascript title="cookie-routing.js" collapse={1-4}
 // Lambda@Edge — origin-request trigger.
@@ -666,6 +668,7 @@ Decisions worth making once and revisiting only on signal:
 [^inp]: [web.dev — Interaction to Next Paint becomes a Core Web Vital on March 12](https://web.dev/blog/inp-cwv-march-12).
 [^next-isr]: [Next.js docs — Incremental Static Regeneration](https://nextjs.org/docs/app/guides/incremental-static-regeneration).
 [^astro]: [Astro docs — Islands architecture](https://docs.astro.build/en/concepts/islands/).
+[^server-islands]: [Astro 5 release notes](https://astro.build/blog/astro-5/).
 [^invalidation]: [AWS docs — Pay for file invalidation](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/PayingForInvalidation.html). First 1,000 paths/month free, $0.005 per path beyond, wildcards count as one path.
 [^edge-functions]: [AWS docs — Differences between CloudFront Functions and Lambda@Edge](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/edge-functions-choosing.html). Capability matrix and pricing.
 [^cf-features]: [AWS — Amazon CloudFront features](https://aws.amazon.com/cloudfront/features/). The global footprint of POPs and regional edge caches.
@@ -678,4 +681,4 @@ Decisions worth making once and revisiting only on signal:
 [^header-caching]: [AWS docs — Cache content based on request headers](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/header-caching.html). Use `CloudFront-Is-*-Viewer` headers in the cache policy; never the raw `User-Agent` (it shreds the hit ratio).
 [^cff-runtime]: [AWS docs — JavaScript runtime 2.0 features for CloudFront Functions](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/functions-javascript-runtime-20.html) and [JavaScript runtime 1.0 features](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/functions-javascript-runtime-10.html). The `cloudfront-js-2.0` runtime is ES 5.1-compliant with selected ES6–ES12 features (notably `let`/`const`, arrow functions, template literals, `async`/`await`, `Object.assign`, numeric separators, `Buffer`); the `1.0` runtime is ES 5.1 with only a narrow ES6–ES9 sliver. Neither runtime exposes the file system, environment variables, or `setTimeout`/`setInterval`, and there is no network access.
 [^cd-quotas]: [AWS docs — Quotas and other considerations for continuous deployment](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/continuous-deployment-quotas-considerations.html). 15% maximum weight, 300–3600 s session-stickiness idle duration, no HTTP/3.
-[^lambda-edge-quotas]: [AWS docs — Quotas on Lambda@Edge](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/cloudfront-limits.html#limits-lambda-at-edge). Viewer-triggered functions are capped at 128 MB memory; origin-triggered functions allow standard Lambda memory (128 MB – 10,240 MB). Compressed packages are capped at 1 MB (viewer) and 50 MB (origin), with 5 s and 30 s timeouts respectively.
+[^lambda-edge-quotas]: [AWS docs — Quotas on Lambda@Edge](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/cloudfront-limits.html#limits-lambda-at-edge). Viewer-triggered functions are capped at 128 MB memory; origin-triggered functions allow standard Lambda memory (128 MB – 10,240 MB). Both allow a 50 MB compressed package; viewer functions time out at 5 s, origin functions at 30 s.
