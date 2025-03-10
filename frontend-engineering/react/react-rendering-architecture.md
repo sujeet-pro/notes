@@ -1,12 +1,12 @@
 ---
 title: "React Rendering Architecture: Fiber, Lanes, Streaming SSR, and RSC"
-description: "How React renders under the hood — the Fiber reconciliation engine, lane-based priority scheduling, streaming SSR with Suspense, and React Server Components."
+description: "How React renders under the hood — the Fiber reconciliation engine, lane-based priority scheduling, streaming SSR with Suspense, React Server Components stabilized in React 19, and the React Compiler in beta."
 date: 2022-04-28
 tags: [react, frontend, performance, rendering, "server-components"]
 ---
 # React Rendering Architecture: Fiber, Lanes, Streaming SSR, and RSC
 
-React's rendering architecture has evolved from a synchronous stack-based reconciler to a concurrent system built on Fiber's virtual call stack. This note works through the four layers that, together, define how a modern React app actually renders: the **Fiber reconciler**, the **lane-based priority scheduler**, **streaming SSR with Suspense**, and **React Server Components** (RSC) — available today through frameworks such as the Next.js App Router. Each layer builds on the one below it, and most production performance and correctness questions trace back to which layer is making the decision. The audience is senior engineers who already write React and want to make architecture-level calls about which rendering strategy to use, where to place Suspense boundaries, and what infrastructure RSC actually requires.
+React's rendering architecture has evolved from a synchronous stack-based reconciler to a concurrent system built on Fiber's virtual call stack. This note works through the four layers that, together, define how a modern React app actually renders: the **Fiber reconciler**, the **lane-based priority scheduler**, **streaming SSR with Suspense**, and **React Server Components** (RSC) — stable as of [React 19, December 2024](https://react.dev/blog/2024/12/05/react-19). Each layer builds on the one below it, and most production performance and correctness questions trace back to which layer is making the decision. The audience is senior engineers who already write React and want to make architecture-level calls about which rendering strategy to use, where to place Suspense boundaries, and what infrastructure RSC actually requires.
 
 ## Mental model
 
@@ -49,7 +49,7 @@ flowchart TB
 2. **Reconciliation runs in two phases.** The render phase builds a work-in-progress (WIP) tree and is interruptible — the scheduler yields to the host every ~5 ms via `MessageChannel.postMessage`. The commit phase applies DOM mutations synchronously and cannot be interrupted.
 3. **Lanes are a 31-bit priority bitmask.** As of React 18, every update gets a lane bit; the scheduler walks the highest-priority bit set first. Sync (discrete input) preempts transitions; transitions preempt idle work. This replaced the older expiration-time model.
 4. **Rendering location is orthogonal to Fiber.** CSR, SSR, and RSC all use the same Fiber reconciler. They differ in *where* the render runs and *what* crosses the wire — DOM API calls in the browser for CSR, an HTML string for SSR, a serialized component tree (the **Flight** payload) for RSC.
-5. **RSC runs through frameworks.** Server Components ship zero JavaScript to the client, fetch data directly on the server, and integrate with Suspense for progressive streaming. Only modules marked with `"use client"` end up in the client bundle.
+5. **RSC is stable in React 19.** Server Components ship zero JavaScript to the client, fetch data directly on the server, and integrate with Suspense for progressive streaming. Only modules marked with `"use client"` end up in the client bundle.
 
 ## 1. The Fiber reconciliation engine
 
@@ -286,7 +286,7 @@ A mismatch happens when the markup React would produce on the client differs fro
 | Browser-only APIs      | `window.innerWidth`              | Read inside `useEffect` (a `typeof window` branch in render causes mismatch) |
 | Random values          | `Math.random()`                  | Generate on the server, pass as a prop                                       |
 | User-locale formatters | `Intl.DateTimeFormat()`          | Pin the locale + timezone explicitly                                         |
-| Extension-injected DOM | Ad blockers, password managers   | Test with extensions disabled                                                |
+| Extension-injected DOM | Ad blockers, password managers   | React 19 skips unexpected tags in `<head>` and `<body>`                      |
 
 React 18's recovery model is more aggressive than React 17's. Per the [React 18 upgrade guide](https://react.dev/blog/2022/03/08/react-18-upgrade-guide), React no longer patches individual nodes on a text or structure mismatch. If the mismatch is **inside a Suspense boundary**, React discards that subtree's server HTML and re-renders it on the client. If it is **outside any Suspense boundary**, React falls back to a full client render of the entire root, throwing away the SSR payload for that page load. Both paths are correct but expensive — recovery costs you a paint, and in the root-fallback case it costs you the entire SSR benefit.
 
@@ -355,11 +355,13 @@ The mechanism, in three steps:
 2. It emits the shell HTML immediately, with a `<template>` placeholder where the suspended subtree will go.
 3. As each suspended Promise resolves, React streams a small `<script>` block that injects the resolved HTML and tells the client runtime to swap the placeholder.
 
-#### Avoiding waterfalls
+#### React 19 changed sibling render behavior
 
-Sibling components that fetch during render start their requests together, but a parent that fetches before rendering a child that fetches again creates a waterfall. Two practices help:
+In React 18, when a component suspended, React kept rendering its siblings before committing the fallback — so fetch-on-render siblings naturally fanned out. The React 19 release candidate [stopped rendering those siblings](https://github.com/facebook/react/issues/29898) so fallbacks could show sooner, which turned React Query / TanStack Suspense patterns into waterfalls. After community pushback ([TkDodo's three-act write-up](https://tkdodo.eu/blog/react-19-and-suspense-a-drama-in-3-acts) covers that episode), stable React 19 shipped **pre-warming**: React [commits the nearest fallback immediately, then schedules another render of the suspended siblings](https://react.dev/blog/2024/04/25/react-19-upgrade-guide#improvements-to-suspense) so their lazy requests still start while the tree is suspended ([React team explanation](https://github.com/facebook/react/issues/29898#issuecomment-2477449973)).
 
-- **Move data fetching out of render.** Use route loaders or fetch from server components.
+Pre-warming has limits: it does not apply when a component suspends during hydration, and it cannot parallelize sequential requests inside one component or down a parent → child chain. Two practices still help:
+
+- **Move data fetching out of render.** Use route loaders (TanStack Router, React Router data APIs) or fetch from server components. This is the React team's recommended path.
 - **Split the Suspense boundary.** Give sections that should reveal independently their own `<Suspense>`, so a slow one does not hold back the rest.
 
 ## 3. Server-rendered architectures beyond the request
@@ -613,9 +615,24 @@ async function AsyncHeader() {
 }
 ```
 
-Because each `<Suspense>` is its own streaming unit, `AsyncHeader` and `AsyncProductList` are flushed independently, whichever resolves first. Their fetches also start in parallel: the server keeps rendering sibling server components while one is awaiting, so one slow component does not delay the other's request.
+Because each `<Suspense>` is its own streaming unit, `AsyncHeader` and `AsyncProductList` are flushed independently, whichever resolves first. Their fetches also start in parallel: the server keeps rendering sibling server components while one is awaiting, so the client-side sibling behavior discussed in §2.3 does not serialize them.
 
-### 4.5 RSC performance and infra implications
+### 4.5 React 19 RSC enhancements
+
+React 19 stabilized RSC and shipped a related set of primitives that make server-driven mutations ergonomic from client components:
+
+| Feature           | Description                                                                    |
+| ----------------- | ------------------------------------------------------------------------------ |
+| **Actions**       | Async functions in `startTransition` with automatic pending/error state        |
+| **`useActionState`** | Returns `[state, action, isPending]` for form-style action invocation        |
+| **`useFormStatus`**  | Reads the parent `<form>` action's pending state without prop drilling       |
+| **`useOptimistic`**  | Applies an optimistic UI update while the server confirms                    |
+| **`use()` hook**     | Reads a promise or context directly inside render (suspends if not resolved) |
+| **Ref as prop**      | Function components accept `ref` as a normal prop; `forwardRef` is no longer required |
+
+Each is documented in the [React 19 release post](https://react.dev/blog/2024/12/05/react-19).
+
+### 4.6 RSC performance and infra implications
 
 | Aspect                  | Effect of adopting RSC                                                |
 | ----------------------- | --------------------------------------------------------------------- |
@@ -632,7 +649,7 @@ The trade is bundle and request-count for origin compute and operational surface
 
 ## 5. The React Compiler
 
-The [React Compiler](https://react.dev/learn/react-compiler) (formerly "React Forget") is a build-time optimizer that aims to memoize components and values automatically. It has not had a stable release, so manual memoization remains the tool today.
+The [React Compiler](https://react.dev/learn/react-compiler) (formerly "React Forget") is a build-time optimizer that automatically memoizes components and values. It is a separate package from React 19 and is currently in [beta](https://react.dev/blog/2024/10/21/react-compiler-beta-release).
 
 ### 5.1 What it does
 
@@ -675,7 +692,7 @@ The four layers build on each other: Fiber, then Lanes, then Suspense and concur
 
 A regression at any layer ripples upward. RSC streaming relies on Suspense's ability to pause render at arbitrary points; that ability requires Fiber's interruptible render phase; that requires the lane-based scheduler to know when to yield.
 
-The practical payoff is making decisions at the right layer. *When* to add a Suspense boundary is a Suspense question. *When* to switch from SSR to RSC is an execution-model question. *When* to add `useMemo` is a rendering-cost question, not a default. Many performance regressions and odd hydration bugs are layer confusion: reaching for a higher-layer API (`startTransition`) to fix a lower-layer problem (a render that does too much synchronous work), or the reverse.
+The practical payoff is making decisions at the right layer. *When* to add a Suspense boundary is a Suspense question. *When* to switch from SSR to RSC is an execution-model question. *When* to add `useMemo` in a Compiler-enabled codebase is an "is this an escape hatch?" question, not a default. Many performance regressions and odd hydration bugs are layer confusion: reaching for a higher-layer API (`startTransition`) to fix a lower-layer problem (a render that does too much synchronous work), or the reverse.
 
 ### 6.2 Picking a strategy
 
@@ -710,7 +727,7 @@ flowchart TD
 The footguns that bite in production are not in the happy path of any of these models — they are at the seams.
 
 - **Hydration mismatches in production silently fall back to client render.** You lose the SSR benefit for that page load and the user sees a flicker. Treat any dev-only mismatch warning as a P1 bug.
-- **Fetch-on-render in client Suspense trees can waterfall.** Sequential requests within one component or down a parent → child chain run one after another. You will not see this in synthetic benchmarks; you will see it in waterfall RUM data on real networks.
+- **Fetch-on-render in client Suspense trees can still waterfall.** React 19 pre-warms suspended siblings, but not during hydration, and not for sequential requests within one component or a parent → child chain. You will not see this in synthetic benchmarks; you will see it in waterfall RUM data on real networks.
 - **`"use client"` placed high in an import graph pulls in more than expected.** Audit the client bundle composition after every refactor — `next build` (and equivalents) will tell you which modules became client modules.
 - **Server component code that imports a client-only library crashes at runtime.** Type checking does not catch this because the import is technically valid; the failure is environmental.
 - **`useEffect` inside a Suspense fallback never runs if the fallback never renders.** Surprisingly common bug when porting an existing component into a Suspense subtree.
@@ -719,7 +736,8 @@ The footguns that bite in production are not in the happy path of any of these m
 
 ### Official documentation
 
-- [React Compiler](https://react.dev/learn/react-compiler)
+- [React 19 release](https://react.dev/blog/2024/12/05/react-19)
+- [React Compiler beta](https://react.dev/blog/2024/10/21/react-compiler-beta-release)
 - [Server Components reference](https://react.dev/reference/rsc/server-components)
 - [`"use client"` directive](https://react.dev/reference/rsc/use-client)
 - [`"use server"` directive](https://react.dev/reference/rsc/use-server)
@@ -732,6 +750,7 @@ The footguns that bite in production are not in the happy path of any of these m
 - [React Fiber Architecture](https://github.com/acdlite/react-fiber-architecture) — Andrew Clark's design doc
 - [React 16: A look inside the rewrite](https://engineering.fb.com/2017/09/26/web/react-16-a-look-inside-an-api-compatible-rewrite-of-our-frontend-ui-library/) — Meta engineering post-mortem of the Fiber rewrite
 - [New Suspense SSR architecture](https://github.com/reactwg/react-18/discussions/37) — original React 18 working-group post
+- [React 19 Suspense sibling behavior](https://github.com/facebook/react/issues/29898) — issue and the React team's pre-warming update
 
 ### Implementation deep-dives
 
@@ -745,3 +764,4 @@ The footguns that bite in production are not in the happy path of any of these m
 - [Next.js App Router](https://nextjs.org/docs/app) — RSC implementation in Next.js
 - [Vercel ISR documentation](https://vercel.com/docs/incremental-static-regeneration)
 - [Rendering on the Web](https://web.dev/articles/rendering-on-the-web) — Google's rendering-strategy comparison
+- [React 19 and Suspense — A Drama in 3 Acts](https://tkdodo.eu/blog/react-19-and-suspense-a-drama-in-3-acts) — TkDodo on the sibling-rendering change
