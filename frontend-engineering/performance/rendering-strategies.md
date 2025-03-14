@@ -85,7 +85,7 @@ Edge SSR wins when responses depend only on request metadata (cookies, headers, 
 
 SSG renders routes to complete HTML, CSS, and asset files during build/deploy and serves them directly from a CDN or static host with zero request-time compute.
 
-- **Output is fixed at build time:** `renderToString` and `renderToStaticMarkup` do not wait for Suspense data, so frameworks fetch data before rendering each page.
+- **React 19 static APIs:** [React 19](https://react.dev/blog/2024/12/05/react-19) (released December 5, 2024) added `prerender` (Web Streams) and `prerenderToNodeStream` (Node Streams) under `react-dom/static`. Unlike `renderToString`, they wait for async data to resolve before emitting the static HTML stream; they do not stream progressive chunks during loading.
 - **Performance profile:** No origin rendering latency on requests, complete HTML immediately available for paint and crawlers, minimal layout shift when markup matches final state. If no client runtime ships, main-thread hydration cost is zero.
 - **The build-time ceiling:** Build duration scales with route count × per-route data fetching and rendering work. At tens of thousands of SKUs or frequent editorial edits, full rebuilds turn deploys into a publishing queue.
 - **Deferred generation:** Frameworks avoid rebuilding every route up front by prerendering popular paths and generating the rest on first request: Next.js uses `generateStaticParams` with dynamic fallback; Astro focuses on static builds by default and shifts dynamic paths to on-demand rendering (`export const prerender = false`) with an adapter.
@@ -124,7 +124,7 @@ revalidatePath('/products/linen-shirt');
 | **Multi-instance coherence** | Host- and adapter-dependent; verify shared cache storage across regions/instances | Governed by CDN purge propagation |
 | **Portability** | Framework- and host-specific | Standard HTTP semantics |
 
-**Important caveat:** Treat "ISR" as an implementation capability, not a portable HTTP guarantee. Record the exact invalidation trigger, stale window, cache storage backend, and render-failure behavior for your framework version and hosting adapter. In SvelteKit, for example, ISR is provided through `@sveltejs/adapter-vercel` and has no effect on routes with `export const prerender = true` ([SvelteKit Vercel adapter docs](https://kit.svelte.dev/docs/adapter-vercel)).
+**Important caveat:** Treat "ISR" as an implementation capability, not a portable HTTP guarantee. Record the exact invalidation trigger, stale window, cache storage backend, and render-failure behavior for your framework version and hosting adapter. In SvelteKit, for example, ISR is provided through `@sveltejs/adapter-vercel` and has no effect on routes with `export const prerender = true` ([SvelteKit Vercel adapter docs](https://svelte.dev/docs/kit/adapter-vercel)).
 
 ## Modern composition models
 
@@ -187,9 +187,9 @@ Calling [`hydrateRoot`](https://react.dev/reference/react-dom/client/hydrateRoot
 
 ### React Server Components (RSC)
 
-React Server Components execute exclusively in a server environment (either once at build time or per request) and produce a serialized representation (commonly called the Flight payload) rather than browser-executable component JS. RSC sits one layer *below* SSR: SSR turns a React tree into initial HTML, while RSC determines which component code crosses into the client bundle at all.
+[React Server Components](https://react.dev/reference/rsc/server-components) execute exclusively in a server environment (either once at build time or per request) and produce a serialized representation (commonly called the Flight payload) rather than browser-executable component JS. RSC sits one layer *below* SSR: SSR turns a React tree into initial HTML, while RSC determines which component code crosses into the client bundle at all.
 
-- **No directive for Server Components:** A widespread mistake is labeling Server Components with `'use server'`. `'use client'` marks the client module boundary; `'use server'` marks **Server Actions** that Client Components can invoke over HTTP.
+- **No directive for Server Components:** A widespread mistake is labeling Server Components with `'use server'`. React's docs explicitly state **there is no directive for Server Components**. `'use client'` marks the client module boundary; `'use server'` marks **Server Functions** (formerly often called Server Actions) that Client Components can invoke over HTTP.
 - **What crosses the wire:** Rendered output of Server Components, opaque references to Client Component chunk bundles, and serialized props passed across the server-to-client boundary. Server-only libraries (markdown parsers, schema validators, SDK clients, DB drivers) stay off the browser bundle.
 - **Composition rule:** Server Components can render Client Components with serializable props. Client Components cannot import Server Components directly, though they can receive already-rendered Server Components via `children` or props.
 - **Security boundary:** Every prop passed from a Server Component to a Client Component appears in the network payload — treat it as public. Never pass secrets, internal tokens, or unredacted PII through that boundary. Likewise, every `'use server'` function is a discoverable HTTP POST endpoint: enforce authentication, authorization, input validation, and rate limiting inside it.
@@ -224,17 +224,17 @@ From the [Astro template directives reference](https://docs.astro.build/en/refer
 | :--- | :--- | :--- |
 | *(none)* | Never (static HTML only) | Headers, footers, prose, specs, structured tables |
 | `client:load` | Immediately on page load | Above-the-fold controls needed right away |
-| `client:idle` | When `requestIdleCallback` fires | Lower-priority controls such as newsletter forms |
+| `client:idle` | When `requestIdleCallback` fires (optional `timeout` option added in `astro@4.15.0`) | Lower-priority controls such as newsletter forms |
 | `client:visible` | When entering viewport via `IntersectionObserver` (optional `rootMargin` added in `astro@4.1.0`) | Below-the-fold labs, carousels, charts, comments |
 | `client:media={QUERY}` | When CSS media query matches | Mobile-only drawers or desktop-only sidebars |
 | `client:only={FRAMEWORK}` | Skips SSR; renders and hydrates client-side only | Browser-only widgets requiring `window`, canvas, or WebGL |
 
-- **Static and on-demand output:** Astro builds static pages by default. With an adapter, `output: 'hybrid'` prerenders by default and lets a route opt out with `export const prerender = false`; `output: 'server'` does the reverse ([server-side rendering](https://docs.astro.build/en/guides/server-side-rendering/)).
+- **Server islands (`server:defer`):** [Astro server islands](https://docs.astro.build/en/guides/server-islands/) require an adapter and split dynamic or personalized regions into separate runtime-rendered endpoints swapped into a static page with `slot="fallback"`. Note that current [Astro on-demand rendering docs](https://docs.astro.build/en/guides/on-demand-rendering) use `output: 'static'` (default, with per-route `export const prerender = false`) or `output: 'server'` (with per-route `export const prerender = true`); the older `'hybrid'` output flag has been superseded.
 - **Islands vs partial/selective hydration:** Partial/selective hydration still loads one shared framework runtime across the page to coordinate hydration boundaries. Islands run independently (even across different frameworks) and ship zero framework runtime on routes without islands. If multiple islands on one page share the same framework, Astro sends that framework once per page.
 
 ### Resumability (Qwik)
 
-[Qwik resumability](https://qwik.builder.io/docs/concepts/resumable/) eliminates eager client-side hydration replay. During SSR/SSG, the framework serializes three things directly into the HTML:
+[Qwik resumability](https://qwik.dev/docs/concepts/resumable) eliminates eager client-side hydration replay. During SSR/SSG, the framework serializes three things directly into the HTML:
 
 1. **Event listeners** (e.g., `on:click` attributes pointing to lazy chunk URLs)
 2. **Component tree relationships**
@@ -271,9 +271,9 @@ Modern frameworks compose static shells and dynamic holes inside one response:
 | **Public static assets (hashed)** | `Cache-Control: public, max-age=31536000, immutable` | SSG / static CDN |
 | **Shared public HTML (periodic refresh)** | `Cache-Control: public, s-maxage=N, stale-while-revalidate=M` + explicit `Vary` | SSG, ISR, or CDN-cached SSR |
 | **Cohort HTML (region / currency / experiment)** | Partition cache key on low-cardinality cohort *only*; cap cardinality | Partitioned edge/CDN cache or prerendered shell + dynamic island |
-| **User-specific / session HTML or API** | `Cache-Control: private, no-store` | Uncached SSR or authenticated client fetch |
+| **User-specific / session HTML or API** | `Cache-Control: private, no-store` | Uncached SSR, `server:defer` island, or authenticated client fetch |
 
-Never bake session cookies or per-user headers into a route whose HTML is shared through ISR or CDN `s-maxage`. Keep the personalized fragment behind a separate request boundary (streamed `<Suspense>` or authenticated JSON fetch) and confirm with cache-response headers (`Age`, `X-Cache` / CDN hit header) that private responses are never stored.
+Never bake session cookies or per-user headers into a route whose HTML is shared through ISR or CDN `s-maxage`. Keep the personalized fragment behind a separate request boundary (`server:defer`, streamed `<Suspense>`, or authenticated JSON fetch) and confirm with cache-response headers (`Age`, `X-Cache` / CDN hit header) that private responses are never stored.
 
 ### Crawler, preview-bot, and AI-fetcher realities
 
@@ -324,10 +324,10 @@ flowchart TD
 
 | Criterion | CSR | Blocking SSR | SSG | ISR / on-demand | Streaming SSR / PPR | Islands (Astro-style) | Resumability (Qwik-style) |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Freshness** | Live client | Per-request | Build-time | Bounded window / webhook | Shell cached + dynamic holes | Static shell + client fetch | Per-request SSR or SSG |
-| **Personalization** | Full | Full | None | None (page-level) | Dynamic holes only | Client islands only | Full (on SSR) |
+| **Freshness** | Live client | Per-request | Build-time | Bounded window / webhook | Shell cached + dynamic holes | Static shell + `server:defer` / client fetch | Per-request SSR or SSG |
+| **Personalization** | Full | Full | None | None (page-level) | Dynamic holes only | Server/client islands only | Full (on SSR) |
 | **SEO / raw HTML** | Weak (two-wave / empty raw HTML) | Strong | Strong | Strong | Strong for shell; verify metadata for bots | Strong | Strong |
-| **TTFB driver** | Static CDN shell | Slowest server fetch | Static CDN | CDN hit vs miss regen | Shell ready (no slow wait) | Static CDN | SSR data fetch (or CDN if SSG) |
+| **TTFB driver** | Static CDN shell | Slowest server fetch | Static CDN | CDN hit vs miss regen | Shell ready (no slow wait) | Static CDN (unless `server:defer`) | SSR data fetch (or CDN if SSG) |
 | **LCP driver** | JS exec + API waterfall | Origin TTFB | Immediate HTML | Immediate HTML (hit) | Immediate shell HTML | Immediate HTML | Immediate HTML |
 | **INP / client JS risk** | High (full SPA) | High (full hydration) | Low–none if static | Low–high (matches client JS) | Medium–low (with RSC + Suspense) | Low (per-island opt-in) | Low startup (lazy handlers) |
 | **Origin compute** | None (HTML) | Linear w/ req/min | Zero | Revalidation only | Dynamic holes only | Zero (static) / island-only | Linear w/ SSR req/min |
@@ -414,8 +414,10 @@ onTTFB(report);
 
 ### React
 
+- React. [React v19 release blog (December 5, 2024)](https://react.dev/blog/2024/12/05/react-19). `prerender` / `prerenderToNodeStream`, RSC, and Server Functions.
 - React. [React v18.0 release blog (March 29, 2022)](https://react.dev/blog/2022/03/29/react-v18). Concurrent rendering, `hydrateRoot`, and selective hydration.
-- React. [`'use client'` directive](https://react.dev/reference/react/use-client) and [`'use server'` directive](https://react.dev/reference/react/use-server). Client and server module boundaries.
+- React. [Server Components reference](https://react.dev/reference/rsc/server-components). Server-only execution and no-directive rule.
+- React. [`'use client'` directive](https://react.dev/reference/rsc/use-client) and [`'use server'` directive](https://react.dev/reference/rsc/use-server). Client/server module and RPC boundaries.
 - React. [`renderToPipeableStream`](https://react.dev/reference/react-dom/server/renderToPipeableStream) and [`renderToReadableStream`](https://react.dev/reference/react-dom/server/renderToReadableStream). Node.js and Web Streams SSR APIs.
 - React. [`hydrateRoot`](https://react.dev/reference/react-dom/client/hydrateRoot). Hydration requirements and mismatch handling.
 
@@ -427,15 +429,15 @@ onTTFB(report);
 
 ### Astro
 
-- Astro. [Islands architecture](https://docs.astro.build/en/concepts/islands/). Client islands and zero-JS default.
-- Astro. [Template directives reference](https://docs.astro.build/en/reference/directives-reference/). `client:load`, `client:idle`, `client:visible`, `client:media`, and `client:only`.
-- Astro. [Server-side rendering guide](https://docs.astro.build/en/guides/server-side-rendering/). Static, hybrid and server output modes.
+- Astro. [Islands architecture](https://docs.astro.build/en/concepts/islands/). Client islands, server islands, and zero-JS default.
+- Astro. [Template directives reference](https://docs.astro.build/en/reference/directives-reference/). `client:load`, `client:idle`, `client:visible`, `client:media`, `client:only`, and `server:defer`.
+- Astro. [Server islands guide](https://docs.astro.build/en/guides/server-islands/) and [On-demand rendering guide](https://docs.astro.build/en/guides/on-demand-rendering). `output: 'static'` / `'server'` and `prerender = false`.
 
 ### Nuxt, SvelteKit, Qwik, and edge runtimes
 
 - Nuxt. [Rendering modes (`routeRules`)](https://nuxt.com/docs/guide/concepts/rendering). Per-route SSG, SWR, ISR and client-only rendering.
-- SvelteKit. [Vercel adapter (`isr`)](https://kit.svelte.dev/docs/adapter-vercel).
-- Qwik. [Resumable vs. hydration](https://qwik.builder.io/docs/concepts/resumable/). Serialized listeners, state graph, and Qwikloader.
+- SvelteKit. [Project types](https://svelte.dev/docs/kit/project-types) and [Vercel adapter (`isr`)](https://svelte.dev/docs/kit/adapter-vercel).
+- Qwik. [Resumable vs. hydration](https://qwik.dev/docs/concepts/resumable). Serialized listeners, state graph, and Qwikloader.
 - Cloudflare. [Workers platform limits](https://developers.cloudflare.com/workers/platform/limits). CPU time, memory, and request limits.
 - AWS. [Differences between CloudFront Functions and Lambda@Edge](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/edge-functions-choosing.html). Runtime and scale ceilings.
 - Shopify. [Oxygen runtime](https://shopify.dev/docs/storefronts/headless/hydrogen/deployments/oxygen-runtime). `workerd` runtime and Web Standards APIs.
