@@ -392,6 +392,8 @@ function SearchPage() {
 }
 ```
 
+React 19 added an optional second argument, `useDeferredValue(value, initialValue)`, which controls what the hook returns on the **initial** render — useful for SSR'd pages where you want the server and hydration render to use a cheap placeholder and push the expensive render into a background pass.
+
 | Debouncing (`setTimeout`) | `useDeferredValue` |
 | --- | --- |
 | Fixed delay (e.g. 300 ms) regardless of device speed | No fixed delay; defers only as long as React is busy |
@@ -427,27 +429,32 @@ flowchart TD
 
 ### Suspense for data
 
-Suspense lets a component "wait" for something and render a fallback meanwhile. In React 18 the well-supported cases are code splitting with `React.lazy` and Suspense-aware data layers such as Relay; ad-hoc data fetching with Suspense is [not yet recommended](https://reactjs.org/blog/2022/03/29/react-v18.html#suspense-in-data-frameworks).
+Suspense lets a component "wait" for an async resource and render a fallback meanwhile. The unit of suspension is whatever the data layer throws — historically a thrown promise from a route loader or a Suspense-aware client (Relay, TanStack Query with `useSuspenseQuery`). React 19 added the [`use()` hook](https://react.dev/reference/react/use) as a first-party way to unwrap a promise during render.
 
-```tsx title="Nested Suspense boundaries"
-import { Suspense, lazy } from "react"
+```tsx title="Suspense with the React 19 use() hook"
+import { Suspense, use } from "react"
 
-const ProfileDetails = lazy(() => import("./ProfileDetails"))
-const ProfilePosts = lazy(() => import("./ProfilePosts"))
-
-function ProfilePage() {
+function ProfilePage({ userPromise, postsPromise }) {
   return (
     <Suspense fallback={<ProfileSkeleton />}>
-      <ProfileDetails />
+      <ProfileDetails promise={userPromise} />
       <Suspense fallback={<PostsSkeleton />}>
-        <ProfilePosts />
+        <ProfilePosts promise={postsPromise} />
       </Suspense>
     </Suspense>
   )
 }
+
+function ProfileDetails({ promise }) {
+  const user = use(promise)
+  return <h1>{user.name}</h1>
+}
 ```
 
-Nested boundaries reveal content top-down: the outer fallback shows until `ProfileDetails` is ready, then the inner fallback shows until `ProfilePosts` is. Without a transition, suspending hides whatever was on screen and shows the fallback. **With a transition wrapping the navigation**, React keeps the current page visible until the new page is ready:
+> [!IMPORTANT]
+> Don't construct the promise inline in a client component. `use(fetch(url))` recreates a fresh promise on every render and either suspends forever or thrashes the cache. Promises must be created by something with stable identity — a server component, a router loader, or a query library that caches by key.
+
+Nested boundaries reveal content top-down: the outer fallback shows until `ProfileDetails` resolves, then the inner fallback shows until `ProfilePosts` resolves. Without a transition, suspending hides whatever was on screen and shows the fallback. **With a transition wrapping the navigation**, React keeps the current page visible until the new page is ready:
 
 ```tsx title="Transition keeps the previous view visible during navigation"
 function Router() {
@@ -665,8 +672,9 @@ Most React apps don't need aggressive optimization — the framework is fast by 
 - [`useMemo`](https://react.dev/reference/react/useMemo) — value memoization hook.
 - [`useCallback`](https://react.dev/reference/react/useCallback) — callback memoization hook.
 - [`useTransition`](https://react.dev/reference/react/useTransition) — transitions and the controlled-input caveat.
-- [`useDeferredValue`](https://reactjs.org/docs/hooks-reference.html#usedeferredvalue) — deferred values.
-- [`Suspense`](https://reactjs.org/docs/react-api.html#reactsuspense) — boundary semantics, fallback reveal order.
+- [`useDeferredValue`](https://react.dev/reference/react/useDeferredValue) — deferred values and the React 19 `initialValue` argument.
+- [`Suspense`](https://react.dev/reference/react/Suspense) — boundary semantics, fallback reveal order.
+- [`use`](https://react.dev/reference/react/use) — React 19 promise/context unwrap hook.
 - [`<Profiler>`](https://react.dev/reference/react/Profiler) — programmatic profiling component and `onRender` signature.
 - [React 18 release notes](https://react.dev/blog/2022/03/29/react-v18) — automatic batching and concurrent features.
 - [react-fiber-architecture](https://github.com/acdlite/react-fiber-architecture) — Andrew Clark's primary-source design note.
