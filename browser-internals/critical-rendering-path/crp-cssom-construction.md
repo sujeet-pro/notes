@@ -487,6 +487,14 @@ gantt
 
 *Illustrative timing: imported sheets cannot start until the parent has arrived, while linked sheets download in parallel. Each further level of `@import` nesting adds another step.*
 
+### Real-World Impact
+
+[HTTP Archive analysis (Erwin Hofman & Paul Calvano, Nov 2024)](https://calendar.perfplanet.com/2024/the-curious-performance-case-of-css-import/) of 16.27 million mobile sites:
+
+- 18.86% of sites use `@import` (3.06 million); 15.16% via third-party stylesheets, 5.50% via first-party
+- A WooCommerce case study saw a **37.1% improvement in mobile P75 `firstByteToFCP`** (excluding Safari) after removing a single `@import` that loaded a Google Font
+- Removing render-blocking `@import` from Vipio.com improved cold-load mobile **P80 FCP from 2782 ms → 1872 ms (32.7%)**
+
 **Recommendation**: Replace `@import` with `<link rel="stylesheet">` elements. The only valid use case is dynamically loading stylesheets based on conditions the HTML cannot express.
 
 ### @import Evaluation Timing
@@ -660,5 +668,6 @@ The CSSOM's render-blocking nature is a deliberate design trade-off: the browser
 - [Igalia: How Blink invalidates styles when `:has()` is in use](https://blogs.igalia.com/blee/posts/2023/05/31/how-blink-invalidates-styles-when-has-in-use.html) — `AffectedBySubjectHas` flags and ancestor walks
 - [Chrome DevTools: Selector Stats](https://developer.chrome.com/docs/devtools/performance/selector-stats) — Measuring style recalc cost
 - [Paul Irish: What Forces Layout/Reflow](https://gist.github.com/paulirish/5d52fb081b3570c81e3a) — Forced synchronous layout catalogue
+- [Web Performance Calendar: The Curious Case of CSS @import](https://calendar.perfplanet.com/2024/the-curious-performance-case-of-css-import/) — Production `@import` impact data
 - [RFC 6928: Increasing TCP's Initial Window](https://www.rfc-editor.org/rfc/rfc6928) — `initcwnd = 10` underpinning the 14 KB rule
 - [MDN: Critical Rendering Path](https://developer.mozilla.org/en-US/docs/Web/Performance/Critical_rendering_path) — CRP overview and CSSOM role
