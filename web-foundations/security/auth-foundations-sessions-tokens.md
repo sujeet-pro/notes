@@ -55,7 +55,7 @@ Three orthogonal questions, asked in order on every protected request:
 Two invariants worth holding in your head before you read further:
 
 - **Sessions vs. tokens is an architectural choice, not a security ranking.** Either can be secure; they fail in different ways and scale through different mechanisms.
-- **Bearer tokens (JWT, OAuth access tokens, opaque session IDs) cannot be truly revoked without infrastructure.** You either accept short lifetimes, run a revocation list, or sender-constrain the token to a key the client holds ([OAuth 2.0 Security BCP draft](https://datatracker.ietf.org/doc/draft-ietf-oauth-security-topics/)).
+- **Bearer tokens (JWT, OAuth access tokens, opaque session IDs) cannot be truly revoked without infrastructure.** You either accept short lifetimes, run a revocation list, or sender-constrain the token to a key the client holds ([RFC 9700, §4.10](https://datatracker.ietf.org/doc/html/rfc9700#section-4.10) and [§4.14](https://datatracker.ietf.org/doc/html/rfc9700#section-4.14)).
 
 Common terms used throughout, defined exactly once:
 
@@ -142,12 +142,12 @@ The de facto pattern for modern web SPAs is the **hybrid**: a short-lived JWT ac
 
 ### Refresh-token rotation, the right way
 
-Long-lived refresh tokens are the single biggest revocation gap in JWT-based auth. The [OAuth 2.0 Security Best Current Practice](https://datatracker.ietf.org/doc/draft-ietf-oauth-security-topics/) (still an IETF draft) requires that refresh tokens for public clients are either **sender-constrained** (DPoP from [RFC 9449](https://datatracker.ietf.org/doc/html/rfc9449), or mutual-TLS from [RFC 8705](https://datatracker.ietf.org/doc/html/rfc8705)) **or rotated on every use with reuse detection**.
+Long-lived refresh tokens are the single biggest revocation gap in JWT-based auth. [RFC 9700](https://datatracker.ietf.org/doc/html/rfc9700#section-4.14) (the OAuth 2.0 Security Best Current Practice, January 2025) requires that refresh tokens for public clients are either **sender-constrained** (DPoP from [RFC 9449](https://datatracker.ietf.org/doc/html/rfc9449), or mutual-TLS from [RFC 8705](https://datatracker.ietf.org/doc/html/rfc8705)) **or rotated on every use with reuse detection**.
 
 The rotation pattern, with a "token family" tracked server-side:
 
 ```mermaid
-%% Diagram: Refresh-token rotation with reuse detection
+%% Diagram: Refresh-token rotation with reuse detection (RFC 9700)
 %% Type: sequence
 %%{init: {'htmlLabels': false}}%%
 sequenceDiagram
@@ -176,11 +176,11 @@ sequenceDiagram
     Note over Client: Next request 401 → re-authenticate
 ```
 
-*Refresh-token rotation: each refresh issues a new refresh token; presenting an already-used refresh token revokes the entire family — the canonical reuse-detection signal from the OAuth Security BCP.*
+*Refresh-token rotation: each refresh issues a new refresh token; presenting an already-used refresh token revokes the entire family — the canonical reuse-detection signal from RFC 9700 §4.14.2.*
 
 The non-obvious part is **reuse detection**. The legitimate client only ever holds the latest refresh token; if the previous one is presented, you have observed a clone. The correct response is to revoke every refresh token in the family, plus outstanding access tokens if you have a way to (a self-contained JWT stays valid until it expires unless you keep a denylist), and force re-authentication. Hosted identity services such as Auth0 and Descope offer this out of the box.[^rt-rotation]
 
-[^rt-rotation]: [Auth0 — Refresh Token Rotation](https://auth0.com/docs/secure/tokens/refresh-tokens/refresh-token-rotation) and [Descope — Refresh token rotation](https://www.descope.com/blog/post/refresh-token-rotation) both implement the family-revocation semantics from the [OAuth Security BCP draft](https://datatracker.ietf.org/doc/draft-ietf-oauth-security-topics/).
+[^rt-rotation]: [Auth0 — Refresh Token Rotation](https://auth0.com/docs/secure/tokens/refresh-tokens/refresh-token-rotation) and [Descope — Refresh token rotation](https://www.descope.com/blog/post/refresh-token-rotation) both implement the family-revocation semantics from [RFC 9700 §4.14.2](https://datatracker.ietf.org/doc/html/rfc9700#section-4.14.2).
 
 > [!IMPORTANT]
 > Race conditions are the failure mode you actually hit in production. If two parallel requests both refresh with the same token (mobile background sync, double-clicks, retry storms), naive rotation flags the second one as reuse and logs the user out. Either serialize per-token-family with a short distributed lock, or implement a small grace window (e.g. accept the previous token for ~30 s if the new one was issued from the same IP/device fingerprint).
@@ -226,11 +226,11 @@ export async function verifyPassword(plain: string, hash: string): Promise<boole
 
 A few non-obvious notes:
 
-- **bcrypt's 72-byte input limit is a real footgun.** If you let users paste a passphrase, every byte after the 72nd is silently ignored — and worse, two different long passphrases that share a 72-byte prefix collide. The obvious workaround, pre-hashing, has its own trap ("password shucking") and OWASP advises against it: enforce the length limit, or use Argon2id.[^bcrypt-72]
+- **bcrypt's 72-byte input limit is a real footgun.** If you let users paste a passphrase, every byte after the 72nd is silently ignored — and worse, two different long passphrases that share a 72-byte prefix collide. Pre-hashing is easy to get wrong (a plain fast hash invites "password shucking"). If you must, OWASP's recommended form is `bcrypt(base64(hmac-sha384(password, pepper)), salt, cost)`, with the pepper stored outside the database.[^bcrypt-72]
 - **Stop enforcing composition rules.** [NIST SP 800-63B](https://pages.nist.gov/800-63-3/sp800-63b.html) advises against mandatory composition rules and arbitrary periodic rotation. Require at least **8 characters** (longer is better), screen against a [breached-password](https://haveibeenpwned.com/Passwords) corpus, and otherwise let users choose.
 - **"Pepper" if you can.** A server-side secret mixed into the hash (ideally as an HMAC key) protects you against database-only compromise (the attacker has the digests but not the pepper). Trade-off: rotating the pepper means a forced password reset across the user base, so tie it to the same secret-rotation cadence as your signing keys.
 
-[^bcrypt-72]: [OWASP Password Storage Cheat Sheet — bcrypt](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html#bcrypt) describes the 72-byte truncation and the shucking problem.
+[^bcrypt-72]: [OWASP Password Storage Cheat Sheet — bcrypt](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html#bcrypt) describes the 72-byte truncation, the shucking problem and the peppered pre-hash.
 
 ### Multi-factor authentication
 
@@ -476,7 +476,7 @@ A note on **Zero Trust**: the slogan "never trust, always verify", worked out in
 - [RFC 8705](https://datatracker.ietf.org/doc/html/rfc8705) — Mutual-TLS sender-constrained tokens.
 - [RFC 9068](https://datatracker.ietf.org/doc/html/rfc9068) — JWT profile for OAuth 2.0 access tokens.
 - [RFC 9449](https://datatracker.ietf.org/doc/html/rfc9449) — DPoP.
-- [OAuth 2.0 Security BCP](https://datatracker.ietf.org/doc/draft-ietf-oauth-security-topics/) — IETF draft.
+- [RFC 9700](https://datatracker.ietf.org/doc/html/rfc9700) — OAuth 2.0 Security BCP (January 2025).
 - [OAuth 2.1](https://datatracker.ietf.org/doc/draft-ietf-oauth-v2-1/) — Internet-Draft, not yet an RFC.
 - [WebAuthn Level 3](https://www.w3.org/TR/webauthn-3/) — in progress at the W3C.
 - [OpenID Connect Core 1.0](https://openid.net/specs/openid-connect-core-1_0.html).
