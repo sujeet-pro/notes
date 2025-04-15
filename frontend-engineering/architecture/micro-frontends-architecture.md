@@ -372,12 +372,12 @@ export default {
     return new HTMLRewriter()
       .on('fragment[name="header"]', {
         async element(el) {
-          el.replace(await (await fetchFragment(env.HEADER_ORIGIN)).text(), { html: true })
+          el.replace(await fetchFragment(env.HEADER_ORIGIN), { html: true })
         },
       })
       .on('fragment[name="catalog"]', {
         async element(el) {
-          el.replace(await (await fetchFragment(env.CATALOG_ORIGIN)).text(), { html: true })
+          el.replace(await fetchFragment(env.CATALOG_ORIGIN), { html: true })
         },
       })
       .transform(shell)
@@ -387,7 +387,7 @@ export default {
 
 Two operational details matter for production:
 
-- **Buffered replace.** `replace`, `append`, and `prepend` take strings, so read each fragment fully with `await response.text()` before inserting it. Keep fragments small, because every buffered fragment delays the bytes behind it.
+- **Streaming replace.** Since the [January 2025 update](https://developers.cloudflare.com/changelog/post/2025-01-31-html-rewriter-streaming/), `replace`, `append`, and `prepend` accept a `Response` or `ReadableStream`. This lets you stream a fragment directly into the parent document instead of buffering it — preserving the TTFB you bought by composing at the edge.
 - **Failure handling.** If a handler throws, parsing halts immediately, the transformed body errors, and any partial response is truncated. There is no retry at this layer. Wrap fragment fetches in `try/catch` and fall back to either a placeholder element or the cached previous version of the fragment.
 
 The CSS-selector dialect supports most useful patterns (`E F`, `E > F`, attribute selectors) but [omits some pseudo-selectors](https://developers.cloudflare.com/workers/runtime-apis/html-rewriter/#selectors) like `:last-child`. Plan placeholder element shapes accordingly.
@@ -705,7 +705,7 @@ The lesson from both: loading code at runtime is the tractable part. UX consiste
 - [Manfred Steyer — Native Federation 1.0](https://www.angulararchitects.io/blog/announcing-native-federation-1-0/) and the [Angular blog post on Native Federation](https://blog.angular.dev/micro-frontends-with-angular-and-native-federation-7623cfc5f413)
 - [single-spa documentation](https://single-spa.js.org/) — [recommended setup](https://single-spa.js.org/docs/recommended-setup/), [registerApplication API](https://single-spa.js.org/docs/api/), [building applications](https://single-spa.js.org/docs/building-applications/)
 - [WHATWG HTML — Import maps](https://html.spec.whatwg.org/multipage/webappapis.html#import-maps) and [web.dev — Import maps in all modern browsers (2023)](https://web.dev/blog/import-maps-in-all-modern-browsers)
-- [Cloudflare HTMLRewriter docs](https://developers.cloudflare.com/workers/runtime-apis/html-rewriter/)
+- [Cloudflare HTMLRewriter docs](https://developers.cloudflare.com/workers/runtime-apis/html-rewriter/) and the [streaming replace changelog (2025-01-31)](https://developers.cloudflare.com/changelog/post/2025-01-31-html-rewriter-streaming/)
 - [W3C ESI Language Specification 1.0 Note (2001-08-04)](https://www.w3.org/TR/esi-lang/)
 - [Cloudflare — Edge-Side-Includes with Cloudflare Workers](https://blog.cloudflare.com/edge-side-includes-with-cloudflare-workers) and [Making Edge Side Includes (ESI) Automatic and Easy](https://blog.cloudflare.com/making-edge-side-includes-esi-automatic-and-e)
 - [Cloudflare — Incremental adoption of micro-frontends with Cloudflare Workers (fragment piercing)](https://blog.cloudflare.com/fragment-piercing/) and [Web Fragments project](https://web-fragments.dev/)
