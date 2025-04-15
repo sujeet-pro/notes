@@ -6,7 +6,7 @@ tags: [javascript, typescript, patterns, "functional-programming", programming]
 ---
 # JavaScript Error Handling Patterns
 
-Error handling in JavaScript spans two orthogonal concerns: **where failure information lives** (a thrown completion versus a value in the return type) and **how it propagates** (sync stack, microtask queue, worker boundary, render phase, top-level handler). Most production bugs come from confusing the two — wrapping `await` in `try/catch` does nothing for a fire-and-forget Promise, and a React `ErrorBoundary` does not catch the `onClick` handler one level below it. This article maps the full pipeline: the `Error` type and its subclasses, `Error.cause`, `AggregateError`, `AbortError`, async stack traces, structured cloning across realms, browser and Node top-level handlers, React boundaries, and the exception-versus-Result trade-off with `neverthrow` / `fp-ts` / Effect-TS.
+Error handling in JavaScript spans two orthogonal concerns: **where failure information lives** (a thrown completion versus a value in the return type) and **how it propagates** (sync stack, microtask queue, worker boundary, render phase, top-level handler). Most production bugs come from confusing the two — wrapping `await` in `try/catch` does nothing for a fire-and-forget Promise, and a React `ErrorBoundary` does not catch the `onClick` handler one level below it. This article maps the full pipeline: the `Error` type and its subclasses, `Error.cause`, `AggregateError`, `AbortError`, async stack traces, structured cloning across realms, browser and Node top-level handlers, React 19 boundaries, and the exception-versus-Result trade-off with `neverthrow` / `fp-ts` / Effect-TS.
 
 ```mermaid
 %% Diagram: Runtime error pipeline
@@ -37,7 +37,7 @@ flowchart TB
 *How a throw or Promise rejection routes through the engine, microtask queue, and top-level handlers.*
 
 > [!NOTE]
-> **Version context** — Claims here are anchored to [ECMAScript 2024](https://tc39.es/ecma262/2024/) (the 15th edition, approved June 2024; see the [finished proposals](https://github.com/tc39/proposals/blob/main/finished-proposals.md)), [Node.js 22 LTS](https://nodejs.org/api/process.html), React 18, TypeScript 5.x, neverthrow 8.1.x, and fp-ts 2.16.x. TC39 proposal stages are as of January 2025.
+> **Version context** — Claims here are anchored to [ECMAScript 2024](https://tc39.es/ecma262/2024/) (the 15th edition, approved June 2024; see the [finished proposals](https://github.com/tc39/proposals/blob/main/finished-proposals.md)), [Node.js 22 LTS](https://nodejs.org/api/process.html), [React 19](https://react.dev/blog/2024/12/05/react-19), TypeScript 5.x, neverthrow 8.2.x, and fp-ts 2.16.x. TC39 proposal stages are as of April 2025.
 
 ## Mental model
 
@@ -407,7 +407,7 @@ The hard rule: **never swallow `uncaughtException` in a long-running process**. 
 > [!CAUTION]
 > **`node:domain` is documentation-only deprecated** ([DEP0032](https://nodejs.org/api/deprecations.html#DEP0032)). It survives for compatibility but will be removed. The replacement for the "carry context across async boundaries" use case is [`AsyncLocalStorage`](https://nodejs.org/api/async_context.html#class-asynclocalstorage); for crash isolation, use a process supervisor and the `cluster` module. There is no modern equivalent of "catch all errors that originated in this request and continue serving" — that pattern was unsafe by design.
 
-### React Error Boundaries
+### React 19 Error Boundaries
 
 A React Error Boundary is a class component implementing `static getDerivedStateFromError(error)` (render-phase fallback) and / or `componentDidCatch(error, info)` (commit-phase logging). It catches errors thrown during **render**, **constructor**, and **lifecycle** of any descendant. It does **not** catch:
 
@@ -416,12 +416,14 @@ A React Error Boundary is a class component implementing `static getDerivedState
 - Server-side rendering (use the framework's SSR error hook).
 - Errors inside the boundary's own render.
 
+One React 19 exception to the async rule: a function passed to `startTransition` from `useTransition` that throws or returns a rejected Promise [does reach the nearest boundary](https://react.dev/reference/react/useTransition#displaying-an-error-to-users-with-error-boundary).
+
 ```mermaid
 %% Diagram: React error boundary tree
 %% Type: flowchart
 %%{init: {'htmlLabels': false}}%%
 flowchart TB
-    Root["createRoot(...)<br/>onRecoverableError"]
+    Root["createRoot(...)<br/>onCaughtError /<br/>onUncaughtError"]
     EB["ErrorBoundary<br/>getDerivedStateFromError<br/>componentDidCatch"]
     Page["Page"]
     Render["Render / lifecycle /<br/>constructor<br/>OK caught"]
@@ -440,6 +442,20 @@ flowchart TB
 ```
 
 *React Error Boundaries cover render / lifecycle / constructor of descendants — not handlers, async, SSR, or the boundary itself.*
+
+React 19 added two root-level callbacks on `createRoot` / `hydrateRoot` for centralised reporting:
+
+```tsx title="root.tsx"
+import { createRoot } from "react-dom/client"
+
+createRoot(document.getElementById("root")!, {
+  onCaughtError: (error, info) => reporter.captureError(error, { caughtBy: info.componentStack }),
+  onUncaughtError: (error, info) => reporter.captureError(error, { uncaught: true }),
+  onRecoverableError: (error) => reporter.captureWarning(error),
+})
+```
+
+`onCaughtError` fires for errors a boundary handled; `onUncaughtError` fires for errors no boundary handled (including the boundary's own throw). They replace the prior pattern of patching `console.error` to forward errors to your reporter.
 
 For the practical UI, use [`react-error-boundary`](https://github.com/bvaughn/react-error-boundary) — it provides `<ErrorBoundary fallbackRender={...} onReset={...}>`, `useErrorBoundary` (to throw async errors back into the boundary), and `withErrorBoundary` for wrapping. Pair it with route-level boundaries plus a top-level fallback so a crash in one route does not blank the whole app.
 
@@ -669,7 +685,7 @@ flowchart LR
 | `.orElse(fn)`         | `recover`                 | Transform `Err`; `Ok` passes through unchanged        |
 | `.match(onOk, onErr)` | `fold`, `cata`            | Exit the monad — extract a value by handling both cases |
 
-`neverthrow` is the pragmatic default — method-chaining API familiar to OOP developers, ergonomic `ResultAsync`, and a [companion ESLint rule](https://github.com/mdbetancourt/eslint-plugin-neverthrow) that fails the build when a `Result` is dropped:
+`neverthrow` (v8.2.0, [released 2025-02-21](https://github.com/supermacro/neverthrow/releases)) is the pragmatic default — method-chaining API familiar to OOP developers, ergonomic `ResultAsync`, and a [companion ESLint rule](https://github.com/mdbetancourt/eslint-plugin-neverthrow) that fails the build when a `Result` is dropped (the plugin has had no npm release since 2022, so check it against your ESLint version):
 
 ```ts title="neverthrow-pipeline.ts"
 import { ok, err, Result } from "neverthrow"
@@ -688,14 +704,19 @@ const message = parseNumber("10")
   )
 ```
 
+Notable v8.x changes versus v7: `.orElse()` can change the `Ok` type, `safeTry` accepts `yield* result` directly (no `.safeUnwrap()`), and `.orTee()` mirrors `andTee` on the error track ([release notes](https://github.com/supermacro/neverthrow/releases)).
+
 `fp-ts` (v2.16.x, the current line) is the comprehensive functional toolkit; its `Either<E, A>` is the same shape under different naming (`Left` / `Right`). The killer feature there is the `pipe()` style and the rest of the FP ecosystem (`Option`, `Task`, `Reader`, …).
+
+> [!IMPORTANT]
+> **fp-ts is moving into Effect-TS.** Giulio Canti, fp-ts's creator, has joined the [Effect-TS](https://effect.website/) organisation and Effect is positioned as the [official migration target](https://effect.website/docs/additional-resources/effect-vs-fp-ts/). New code that wants the full FP ecosystem (effects, dependency injection, fibers, observability) should start on Effect rather than fp-ts. fp-ts itself remains stable for existing codebases.
 
 | Library                                              | Focus              | API Style          | Notes                            |
 | ---------------------------------------------------- | ------------------ | ------------------ | -------------------------------- |
 | [neverthrow](https://github.com/supermacro/neverthrow) | Result types       | Method chaining    | Pragmatic default; ESLint rule   |
 | [fp-ts](https://gcanti.github.io/fp-ts/)             | Full FP toolkit    | `pipe()` + free fns| Comprehensive; steep learning    |
-| [Effect-TS](https://github.com/Effect-TS)                 | Effect system      | Method + generator | Effect runtime                     |
-| [ts-results](https://github.com/vultix/ts-results)   | Minimal Result     | Method chaining    | Lightweight |
+| [Effect-TS](https://effect.website/)                 | Effect system      | Method + generator | fp-ts successor                  |
+| [ts-results](https://github.com/vultix/ts-results)   | Minimal Result     | Method chaining    | Lightweight; no release since 2022 |
 | [oxide.ts](https://github.com/traverse1984/oxide.ts) | Rust-like          | Method chaining    | Closer to Rust's std::result     |
 | [true-myth](https://github.com/true-myth/true-myth)  | Maybe + Result     | Method chaining    | Good documentation               |
 
@@ -739,7 +760,7 @@ Keep `try/catch` at the entry points — HTTP handlers, CLI commands, message-qu
 | **Wrapping with `new Error(e.message)` and dropping `e`**   | Loses stack; loses `cause` chain; loses subclass identity.                                          | `throw new Error("...", { cause: e })`.                                        |
 | **`instanceof Error` across realms**                         | Different `Error` constructor per realm; check returns `false` for foreign errors.                  | A duck-typed guard on `name` + `message`.       |
 | **Catching in a React event handler then re-throwing**      | Throw outside render is invisible to the boundary.                                                  | Set state that throws on next render, or use `useErrorBoundary`'s `showBoundary`. |
-| **Boundary without `componentDidCatch`**                    | You get a fallback UI but no logging; no signal in production.                                       | Log in `componentDidCatch`.                           |
+| **Boundary without `componentDidCatch`**                    | You get a fallback UI but no logging; no signal in production.                                       | Log in `componentDidCatch` and / or `onCaughtError`.                           |
 | **Using `Promise.any` and forgetting `AggregateError`**      | Catching with `e.message` reads `"All promises were rejected"`; the inner errors are on `e.errors`. | `if (e instanceof AggregateError) for (const inner of e.errors) ...`           |
 
 ## TC39 trajectory
@@ -799,7 +820,7 @@ flowchart TB
 | Scenario                 | Recommendation                              |
 | ------------------------ | ------------------------------------------- |
 | Most TypeScript projects | `neverthrow` — best ergonomics / safety balance |
-| Full FP commitment       | `fp-ts` or Effect-TS     |
+| Full FP commitment       | `fp-ts` (legacy) → Effect-TS (new code)     |
 | Minimal bundle size      | `ts-results` (~2 KB)                        |
 | Rust API familiarity     | `oxide.ts`                                  |
 
@@ -810,7 +831,7 @@ flowchart TB
 - **Wrap once at the boundary, return `Result` everywhere inside.** The boundary is where the engine takes over: HTTP handler, CLI entry, React error boundary, Worker `onmessage`, microtask queue.
 - **Treat `AbortError` as an expected outcome.** Cooperative cancellation must not page anyone.
 - **Install top-level handlers, and run under a process supervisor.** Browsers: `error` and `unhandledrejection`, reporting to your RUM. Node: log, flush, `process.exit(1)`, and let the supervisor restart.
-- **Put route-level `<ErrorBoundary>`s around the app** and report from `componentDidCatch`, so one route's crash does not blank the whole app.
+- **Use React 19's `onCaughtError` / `onUncaughtError`** as the single funnel for client-side reporting; pair with route-level `<ErrorBoundary>` so one route's crash does not blank the whole app.
 - **Bump `Error.stackTraceLimit` only while debugging.** Default 10; production should not pay for deeper captures.
 
 ## References
@@ -846,6 +867,7 @@ flowchart TB
 ### TypeScript / React
 
 - [TypeScript — `useUnknownInCatchVariables`](https://www.typescriptlang.org/tsconfig/useUnknownInCatchVariables.html)
+- [React 19 release notes — root error options](https://react.dev/blog/2024/12/05/react-19)
 - [React Error Boundaries (legacy docs page, still authoritative on the API)](https://legacy.reactjs.org/docs/error-boundaries.html)
 - [`react-error-boundary`](https://github.com/bvaughn/react-error-boundary)
 
@@ -859,10 +881,10 @@ flowchart TB
 
 ### Libraries
 
-- [neverthrow](https://github.com/supermacro/neverthrow)
+- [neverthrow](https://github.com/supermacro/neverthrow) (v8.2.0)
 - [eslint-plugin-neverthrow](https://github.com/mdbetancourt/eslint-plugin-neverthrow)
 - [fp-ts](https://gcanti.github.io/fp-ts/) (v2.16.x)
-- [Effect-TS](https://github.com/Effect-TS)
+- [Effect-TS](https://effect.website/)
 - [ts-results](https://github.com/vultix/ts-results)
 - [oxide.ts](https://github.com/traverse1984/oxide.ts)
 
