@@ -307,7 +307,7 @@ Node also implements the [WHATWG Streams Standard](https://streams.spec.whatwg.o
 
 | Node-API version | Minimum Node.js          |
 | :--------------- | :----------------------- |
-| 10               | 23.6.0                   |
+| 10               | 22.14.0, 23.6.0          |
 | 9                | 18.17.0, 20.3.0          |
 | 8                | 12.22.0, 14.17.0, 16.0.0 |
 
