@@ -86,7 +86,7 @@ A recursive resolver answers your **recursive** query (`RD=1`) by making **itera
 2. **TLD.** It asks the `.com` servers about `example.com` and gets the zone's nameservers.
 3. **Authoritative.** It asks those for `api.example.com` and receives an answer with the `AA` (authoritative) flag.
 
-Priming has its own specification, [RFC 8109](https://www.rfc-editor.org/rfc/rfc8109).
+Priming has its own specification, [RFC 9609](https://www.rfc-editor.org/rfc/rfc9609).
 
 When a zone's nameservers live inside the zone itself, the referral must also carry their addresses (**glue**), or the lookup would chase its own tail. [RFC 9471](https://www.rfc-editor.org/rfc/rfc9471) requires all of that in-domain glue, or the truncation bit set so the resolver retries over TCP.
 
