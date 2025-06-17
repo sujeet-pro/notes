@@ -65,7 +65,7 @@ Picking the right codec is typically a larger byte win than tuning loading attri
 - **Lossy vs lossless:** Never ship photographic PNGs—lossless encoding on sensor noise bloats payloads by an order of magnitude (`ASSUMPTION:` typically 5–15× larger than lossy WebP/AVIF). Conversely, avoid lossy low-quality compression on crisp UI text, QR codes, or brand marks with hard edges (ringing artifacts); use SVG for vectors and lossless WebP or PNG for raster graphics with sharp edges.
 - **Animated GIF replacement:** GIF uses an 8-bit palette (256 colors) and inefficient LZW compression across frames. Replace looping product clips with muted, autoplaying `<video>` (`WebM`/VP9 + `MP4`/H.264 fallback with `playsinline loop muted autoplay` and a `poster` frame) ([web.dev](https://web.dev/articles/replace-gifs-with-videos)). For tiny UI stickers where `<video>` is awkward, prefer animated WebP or AVIF over GIF.
 
-### Sharp encoder defaults worth checking (v0.33)
+### Sharp encoder defaults worth checking (v0.34)
 
 Do not assume library defaults match your quality/size target ([Sharp output docs](https://sharp.pixelplumbing.com/api-output/)):
 
@@ -290,7 +290,7 @@ That is the cache and storage cardinality, and with unsigned parameters it is al
 Raw studio and user-uploaded photos carry embedded baggage that breaks rendering, bloats thumbnails, and leaks private data:
 
 - **EXIF GPS & device PII:** Smartphone photos routinely embed latitude/longitude, timestamps, camera serials, and author fields. For UGC, reviews, or merchant uploads, stripping EXIF/XMP/IPTC metadata is a privacy requirement, not just a byte optimization.
-- **EXIF Orientation trap:** Many phone JPEGs store pixels sideways and rely on the EXIF `Orientation` tag. **By default Sharp strips metadata (EXIF/XMP/IPTC), converts to sRGB, and does not rotate the pixels for you.** Always call `.rotate()` before stripping EXIF, or portrait images ship sideways.
+- **EXIF Orientation trap:** Many phone JPEGs store pixels sideways and rely on the EXIF `Orientation` tag. **In Sharp 0.34, `keepMetadata()` is off by default (all EXIF/XMP/IPTC/ICC metadata is stripped and pixels convert to sRGB), while `autoOrient` defaults to `false` in the constructor** ([Sharp constructor docs](https://sharp.pixelplumbing.com/api-constructor/)). Always set `autoOrient: true` (or call `.rotate()`) before stripping EXIF, or portrait images ship sideways.
 - **Color profiles & Display P3:** Converting wide-gamut inputs (Adobe RGB, ProPhoto, Display P3) to sRGB without preserving or tagging the ICC profile shifts skin tones and brand colors. Strip bulky legacy ICC profiles on tiny thumbnails; for color-critical product photography, either convert cleanly to sRGB or retain a minimal profile when wide gamut is intentional.
 - **HDR gain maps:** Modern cameras embed gain-map auxiliary images inside JPEG/AVIF for HDR display. Verify whether your transform pipeline preserves or intentionally strips them for SDR consistency.
 - **Metadata overhead:** Camera EXIF + XMP + thumbnail previews can easily add `10–60 KB` (`ASSUMPTION:`)—larger than a compressed `20 KB` WebP thumbnail itself.
@@ -323,7 +323,7 @@ Raw studio and user-uploaded photos carry embedded baggage that breaks rendering
 | `Vary: Accept` cache fragmentation | Raw `Accept` header string enters CDN cache key | Low cache hit ratio, origin spikes | Normalize format key at edge or use explicit `<picture>` URLs |
 | Arbitrary resize-param DoS | Unbounded `w`, `h`, `q` bypass CDN cache | CPU exhaustion and runaway transform bills | Discrete width allowlist + HMAC URL signing + origin allowlist |
 | Broken `<picture>` source order | Fallback JPEG listed before AVIF/WebP | First match wins; modern browsers never fetch AVIF | Order `<source>` smallest format first (`avif → webp → jpeg`) |
-| Sideways images after EXIF strip | Encoder strips `Orientation` tag without rotating pixels | Portrait uploads render rotated 90° | Call `.rotate()` before metadata stripping |
+| Sideways images after EXIF strip | Encoder strips `Orientation` tag without rotating pixels | Portrait uploads render rotated 90° | Enable `autoOrient: true` / `.rotate()` before metadata stripping |
 
 ## Rollout, rollback, and day-2 observability
 
@@ -429,7 +429,7 @@ Track CLS via `PerformanceObserver` (`type: 'layout-shift'`, filtering `!entry.h
 - [Cloudflare Images — Transform via URL](https://developers.cloudflare.com/images/transform-images/transform-via-url/)
 - [AWS — Serverless Image Handler](https://aws.amazon.com/solutions/implementations/serverless-image-handler/)
 - [Sharp — Output options](https://sharp.pixelplumbing.com/api-output/)
-- [Sharp — Constructor options (`limitInputPixels`)](https://sharp.pixelplumbing.com/api-constructor/)
+- [Sharp — Constructor options (`limitInputPixels`, `autoOrient`)](https://sharp.pixelplumbing.com/api-constructor/)
 - [imgproxy — Signing a URL](https://docs.imgproxy.net/usage/signing_url/)
 
 ### Browser support
