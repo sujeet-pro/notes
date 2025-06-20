@@ -121,7 +121,7 @@ Keep transactions short. A handler that opens a transaction and then calls a slo
 
 An L7 proxy terminates client connections and multiplexes their requests onto a smaller set of upstream connections. A **sidecar** is such a proxy deployed next to each service instance, so that TLS, retries, timeouts and telemetry are handled outside the application, in any language. Service meshes such as Linkerd and Istio are built this way. The price is an extra hop on each side of a call, more processes to run and upgrade, and one more place where timeouts must agree.
 
-Kubernetes models this as [sidecar containers](https://kubernetes.io/docs/concepts/workloads/pods/sidecar-containers/) (alpha in 1.28), which start before the application and stop after it. Istio also offers [ambient mode](https://istio.io/latest/blog/2024/ambient-reaches-ga/), a mesh without per-pod sidecars.
+Kubernetes models this as [sidecar containers](https://kubernetes.io/docs/concepts/workloads/pods/sidecar-containers/) (stable since 1.33), which start before the application and stop after it. Istio also offers [ambient mode](https://istio.io/latest/blog/2024/ambient-reaches-ga/), a mesh without per-pod sidecars.
 
 ## Waiting without wasting threads
 
@@ -140,7 +140,7 @@ Three details matter in practice:
 - **An event loop must never block.** A synchronous call, a catastrophic regular expression or a large `JSON.parse` stalls every connection on that loop. `async` and `await` make asynchronous code readable; they do not move CPU work anywhere else.
 - **`io_uring` has a security trade-off.** Google [disabled or restricted it](https://security.googleblog.com/2023/06/learnings-from-kctf-vrps-42-linux.html) on its production servers, ChromeOS and Android apps in 2023 after a run of kernel exploits, and some container sandboxes block it too.
 
-Java's virtual threads became final in [JDK 21](https://openjdk.org/jeps/444). Blocking inside a `synchronized` block still pins the carrier thread, which can stall an application that looks perfectly non-blocking.
+Java's virtual threads became final in [JDK 21](https://openjdk.org/jeps/444). Until [JDK 24](https://openjdk.org/jeps/491), blocking inside a `synchronized` block pinned the carrier thread, which could stall an application that looked perfectly non-blocking.
 
 ## Replying before the work is safe
 
