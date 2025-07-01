@@ -74,6 +74,8 @@ So the pre-parser tracks declarations and references in every function it skips,
 
 The cost of laziness is that a function needed at start-up gets processed twice: pre-parsed, then fully parsed. V8 therefore recognizes *possibly invoked function expressions* and compiles them eagerly: a parenthesized `(function () { ... })`, and the `!function () { ... }()` form that minifiers emit.
 
+Chrome 136 added an explicit [compile hint](https://v8.dev/blog/explicit-compile-hints): a `//# allFunctionsCalledOnLoad` comment asks V8 to compile every function in that file eagerly, on a background thread. Use it on a small core file, not on everything.
+
 ## Ignition: the interpreter
 
 Ignition is a **register machine** with an **accumulator**. Bytecodes name virtual registers (`r0`, `r1`), and most of them use the accumulator as an implicit operand, which keeps the bytecode short.
@@ -278,7 +280,11 @@ Typing gives each node a type, including integer ranges, which lets later passes
 
 TurboFan was designed around a **Sea of Nodes** representation: operations are graph nodes, tied down only by their data, control and effect dependencies. Nodes without such ties float freely, which gives the compiler room to reorder them.
 
-V8 has started replacing it with **Turboshaft**, which uses an ordinary control-flow graph. Since Chrome 120, all the CPU-independent backend phases use Turboshaft, and [V8 reports](https://v8.dev/blog/holiday-season-2023) that they compile about twice as fast as before.
+JavaScript gave it little to float. A property access may run a getter and an operator may call `valueOf`, so most nodes ended up on the effect chain. In [Land ahoy: leaving the Sea of Nodes](https://v8.dev/blog/leaving-the-sea-of-nodes) (March 2025), the V8 team listed the price: graphs that were hard to read and debug, poor cache locality, slow compilation, and awkwardness whenever an optimization needed to introduce control flow.
+
+The replacement, **Turboshaft**, uses an ordinary control-flow graph, and V8 reports that it halved compile time. The migration went back to front. By early 2025 the whole JavaScript backend and the whole WebAssembly pipeline used Turboshaft, while the JavaScript frontend still built Sea of Nodes graphs.
+
+That frontend is being replaced by Maglev's graph builder.
 
 ## Deoptimization
 
@@ -375,7 +381,7 @@ V8 is also developing a non-moving young-generation collector, Minor Mark-Sweep 
 - **Full-codegen and Crankshaft (2010–2017).** One compiler produced quick machine code straight from the syntax tree, the other optimized hot functions. Crankshaft handled only part of the language, so ordinary-looking code could fall off a performance cliff.
 - **[Ignition and TurboFan](https://v8.dev/blog/launching-ignition-and-turbofan) (2017).** Bytecode became the single source of truth for both interpreting and optimizing.
 - **Sparkplug (2021)** and **Maglev (2023)** filled the gap between those two.
-- **Turboshaft (2023)** started replacing TurboFan's internals.
+- **Turboshaft (2022 onwards)** is replacing TurboFan's internals piece by piece.
 
 ## Writing code V8 likes
 
@@ -393,6 +399,8 @@ V8 is also developing a non-moving young-generation collector, Minor Mark-Sweep 
 - [Orinoco: young generation garbage collection](https://v8.dev/blog/orinoco-parallel-scavenger)
 - [Sparkplug: a non-optimizing JavaScript compiler](https://v8.dev/blog/sparkplug)
 - [Maglev: V8's fastest optimizing JIT](https://v8.dev/blog/maglev)
+- [Land ahoy: leaving the Sea of Nodes](https://v8.dev/blog/leaving-the-sea-of-nodes)
+- [Explicit compile hints](https://v8.dev/blog/explicit-compile-hints)
 - [Trash talk: the Orinoco garbage collector](https://v8.dev/blog/trash-talk)
 - [Benedikt Meurer: An introduction to speculative optimization in V8](https://benediktmeurer.de/2017/12/13/an-introduction-to-speculative-optimization-in-v8/)
 - [Fedor Indutny: Sea of Nodes](https://darksi.de/d.sea-of-nodes/)
