@@ -290,3 +290,5 @@ Steps 1 to 5 are a full exercise on their own. Schedulers are better discussed t
 - The event loop: tasks, microtasks and rendering (see the [event loop snippets](./event-loop-and-promise-snippets.md))
 - Event delegation in the browser
 - Synthetic events in UI libraries
+
+There is also a move to bring observables into the platform itself: the [WICG Observable proposal](https://github.com/WICG/observable). Chromium ships it from Chrome 135 as [`EventTarget.when()`](https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/when).
