@@ -207,7 +207,7 @@ Plan for these eight failure modes **before** traffic arrives.
 | :--- | :--- | :--- | :--- |
 | **1. Thundering herd (stampede)** | One popular key expires; hundreds of concurrent misses hit origin simultaneously | Origin CPU/connection exhaustion; self-reinforcing retry spiral | Singleflight, Memcache leases, XFetch, stale-while-revalidate |
 | **2. TTL avalanche** | Thousands of keys warmed together expire at the same second (or whole cluster restarts) | Sudden fleet-wide miss wave exceeding origin capacity | TTL jitter (`±10–20%`), staggered warm-up, circuit breaker + origin shedding |
-| **3. Cache penetration** | Traffic repeatedly queries nonexistent IDs (scrapers, stale links, bots) | Every request misses cache and queries origin | Short-TTL negative caching, Bloom filter |
+| **3. Cache penetration** | Traffic repeatedly queries nonexistent IDs (scrapers, stale links, bots) | Every request misses cache and queries origin | Short-TTL negative caching, Bloom filter (`valkey-bloom`) |
 | **4. Hot key / celebrity SKU** | Consistent hashing maps one viral key to one primary shard | That shard hits 100% CPU/NIC; unrelated keys on the same shard spike p99 | L1 near-cache (1–5 s TTL), key replication/sharding, Count-Min Sketch detection |
 | **5. Stale-on-concurrent-write race** | Out-of-order `update-after-write`, or slow read-miss populating `v1` after `DEL` for `v2` | Cache holds stale data until TTL expires even though DB committed newer state | `delete-after-write` + lease token / monotonic version check, short TTL |
 | **6. Split-brain / replication lag** | Async primary-to-replica replication drops acknowledged writes on failover or serves stale reads | Lost invalidations, stale reads, dual-leader divergence on partition | Never treat cache as source of truth; `min-replicas-to-write` + `min-replicas-max-lag` only narrow the window |
@@ -275,7 +275,7 @@ As `now` approaches `expiry`, one request probabilistically refreshes the key **
 - **Bloom filters:** Probabilistic bit arrays returning *definitely absent* (zero false negatives) or *possibly present* (tunable false-positive rate `p`). Standard sizing formulas (Bloom 1970):
   - `m = -n * ln(p) / (ln 2)^2` bits (for `n = 100,000` SKUs and `p = 0.01`, `m ≈ 958,506` bits ≈ **117 KiB**).
   - `k = (m / n) * ln 2` hash functions (`≈ 7` hashes at `p = 0.01`).
-  - Use [Redis Bloom filters](https://redis.io/docs/latest/develop/data-types/probabilistic/bloom-filter/) (`BF.RESERVE`, `BF.ADD`, `BF.EXISTS`), and remember standard Bloom filters do not support deletion (rebuild periodically or use a counting/cuckoo filter when deletes matter).
+  - Use [`valkey-bloom`](https://github.com/valkey-io/valkey-bloom) (`BF.RESERVE`, `BF.ADD`, `BF.EXISTS`) or [Redis Bloom filters](https://redis.io/docs/latest/develop/data-types/probabilistic/bloom-filter/)—and remember standard Bloom filters do not support deletion (rebuild periodically or use a counting/cuckoo filter when deletes matter).
 
 ### 6. Local L1 near-cache and hot-key detection
 
@@ -344,6 +344,7 @@ Wrap every L2 call in an aggressive timeout (for example `5–20 ms`, `ASSUMPTIO
 - Valkey. [Memory optimization (listpack/hash packing, RSS retention, fragmentation)](https://valkey.io/topics/memory-optimization/).
 - Valkey. [Replication (`min-replicas-to-write`, async semantics, expire propagation)](https://valkey.io/topics/replication/) and [`WAIT` command](https://valkey.io/commands/wait/).
 - Valkey. [`INFO` command metrics](https://valkey.io/commands/info/), [Client-side caching](https://valkey.io/topics/client-side-caching/), [Cluster tutorial](https://valkey.io/topics/cluster-tutorial/), and [Persistence](https://valkey.io/topics/persistence/).
+- Valkey. [`valkey-bloom` module repository](https://github.com/valkey-io/valkey-bloom).
 - Redis. [Key eviction (`allkeys-lru`, `INFO` metrics)](https://redis.io/docs/latest/develop/reference/eviction/).
 - Redis. [Diving Into Redis 6.0 (single-threaded command execution with I/O threads)](https://redis.io/blog/diving-into-redis-6/).
 - Redis. [Memory optimization](https://redis.io/docs/latest/operate/oss_and_stack/management/optimization/memory-optimization/), [Probabilistic Bloom filters](https://redis.io/docs/latest/develop/data-types/probabilistic/bloom-filter/), [Client-side caching](https://redis.io/docs/latest/develop/reference/client-side-caching/), [Replication](https://redis.io/docs/latest/operate/oss_and_stack/management/replication/), and [Sentinel clients](https://redis.io/docs/latest/develop/reference/sentinel-clients/).
