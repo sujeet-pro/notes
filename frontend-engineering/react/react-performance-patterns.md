@@ -608,7 +608,10 @@ The `actualDuration` vs. `baseDuration` ratio is the cleanest signal for "is mem
 
 Development builds carry extra checks and warnings that make rendering noticeably slower than production. Always confirm wins against a production build before declaring victory.
 
-React ships a separate profiling build for this: point your bundler at `react-dom/profiling` instead of the normal production entry (see [optimizing performance](https://reactjs.org/docs/optimizing-performance.html)).
+To run the React DevTools Profiler against a production-flavored build, swap `react-dom` for the `react-dom/profiling` entry point at bundle time. With React 18 and 19 client rendering, alias `react-dom/client` to `react-dom/profiling`. Older recipes that alias `react-dom` and `scheduler/tracing` are outdated.
+
+> [!CAUTION]
+> Following the old `react-dom → react-dom/profiling` alias on React 19 fails at runtime; a React maintainer confirmed in [react/react#32992](https://github.com/react/react/issues/32992) that the alias must target `react-dom/client` instead. Verify the profiler attaches before relying on the numbers.
 
 Also: profile on hardware your real users own. A flame graph captured on an M-series MacBook is a misleading proxy for a mid-range Android.
 
@@ -680,3 +683,4 @@ Most React apps don't need aggressive optimization — the framework is fast by 
 - [react-fiber-architecture](https://github.com/acdlite/react-fiber-architecture) — Andrew Clark's primary-source design note.
 - [react-window](https://github.com/bvaughn/react-window) — the virtualization library.
 - [Virtualize long lists with react-window (web.dev)](https://web.dev/articles/virtualize-long-lists-react-window).
+- [react/react#32992: `<Profiler>` in React 19 production builds](https://github.com/react/react/issues/32992) — the corrected production-profiling alias.
