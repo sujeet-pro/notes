@@ -28,7 +28,7 @@ flowchart TB
 - **Core modules** such as `node:fs`, `node:http` and `node:stream` are JavaScript, built into the binary.
 - **C++ bindings** (`src/` in the Node repository) translate calls into V8, libuv and library calls.
 - **libuv** provides the event loop, the thread pool and the OS polling backends (epoll, kqueue, I/O completion ports).
-- **Bundled libraries** include [llhttp](https://github.com/nodejs/llhttp) for HTTP/1.1 parsing (the default since Node.js 12, and about 156% faster than the `http_parser` it replaced, by its authors' measure), [OpenSSL](https://www.openssl.org/) for TLS and crypto, [c-ares](https://c-ares.org/) for asynchronous DNS, [zlib](https://github.com/madler/zlib) (with the separate Brotli library), [ngtcp2](https://github.com/ngtcp2/ngtcp2) and nghttp3 for the experimental QUIC work, and [simdutf](https://github.com/simdutf/simdutf) for fast text validation and transcoding.
+- **Bundled libraries** include [llhttp](https://github.com/nodejs/llhttp) for HTTP/1.1 parsing (the default since Node.js 12, and about 156% faster than the `http_parser` it replaced, by its authors' measure), [OpenSSL](https://www.openssl.org/) for TLS and crypto, [c-ares](https://c-ares.org/) for asynchronous DNS, [zlib](https://github.com/madler/zlib) (with separate Brotli and Zstandard libraries), [ngtcp2](https://github.com/ngtcp2/ngtcp2) and nghttp3 for the experimental QUIC work, and [simdutf](https://github.com/simdutf/simdutf) for fast text validation and transcoding.
 
 libuv's loop is not thread-safe. Anything arriving from another thread (the pool, a worker, an add-on) has to hop back to the loop before it can touch JavaScript objects.
 
@@ -210,7 +210,7 @@ V8 compiles hot functions in stages, trading compile time for code quality:
 
 The triggers are internal heuristics that change between releases. When a speculative assumption fails, for instance a function that only saw integers receives a string, the optimized code is thrown away and execution returns to the interpreter. Stable types and object shapes are what keep code fast. See [V8 Engine Architecture](v8-engine-architecture.md).
 
-Maglev in Node 22 has a history: enabled from 22.0 to 22.8, then switched off in [22.9.0](https://nodejs.org/en/blog/release/v22.9.0) after crashes. Official 22.x builds from 22.9.0 are compiled without it, so `--maglev` does not bring it back.
+Maglev in Node 22 has a history: enabled from 22.0 to 22.8, then switched off in [22.9.0](https://nodejs.org/en/blog/release/v22.9.0) after crashes. Official 22.x builds from 22.9.0 are compiled without it, so `--maglev` does not bring it back. Node.js 24 enables it again.
 
 Short-lived processes, such as serverless functions, often finish before the optimizing tiers pay for themselves. There, start-up cost and the amount of code loaded matter more than peak throughput.
 
@@ -324,9 +324,9 @@ The stability promise does **not** cover `node.h`, `node_buffer.h`, `uv.h` or `v
 
 ### ES modules and CommonJS
 
-The nearest `package.json` `"type"` field decides what a `.js` file is: `"module"` for ESM, `"commonjs"` (the default) for CJS. The `.mjs` and `.cjs` extensions override it. Since Node.js 22.7.0, a `.js` file in a package with no `"type"` is also treated as ESM if it contains ESM syntax.
+The nearest `package.json` `"type"` field decides what a `.js` file is: `"module"` for ESM, `"commonjs"` (the default) for CJS. The `.mjs` and `.cjs` extensions override it. Since Node.js 22.7.0 (and 20.19.0), a `.js` file in a package with no `"type"` is also treated as ESM if it contains ESM syntax.
 
-Since Node.js 22.12.0, [`require()` can load ES modules](https://nodejs.org/api/esm.html) without a flag, which removes the main reason libraries shipped two builds.
+Since Node.js 22.12.0 (and 20.19.0), [`require()` can load ES modules](https://nodejs.org/api/esm.html) without a flag, which removes the main reason libraries shipped two builds.
 
 ```js
 const { parse } = require("./parser.mjs")
@@ -338,7 +338,7 @@ The catch is top-level `await`: a module graph that uses it cannot be loaded syn
 
 Loading goes resolve, load, parse, link, evaluate, and you can [hook the first two](https://nodejs.org/api/module.html#customization-hooks):
 
-- **`module.registerHooks({ resolve, load })`** (Node.js 23.5.0 onwards, still experimental) runs synchronously on the thread doing the loading, and covers `require` as well as `import`.
+- **`module.registerHooks({ resolve, load })`** (Node.js 22.15.0 and 23.5.0 onwards) runs synchronously on the thread doing the loading, and covers `require` as well as `import`.
 - **`module.register(specifier, parentURL)`** runs hooks asynchronously on a separate loader thread.
 
 Hooks form a chain, last registered first. Each calls `nextResolve` or `nextLoad` to delegate, or returns `{ shortCircuit: true }` to stop:
