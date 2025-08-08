@@ -84,6 +84,8 @@ Add a tag per destination. The community template gallery has templates for many
 
 If a vendor receives the same conversion from both the browser and the server, send a shared event ID so that it can deduplicate, following the vendor's documentation.
 
+Since 2025 there is also [Google tag gateway for advertisers](https://developers.google.com/tag-platform/tag-manager/server-side/dependency-serving), which serves Google's own scripts from your domain, typically through a CDN. It complements a server container rather than replacing it.
+
 ## What you gain
 
 | Benefit | How far it goes |
