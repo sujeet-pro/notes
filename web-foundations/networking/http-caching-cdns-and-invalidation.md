@@ -249,7 +249,7 @@ Cache tags are not part of HTTP. Each vendor has its own header, limits and API.
 | **Cloudflare** | `Cache-Tag`, comma-separated, case-insensitive | No: purge evicts | Seconds |
 | **Fastly** | `Surrogate-Key`, space-separated; 1,024 B per key, 16,384 B in total | Yes: `Fastly-Soft-Purge: 1` | About 150 ms |
 | **Akamai** | `Edge-Cache-Tag`, comma-separated, case-sensitive; 128 tags of up to 128 characters, 8,192 B header by default | Yes: Fast Purge `Invalidate` (as opposed to `Delete`) | Seconds to minutes; token-bucket limits, listed below |
-| **Google Cloud CDN** | No cache tags: invalidate by path or host | No: invalidation evicts | Path-based, with tight rate limits |
+| **Google Cloud CDN** | Cache tags, up to 10 per invalidation request, matched with OR | No: invalidation evicts | About 10 seconds; 500 requests a minute |
 
 - **Cloudflare** offers every purge method, tags included, on all plans, rate limited by a token bucket: Free 5 requests a minute, Pro 5 a second, Business 10 a second, Enterprise 50 a second ([purge docs](https://developers.cloudflare.com/cache/how-to/purge-cache/)).
 - **Akamai** limits are per account and per object type ([rate limiting](https://techdocs.akamai.com/purge-cache/reference/rate-limiting.md)): URLs have a bucket of 10,000 refilling at 12,000 a minute, CP codes 300 at 30 a minute, cache tags 5,000 at 500 a minute. A request holds one object type and at most 50 KB.
