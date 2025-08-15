@@ -92,14 +92,14 @@ If you are forced to measure a closed-loop source, apply **HdrHistogram’s** co
 
 ## Grafana k6: architecture, executors, and CI gating
 
-Examples here use Grafana k6 [`v0.47.0`](https://github.com/grafana/k6/releases/tag/v0.47.0), the latest release.
+Examples here use Grafana k6, on its v1 line: [`v1.0.0`](https://grafana.com/docs/k6/latest/release-notes/v1.0.0/) was released in May 2025.
 
 ### Execution architecture
 
 - **Single Go binary + goroutines:** Each Virtual User (VU) runs as a lightweight goroutine rather than a heavyweight OS thread. Grafana’s [`running-large-tests`](https://grafana.com/docs/k6/latest/testing-guides/running-large-tests/) guide cites roughly **30,000–40,000 simultaneous VUs** and up to **100,000–300,000 RPS** (6–18 million requests per minute) on a single tuned machine before fanning out.
-- **Embedded JS runtime (goja):** k6 embeds **goja**, a JavaScript engine written in Go, not Node.js. Node built-ins (`fs`, `path`, `child_process`) do not exist. TypeScript has to be transpiled and bundled before k6 runs it.
-- **Per-VU isolation:** Each VU owns its own goja VM and event loop; there is no shared mutable JS state across VUs. Load read-only datasets once in init context using `open()` + `SharedArray` so fixtures are not duplicated per VU.
-- **Built-in modules:** `k6/http`, `k6` (for `check`), `k6/metrics`, `k6/data`, `k6/net/grpc`, `k6/ws`, and the experimental `k6/experimental/websockets` and `k6/experimental/browser`.
+- **Embedded JS runtime (Sobek):** Since `v0.52.0` (2024), k6 embeds **Sobek** (Grafana’s fork of `goja`), not Node.js. Node built-ins (`fs`, `path`, `child_process`) do not exist. TypeScript transpiles natively via esbuild by default (since `v0.57`).
+- **Per-VU isolation:** Each VU owns its own Sobek VM and event loop; there is no shared mutable JS state across VUs. Load read-only datasets once in init context using `open()` + `SharedArray` so fixtures are not duplicated per VU.
+- **Built-in modules:** `k6/http`, `k6/check`, `k6/metrics`, `k6/data`, `k6/net/grpc` (stable since `v0.49.0`), `k6/websockets`, and `k6/browser` (merged into core in `v0.56`; the standalone `xk6-browser` repository is archived).
 
 ### Seven built-in executors
 
@@ -178,13 +178,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: grafana/k6-action@v0.3.0
+      - uses: grafana/setup-k6-action@v1
         with:
-          filename: tests/perf/smoke.js
+          k6-version: "1.0.0" # No "v" prefix: the action adds it. Pin to avoid surprise breaking changes
+      - uses: grafana/run-k6-action@v1
+        with:
+          path: tests/perf/smoke.js
       - if: github.ref == 'refs/heads/main'
-        uses: grafana/k6-action@v0.3.0
+        uses: grafana/run-k6-action@v1
         with:
-          filename: tests/perf/open-slo-gate.js
+          path: tests/perf/open-slo-gate.js
 ```
 
 ### Distributed runs, outputs, and tool comparison
@@ -192,15 +195,15 @@ jobs:
 For loads exceeding one generator or needing clean multi-zone egress, fan out via:
 - **`--execution-segment`** across self-managed hosts (note: thresholds evaluate per process unless merged in an external store).
 - **k6 Operator** (`TestRun` CRD, `parallelism: N`) on Kubernetes.
-- **Grafana Cloud k6** (`k6 cloud`).
+- **Grafana Cloud k6** (`k6 cloud run`).
 
-Common outputs (`--out`): `experimental-prometheus-rw` (Prometheus remote write), `influxdb=...`, `json=...`, `csv=...`, `cloud` and `statsd`; OpenTelemetry output comes from an extension. The bundled `statsd` output was [deprecated in `v0.47.0`](https://github.com/grafana/k6/releases/tag/v0.47.0) in favour of the `xk6-output-statsd` extension (the separate `datadog` output had already been deprecated in `v0.32.0`).
+Common outputs (`--out`): `experimental-prometheus-rw` (Prometheus remote write), `opentelemetry`, `influxdb=...`, `json=...`, `csv=...` and `cloud`. The bundled `statsd` output was removed in `v0.55.0` (the separate `datadog` output had already been deprecated in `v0.32.0`).
 
 | Tool | Runtime / concurrency | Script format | Strongest fit |
 | :--- | :--- | :--- | :--- |
-| **k6** | Go goroutines + goja VM | JavaScript | Single-binary CI gates, arrival-rate executors, teams comfortable with JavaScript. |
+| **k6** | Go goroutines + Sobek VM | JS / TS | Single-binary CI gates, arrival-rate executors, teams comfortable with JS/TS. |
 | **JMeter** | JVM OS threads | XML `.jmx` | Existing `.jmx` suites or protocol samplers; hits thread limits earlier without distribution. |
-| **Gatling** | JVM event-driven (actors/Netty) | Scala / Java / Kotlin | JVM teams wanting rich built-in HTML reports and open injection profiles. |
+| **Gatling** | JVM event-driven (actors/Netty) | Scala / Java / Kotlin / JS SDK | JVM teams wanting rich built-in HTML reports and open injection profiles. |
 | **Locust** | Python greenlets (gevent) | Python | Reusing existing Python service clients with custom `LoadTestShape` profiles. |
 | **Artillery** | Node.js event loop | YAML + JS processors | Quick YAML definitions with managed serverless fan-out. |
 
@@ -387,7 +390,7 @@ Keep every report on one repeatable six-item structure:
 - **Queueing knee:** Utilization region where wait time begins growing super-linearly for small load increments (typically around `ρ ≈ 0.70–0.80` in M/M/1 illustrations).
 - **RED / USE methods:** RED tracks Request rate, Error rate, and Duration on services; USE tracks Utilization, Saturation, and Errors on resources.
 - **Retrograde scalability:** Region in Gunther’s USL past `N*` where adding concurrency reduces total throughput due to coherency overhead (`β`).
-- **goja:** The pure-Go ECMAScript engine embedded in k6.
+- **Sobek:** Grafana’s pure-Go ECMAScript runtime embedded in k6 (forked from `goja` in `v0.52.0`).
 
 ## References
 
@@ -409,7 +412,7 @@ Keep every report on one repeatable six-item structure:
 - [Open and closed models](https://grafana.com/docs/k6/latest/using-k6/scenarios/concepts/open-vs-closed/)
 - [Executors reference](https://grafana.com/docs/k6/latest/using-k6/scenarios/executors/) · [`constant-arrival-rate`](https://grafana.com/docs/k6/latest/using-k6/scenarios/executors/constant-arrival-rate/) · [`ramping-arrival-rate`](https://grafana.com/docs/k6/latest/using-k6/scenarios/executors/ramping-arrival-rate/) · [`ramping-vus`](https://grafana.com/docs/k6/latest/using-k6/scenarios/executors/ramping-vus/)
 - [Dropped iterations](https://grafana.com/docs/k6/latest/using-k6/scenarios/concepts/dropped-iterations/) · [Arrival-rate VU allocation](https://grafana.com/docs/k6/latest/using-k6/scenarios/concepts/arrival-rate-vu-allocation/)
-- [Thresholds](https://grafana.com/docs/k6/latest/using-k6/thresholds/)
+- [Thresholds](https://grafana.com/docs/k6/latest/using-k6/thresholds/) · [Handle the k6 exit code (CI/CD learning path)](https://grafana.com/docs/learning-paths/automate-k6-cicd/handle-exit-code/)
 - [Load test types](https://grafana.com/docs/k6/latest/testing-guides/test-types/) · [Running large tests](https://grafana.com/docs/k6/latest/testing-guides/running-large-tests/)
 - [Built-in metrics reference](https://grafana.com/docs/k6/latest/using-k6/metrics/reference/)
 
