@@ -37,7 +37,7 @@ flowchart TB
 *How a throw or Promise rejection routes through the engine, microtask queue, and top-level handlers.*
 
 > [!NOTE]
-> **Version context** — Claims here are anchored to [ECMAScript 2024](https://tc39.es/ecma262/2024/) (the 15th edition, approved June 2024; see the [finished proposals](https://github.com/tc39/proposals/blob/main/finished-proposals.md)), [Node.js 22 LTS](https://nodejs.org/api/process.html), [React 19](https://react.dev/blog/2024/12/05/react-19), TypeScript 5.x, neverthrow 8.2.x, and fp-ts 2.16.x. TC39 proposal stages are as of April 2025.
+> **Version context** — Claims here are anchored to [ECMAScript 2025](https://tc39.es/ecma262/2025/) (the 16th edition, approved June 2025; see the [finished proposals](https://github.com/tc39/proposals/blob/main/finished-proposals.md)), [Node.js 22 LTS](https://nodejs.org/api/process.html), [React 19](https://react.dev/blog/2024/12/05/react-19), TypeScript 5.x, neverthrow 8.2.x, and fp-ts 2.16.x. TC39 proposal stages are as of September 2025.
 
 ## Mental model
 
@@ -154,7 +154,7 @@ try {
 }
 ```
 
-Node's default `util.inspect` prints the chain under `[cause]:`, and browser DevTools render it as `Caused by:`, both automatically. `Error.cause` is preserved across structured cloning (Chrome and Firefox) and through Node's `inspect` boundaries.
+Node's default `util.inspect` prints the chain under `[cause]:`, and browser DevTools render it as `Caused by:`, both automatically. `Error.cause` is preserved across structured cloning (Chrome and Firefox; the HTML Standard [does not yet specify it](https://github.com/whatwg/html/issues/11321)) and through Node's `inspect` boundaries.
 
 > [!TIP]
 > **Always wrap, never swallow.** Replacing `console.error(e)` with `throw new Error('high-level message', { cause: e })` is one of the cheapest, most useful refactors in a legacy codebase: handlers further up get the original throw site for free.
@@ -239,7 +239,7 @@ const [a, b] = await Promise.all([
 const settled = await Promise.allSettled([fetch("/a"), fetch("/b")])
 ```
 
-[`Promise.try`](https://github.com/tc39/proposal-promise-try) (Stage 4, finished 2024-10-09, due in ES2025) exists to collapse the sync-or-async ambiguity at any callback boundary into one rejection path:
+ES2025 ships [`Promise.try`](https://github.com/tc39/proposal-promise-try) (Stage 4, finished 2024-10-09) to collapse the sync-or-async ambiguity at any callback boundary into one rejection path:
 
 ```js
 // Works for sync throw, async throw, and plain return.
@@ -293,6 +293,22 @@ export function hasCode<T extends string>(
 
 The annotation on the catch parameter itself is **restricted to `unknown` or `any`** — TypeScript does not allow you to claim a more specific type at the binding site. Narrow inside the block, do not annotate at the colon.
 
+### `Error.isError` for cross-realm checks
+
+`Error.isError` reached [Stage 4 in 2025](https://github.com/tc39/proposal-is-error) and is expected in ECMAScript 2026. It addresses the cross-realm `instanceof` footgun:
+
+```js
+const iframe = document.createElement("iframe")
+document.body.appendChild(iframe)
+const ForeignError = iframe.contentWindow.Error
+const e = new ForeignError("from iframe")
+
+e instanceof Error      // false — different Error constructor
+Error.isError(e)        // true — checks [[ErrorData]] internal slot
+```
+
+The check is an internal-slot test, so subclasses created with `class MyError extends Error` are still detected, but a plain object that happens to have `message` and `stack` is not. Prefer `Error.isError` over `instanceof Error` in any code that crosses realms (iframes, workers, vm contexts, Node's `vm.runInNewContext`). Check support before relying on it: Chrome 134, Firefox 138, and Node.js 24.3 implement it fully, while Safari 18.4+ is partial and returns `false` for `DOMException` instances.
+
 ### Async stack traces
 
 V8 ships [zero-cost async stack traces](https://v8.dev/blog/fast-async) (Chrome 73 / Node.js 12+, default). The engine reconstructs the suspend / resume chain across `await` (and `Promise.all`) by walking the resumption metadata it already keeps for the microtask scheduler — there is no per-await capture cost. The DevTools "stitched" stack covers more cases (`setTimeout`, `requestAnimationFrame`, raw `then` callbacks) but only when the inspector is attached.[^v8-async]
@@ -342,9 +358,9 @@ Treat `AbortError` as a **non-failure** — it represents a cooperative outcome,
 | `name`   | Yes (must); falls back to `"Error"` if not one of the seven recognised names |
 | `message`| Yes (must)                                                                   |
 | `stack`  | Implementation-defined; preserved by Chromium and Firefox                    |
-| `cause`  | Implementation-defined; preserved by Chromium and Firefox |
+| `cause`  | Implementation-defined; preserved by Chromium and Firefox, [not WebKit](https://github.com/whatwg/html/issues/11321) |
 
-`AggregateError` is not one of the seven names, so it arrives as a plain `Error` and `.errors` is not guaranteed to survive. Userland subclasses likewise lose their constructor and arrive as a plain `Error`, with a custom `name` such as `"HttpError"` reset to `"Error"`. If you need richer transport, serialise to a plain object yourself (`{ name, message, stack, code, ... }`) and reconstruct.
+`AggregateError` is not one of the seven names, so it arrives as a plain `Error` and `.errors` is not guaranteed to survive (Node 24 drops it). Userland subclasses likewise lose their constructor and arrive as a plain `Error`, with a custom `name` such as `"HttpError"` reset to `"Error"`. If you need richer transport, serialise to a plain object yourself (`{ name, message, stack, code, ... }`) and reconstruct.
 
 Workers expose three relevant events:
 
@@ -758,22 +774,24 @@ Keep `try/catch` at the entry points — HTTP handlers, CLI commands, message-qu
 | **Silencing `unhandledRejection` to keep Node alive**       | Heap state is undefined; the next request hits corrupted invariants.                                | Log + flush + exit; let the supervisor restart.                                |
 | **Using `node:domain` for crash isolation**                  | Deprecated; never replaced because the pattern is unsafe by design.                                 | `AsyncLocalStorage` for context; supervisor for restart.                       |
 | **Wrapping with `new Error(e.message)` and dropping `e`**   | Loses stack; loses `cause` chain; loses subclass identity.                                          | `throw new Error("...", { cause: e })`.                                        |
-| **`instanceof Error` across realms**                         | Different `Error` constructor per realm; check returns `false` for foreign errors.                  | A duck-typed guard on `name` + `message`.       |
+| **`instanceof Error` across realms**                         | Different `Error` constructor per realm; check returns `false` for foreign errors.                  | `Error.isError(e)` (ES2026) or a duck-typed guard on `name` + `message`.       |
 | **Catching in a React event handler then re-throwing**      | Throw outside render is invisible to the boundary.                                                  | Set state that throws on next render, or use `useErrorBoundary`'s `showBoundary`. |
 | **Boundary without `componentDidCatch`**                    | You get a fallback UI but no logging; no signal in production.                                       | Log in `componentDidCatch` and / or `onCaughtError`.                           |
 | **Using `Promise.any` and forgetting `AggregateError`**      | Catching with `e.message` reads `"All promises were rejected"`; the inner errors are on `e.errors`. | `if (e instanceof AggregateError) for (const inner of e.errors) ...`           |
 
 ## TC39 trajectory
 
-The language is closing some of these gaps. The state of play as of April 2025:
+The language is closing some of these gaps. The state of play as of September 2025:
 
 | Proposal                                                                                                | Stage | Status                                                                                                                                                       |
 | :------------------------------------------------------------------------------------------------------ | :---- | :----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`Promise.try`](https://github.com/tc39/proposal-promise-try)                                          | 4     | Finished, expected in ES2025. Unified sync / async error path for callback wrappers.                                                                                  |
+| [`Error.isError`](https://github.com/tc39/proposal-is-error)                                           | 4     | Finished, expected in ES2026. Cross-realm error detection.                                                                                                            |
+| [`Promise.try`](https://github.com/tc39/proposal-promise-try)                                          | 4     | Finished, in ES2025. Unified sync / async error path for callback wrappers.                                                                                  |
 | [Pipeline operator — Hack pipe](https://github.com/tc39/proposal-pipeline-operator)                     | 2     | Topic-token bikeshed (`%` vs `^` vs `#`) ongoing. Use Babel for experimentation; do not ship.                                                                 |
 | [Pattern matching `match`](https://github.com/tc39/proposal-pattern-matching)                          | 1     | Stage 1 since 2018; the natural Result consumer if it ever ships.                                                                                            |
 | [`throw` expressions](https://github.com/tc39/proposal-throw-expressions)                               | 2     | Not yet supported by TypeScript; Babel has a plugin. Useful for default-parameter validation and arrow shorthand.                                             |
 | [`do` expressions](https://github.com/tc39/proposal-do-expressions)                                    | 1     | Block as expression; `try { ... } catch { fallback }` becomes inline.                                                                                         |
+| [Try Operator](https://github.com/arthurfiorette/proposal-try-operator)                                | 0     | Successor to the dropped Safe Assignment Operator (`?=`). Returns a Result-shaped object. Looking for a TC39 champion; do not wait for it.                   |
 
 What `throw` expressions would allow:
 
@@ -827,7 +845,7 @@ flowchart TB
 ## Practical takeaways
 
 - **Check channel, phase and realm** before reaching for syntax. The bug is usually that you are handling the wrong one.
-- **Throw `Error` subclasses with `cause`, never bare values.** Check for foreign errors by shape, not `instanceof`.
+- **Throw `Error` subclasses with `cause`, never bare values.** `Error.isError` (ES2026) plus `cause` is a complete, cross-realm-safe error story for new code.
 - **Wrap once at the boundary, return `Result` everywhere inside.** The boundary is where the engine takes over: HTTP handler, CLI entry, React error boundary, Worker `onmessage`, microtask queue.
 - **Treat `AbortError` as an expected outcome.** Cooperative cancellation must not page anyone.
 - **Install top-level handlers, and run under a process supervisor.** Browsers: `error` and `unhandledrejection`, reporting to your RUM. Node: log, flush, `process.exit(1)`, and let the supervisor restart.
@@ -838,8 +856,8 @@ flowchart TB
 
 ### Specifications
 
-- [ECMA-262 (latest editor's draft)](https://tc39.es/ecma262/) — the ES2025 draft
-- [ECMA-262 (ES2024)](https://tc39.es/ecma262/2024/) — 15th edition, latest yearly snapshot
+- [ECMA-262 (latest editor's draft)](https://tc39.es/ecma262/) — the ES2026 draft
+- [ECMA-262 (ES2025)](https://tc39.es/ecma262/2025/) — 16th edition, latest yearly snapshot
 - [ECMA-262 §14.15 — `try` Statement](https://tc39.es/ecma262/#sec-try-statement)
 - [ECMA-262 §14.14 — `throw` Statement](https://tc39.es/ecma262/#sec-throw-statement)
 - [ECMA-262 §20.5 — Error Objects](https://tc39.es/ecma262/#sec-error-objects)
@@ -873,11 +891,13 @@ flowchart TB
 
 ### TC39 proposals
 
+- [`Error.isError` (Stage 4)](https://github.com/tc39/proposal-is-error)
 - [`Promise.try` (Stage 4)](https://github.com/tc39/proposal-promise-try)
 - [Pipeline operator (Stage 2)](https://github.com/tc39/proposal-pipeline-operator)
 - [Pattern matching `match`](https://github.com/tc39/proposal-pattern-matching)
 - [`throw` expressions (Stage 2)](https://github.com/tc39/proposal-throw-expressions)
 - [`do` expressions (Stage 1)](https://github.com/tc39/proposal-do-expressions)
+- [Try Operator (Stage 0)](https://github.com/arthurfiorette/proposal-try-operator)
 
 ### Libraries
 
