@@ -384,7 +384,24 @@ The AWS Architecture Blog's canonical analysis evaluates three jitter strategies
 | **Full jitter**    | `sleep = random(0, min(cap, base * 2^attempt))`          | Least client work of the jittered options; takes slightly longer than decorrelated  |
 | Decorrelated jitter | `sleep = min(cap, random(base, prev*3))`                 | Finishes slightly sooner than full jitter, but makes more calls         |
 
-Full jitter is the boring right answer for most clients. BullMQ's built-in `exponential` backoff is the no-jitter formula `delay * 2^(attempts-1)`. To get full jitter, or any other curve (decorrelated jitter, capped exponential with a per-error policy, etc.), define a custom `backoffStrategy` — note that it lives on the **Worker** `settings`, not the Queue, and the job opts in with `backoff: { type: "custom" }`[^bullmq-retry]:
+Full jitter is the boring right answer for most clients. BullMQ's built-in `exponential` backoff is the no-jitter formula `delay * 2^(attempts-1)`. Since BullMQ 5.x it has also accepted a `jitter` option in `[0, 1]` that randomises the delay between `(1 - jitter) * base` and `base`; setting `jitter: 1` is the AWS "full jitter" formula and is what most callers want[^bullmq-retry]:
+
+```ts title="retry-config-builtin-jitter.ts" showLineNumbers
+import { Queue } from "bullmq"
+
+const queue = new Queue("api-call", { connection })
+
+await queue.add("call", payload, {
+  attempts: 5,
+  backoff: {
+    type: "exponential",
+    delay: 1_000,
+    jitter: 1, // full jitter: random in [0, 2^(attempt-1) * delay]
+  },
+})
+```
+
+For non-standard curves (decorrelated jitter, capped exponential with a per-error policy, etc.) define a custom `backoffStrategy` — note that it lives on the **Worker** `settings`, not the Queue, and the job opts in with `backoff: { type: "custom" }`[^bullmq-retry]:
 
 ```ts title="retry-config-custom.ts" showLineNumbers
 import { Worker } from "bullmq"
@@ -710,7 +727,7 @@ Kafka is the common substrate because the topic *is* the event log. The non-obvi
 [^bullmq-concurrency]: [BullMQ — Concurrency](https://docs.bullmq.io/guide/workers/concurrency) — per-worker and queue-level concurrency.
 [^bullmq-sandbox]: [BullMQ — Sandboxed Processors](https://docs.bullmq.io/guide/workers/sandboxed-processors) — child-process default, `useWorkerThreads` opt-in (3.13+).
 [^bullmq-rate]: [BullMQ — Rate Limiting](https://docs.bullmq.io/guide/rate-limiting) — global across all workers attached to the queue.
-[^bullmq-retry]: [BullMQ — Retrying Failing Jobs](https://docs.bullmq.io/guide/retrying-failing-jobs) — built-in `exponential` backoff is no-jitter; custom strategies for jitter.
+[^bullmq-retry]: [BullMQ — Retrying Failing Jobs](https://docs.bullmq.io/guide/retrying-failing-jobs) — built-in strategies, the `jitter` option and custom `backoffStrategy`.
 [^aws-jitter]: [Marc Brooker, AWS Architecture Blog — Exponential Backoff and Jitter](https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/) — comparison of full / equal / decorrelated jitter.
 [^stripe-idempotency]: [Stripe — Idempotent requests](https://docs.stripe.com/api/idempotent_requests) — practical idempotency-key contract.
 [^aws-idempotency]: [Amazon Builders' Library — Making retries safe with idempotent APIs](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/) — design hierarchy from natural keys to client-supplied keys.
