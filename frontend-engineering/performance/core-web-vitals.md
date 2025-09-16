@@ -66,14 +66,14 @@ Lighthouse has two mobile throttling modes. **Simulated throttling (`simulate`, 
 | **Warm browser/CDN cache** | Always cold | Faster LCP / lower TTFB | Returning visitors reuse cached HTML/CSS/images; cold lab misses them |
 | **Low-end mobile CPUs** | Moderate main-thread time | Worse INP and render delay | Real budget Android cores run slower than a fast desktop with `4×` slowdown |
 | **Lazy-loaded or late DOM** | Fixed viewport, limited scroll | Higher CLS | Users scroll past fold and trigger async images, embeds, or ad slots |
-| **Personalization / A/B tests** | Static default hero | Variable LCP | Different cohorts render different `attribution.element` elements |
+| **Personalization / A/B tests** | Static default hero | Variable LCP | Different cohorts render different `attribution.target` elements |
 | **Third-party scripts** | All tags execute cleanly | Mixed (better or worse) | Ad blockers shrink field cost; unblocked tags execute on real clicks and shift layout |
 | **bfcache restores** | Excluded in cold runs | Pulls overall p75 down | Instant Back/Forward restores mask slow cold navigations unless segmented |
 | **Geography & origin distance** | Single runner region | High tail TTFB | Global users hit distant PoPs or cache misses across higher RTT paths |
 
 ## Core Web Vitals definitions, thresholds, and subparts
 
-On **March 12, 2024**, **Interaction to Next Paint (INP)** officially became a Core Web Vital and replaced **First Input Delay (FID)** ([web.dev: INP replaces FID on March 12, 2024](https://web.dev/blog/inp-cwv-march-12)). FID is deprecated.
+On **March 12, 2024**, **Interaction to Next Paint (INP)** officially became a Core Web Vital and replaced **First Input Delay (FID)** ([web.dev: INP replaces FID on March 12, 2024](https://web.dev/blog/inp-cwv-march-12)). FID is deprecated and removed from `web-vitals` as of v5.0.0.
 
 ### Official thresholds (p75 of page loads)
 
@@ -102,7 +102,7 @@ From [web.dev: Web Vitals](https://web.dev/articles/vitals) and the thresholds i
 - Elements with `opacity: 0` and full-viewport backgrounds are excluded.
 - **Low-entropy placeholder filter (Chrome 112+):** Images with less than **0.05 bits of image data per displayed pixel** are ignored so blur-up placeholders or simple overlays do not game LCP ([Chromium speed changelog: 2023_04_lcp.md](https://chromium.googlesource.com/chromium/src/+/refs/heads/main/docs/speed/metrics_changelog/2023_04_lcp.md)).
 - **Removed elements still count:** Removing the painted largest element from the DOM does not retract its entry unless a larger element paints later.
-- **Reporting stops on first interaction:** Any tap, scroll, or keypress finalizes LCP candidate reporting.
+- **Reporting stops on first interaction:** Any tap, scroll, or keypress finalizes LCP candidate reporting (and `web-vitals` v5.1.0+ finalizes only on `isTrusted === true` user events).
 - **Cross-origin iframe blind spot:** If the LCP element renders inside a cross-origin iframe (such as an embedded video poster), CrUX can report it while page-level RUM cannot observe it.
 
 **Four non-overlapping LCP subparts** (CrUX image-LCP navigations: each value is the median across origins of that origin's p75 for the subpart, so a row does not sum to a page's LCP; from [web.dev: Common misconceptions about optimizing LCP](https://web.dev/blog/common-misconceptions-lcp)):
@@ -150,7 +150,7 @@ CLS quantifies unexpected movement of visible elements using **session windows**
 | Surface | Source & cadence | Granularity | Cost / quota | Best used for |
 | --- | --- | --- | --- | --- |
 | **[CrUX API](https://developer.chrome.com/docs/crux/api)** | 28-day rolling Chrome field; daily ~04:00 UTC (no SLA) | Origin or page URL, optional `formFactor` | Free; [**150 QPM**](https://developer.chrome.com/docs/crux/api) per GCP project (no paid bump) | Official pass/fail status, automated daily polling |
-| **[CrUX History API](https://developer.chrome.com/docs/crux/history-api)** | Weekly Mondays ~04:00 UTC (2-day lag; Saturday cutoff) | Origin or URL; [25](https://developer.chrome.com/docs/crux/history-api) weekly periods | Free (same CrUX quota model) | Trend inspection (~6 months of overlapping 28-day windows) |
+| **[CrUX History API](https://developer.chrome.com/docs/crux/history-api)** | Weekly Mondays ~04:00 UTC (2-day lag; Saturday cutoff) | Origin or URL; [default 25, **max 40**](https://developer.chrome.com/docs/crux/history-api) weekly periods | Free (same CrUX quota model) | Trend inspection (~6–10 months of overlapping 28-day windows) |
 | **[CrUX BigQuery](https://developer.chrome.com/docs/crux/bigquery)** | Monthly, [**2nd Tuesday**](https://developer.chrome.com/docs/crux/bigquery) of following month | **Origin only** (`chrome-ux-report.all` + country tables) | BigQuery free tier / standard scan pricing | Cross-origin benchmarking, country/device splits |
 | **PageSpeed Insights** | Daily CrUX + on-demand Lighthouse | Page URL | Free / API key | Quick combined lab + field check |
 | **Custom RUM (`web-vitals`)** | Real-time from all opted-in/sampled sessions | Exact route template, release SHA, cohort, attribution | Engineering + ingest/storage cost | Debugging root cause, canary alerts, non-Chrome browsers |
@@ -158,7 +158,7 @@ CLS quantifies unexpected movement of visible elements using **session windows**
 
 CrUX URL-level coverage requires sufficient traffic to meet Google's anonymity threshold; low-traffic pages and newly launched URLs fall back to origin data or return no record.
 
-## Measurement APIs and `web-vitals` v4
+## Measurement APIs and `web-vitals` v5
 
 ### `PerformanceObserver` pitfalls
 
@@ -175,16 +175,16 @@ The [Event Timing](https://www.w3.org/TR/event-timing/) `durationThreshold` has 
 - The minimum configurable threshold is **`16 ms`**.
 - **`buffered: true` only returns past `"event"` entries meeting the default `104 ms` threshold.** A lower `durationThreshold` (such as `web-vitals`' default `40 ms` in `onINP()`) applies only to *future* entries after `observe()` runs. The separate `"first-input"` entry is always buffered regardless of duration.
 
-### `web-vitals` evolution: v3 → v4
+### `web-vitals` evolution: v4 → v5
 
-Legacy articles often mix older snippet property names with newer releases. [`web-vitals` v4](https://github.com/GoogleChrome/web-vitals) is current:
+Legacy articles often mix v3/v4 snippet property names with newer releases. [`web-vitals` v5](https://github.com/GoogleChrome/web-vitals) is current:
 
 | Version | Release date | Breaking / key changes |
 | --- | --- | --- |
-| **v3** | 2022-08-24 | Renamed `get*()` to **`on*()`**; added **`onINP()`**, `rating` and `navigationType` on every metric, and the **attribution build** |
 | **v4** | 2024 | Renamed `resourceLoadTime` → **`resourceLoadDuration`** and `eventTarget` → **`interactionTarget`**; added `inputDelay`, `processingDuration`, `presentationDelay`, `processedEventEntries`, and `longAnimationFrameEntries`; deprecated `onFID()` |
+| **[v5](https://github.com/GoogleChrome/web-vitals/blob/main/docs/upgrading-to-v5.md)** | 2025-05-07 | **Removed `onFID()`**; renamed `LCPAttribution.element` → **`target`**; removed `INPAttribution.interactionTargetElement` by default; added `generateTarget`, sorted selector class names, and `longestScript` + LoAF duration buckets |
 
-### Production RUM collection pattern (`web-vitals` v4)
+### Production RUM collection pattern (`web-vitals` v5)
 
 ```ts title="rum-collector.ts"
 interface RumRecord {
@@ -202,14 +202,6 @@ interface RumRecord {
 // ASSUMPTION: 10% head-based standard sample; half of those (5% overall) also load attribution.
 const isStandardSampled = Math.random() < 0.1;
 const isAttributionSampled = isStandardSampled && Math.random() < 0.5;
-
-// LoAF script entries, typed here because older TypeScript DOM types lack them.
-type LoafScript = {
-  duration: number;
-  sourceURL: string;
-  sourceFunctionName: string;
-  forcedStyleAndLayoutDuration: number;
-};
 
 const pageViewId = crypto.randomUUID();
 const queue: RumRecord[] = [];
@@ -278,7 +270,7 @@ async function initRum() {
 
   onLCP(({ value, delta, rating, navigationType, attribution }) => {
     pushMetric('LCP', { value, delta, rating, navigationType }, {
-      element: attribution.element,
+      target: attribution.target,
       url: attribution.url,
       timeToFirstByte: attribution.timeToFirstByte,
       resourceLoadDelay: attribution.resourceLoadDelay,
@@ -288,9 +280,7 @@ async function initRum() {
   });
 
   onINP(({ value, delta, rating, navigationType, attribution }) => {
-    const scripts = attribution.longAnimationFrameEntries.flatMap(
-      (frame) => (frame as unknown as { scripts: LoafScript[] }).scripts,
-    );
+    const longest = attribution.longestScript;
     pushMetric('INP', { value, delta, rating, navigationType }, {
       interactionTarget: attribution.interactionTarget,
       interactionType: attribution.interactionType,
@@ -298,14 +288,20 @@ async function initRum() {
       processingDuration: attribution.processingDuration,
       presentationDelay: attribution.presentationDelay,
       loadState: attribution.loadState,
-      scripts: scripts
-        .sort((a, b) => b.duration - a.duration)
-        .slice(0, 3)
-        .map((s) => ({
-          sourceURL: s.sourceURL,
-          sourceFunctionName: s.sourceFunctionName,
-          forcedStyleAndLayoutDuration: s.forcedStyleAndLayoutDuration,
-        })),
+      totalScriptDuration: attribution.totalScriptDuration,
+      totalStyleAndLayoutDuration: attribution.totalStyleAndLayoutDuration,
+      totalPaintDuration: attribution.totalPaintDuration,
+      longestScript: longest
+        ? {
+            subpart: longest.subpart,
+            intersectingDuration: longest.intersectingDuration,
+            sourceURL: longest.entry.sourceURL,
+            sourceFunctionName: longest.entry.sourceFunctionName,
+            sourceCharPosition: longest.entry.sourceCharPosition,
+            invoker: longest.entry.invoker,
+            forcedStyleAndLayoutDuration: longest.entry.forcedStyleAndLayoutDuration,
+          }
+        : undefined,
     });
   });
 
@@ -339,12 +335,13 @@ void initRum();
 
 The **Long Animation Frames API** ([Chrome Developers: Long Animation Frames API](https://developer.chrome.com/docs/web-platform/long-animation-frames)) shipped in **Chrome 123** (after an origin trial in Chrome 116–122). It captures animation frames taking **more than 50 ms** and caps its entry buffer at **200 entries**.
 
-Key fields exposed via `onINP()` (`web-vitals/attribution` v4):
+Key fields exposed via `onINP()` (`web-vitals/attribution` v5):
 
 - `longAnimationFrameEntries[]`: overlapping `PerformanceLongAnimationFrameTiming` frames (`renderStart`, `styleAndLayoutStart`, `blockingDuration`).
 - `scripts[]` inside each frame: `sourceURL`, `sourceFunctionName`, `sourceCharPosition`, `executionStart`, `invoker`, `invokerType`, and **`forcedStyleAndLayoutDuration`** (the direct layout-thrashing signal).
+- v5/v6 convenience rollups: `longestScript` (`entry`, `subpart`, `intersectingDuration`), `totalScriptDuration`, `totalStyleAndLayoutDuration`, `totalPaintDuration`, and `totalUnattributedDuration`.
 
-**Cross-origin caveat:** Script entries may be missing for no-CORS cross-origin scripts, and cross-origin iframes get no script attribution at all. Expect an explicit "opaque third-party" bucket in RUM and track its share over time.
+**Cross-origin caveat:** For no-CORS cross-origin scripts, attribution is reduced to `sourceURL`, with an empty `sourceFunctionName` and a `sourceCharPosition` of `-1`, unless the script is fetched with `crossOrigin="anonymous"` on the `<script>` tag and served with `Access-Control-Allow-Origin`. Cross-origin iframes get no script attribution at all. Expect an explicit "opaque third-party" bucket in RUM and track its share over time.
 
 ### Four-step debugging workflow
 
@@ -352,7 +349,7 @@ Key fields exposed via `onINP()` (`web-vitals/attribution` v4):
 | --- | --- | --- | --- |
 | **1. Confirm failing vital** | Check 28-day p75 by device (`PHONE` vs `DESKTOP`) and page template | CrUX API / PSI / RUM p75 | Specific metric + segment failing official threshold |
 | **2. Diagnose lab–field gap** | Run Lighthouse/WebPageTest on same template and compare against RUM cohort | the divergence table above + `Server-Timing` | Confirmed whether gap is cold/warm cache, CPU, third-party, bfcache, or SPA |
-| **3. Locate bottleneck subpart** | Slice RUM attribution cohort for the failing metric | LCP subparts / LoAF `scripts[]` / CLS `largestShiftTarget` | Single dominant phase or script URL named |
+| **3. Locate bottleneck subpart** | Slice RUM attribution cohort for the failing metric | LCP subparts / INP `longestScript` / CLS `largestShiftTarget` | Single dominant phase or script URL named |
 | **4. Validate fix in lab, verify in RUM** | Reproduce in DevTools trace / WebPageTest, ship fix, watch canary p75 | Release-tagged RUM (hours/days) → CrUX (28 days) | Canary p75 improves without guardrail regression |
 
 | Metric | Dominant culprit | First fix to evaluate |
@@ -361,7 +358,7 @@ Key fields exposed via `onINP()` (`web-vitals/attribution` v4):
 | **LCP** | `resourceLoadDelay` high | Put hero `<img>` in initial HTML, preload if needed, `fetchpriority="high"`, drop `loading="lazy"` |
 | **LCP** | `resourceLoadDuration` high | Responsive `srcset`, AVIF/WebP compression, CDN edge resizing |
 | **LCP** | `elementRenderDelay` high | Inline critical CSS, defer render-blocking JS, avoid hydration-only hero paint |
-| **INP** | `inputDelay` high | Yield long main-thread tasks, split hydration bundles |
+| **INP** | `inputDelay` high | Yield long main-thread tasks (`scheduler.yield()`), split hydration bundles |
 | **INP** | `processingDuration` high | Trim handler work, debounce non-visual state, offload heavy compute |
 | **INP** | `presentationDelay` high | Shrink DOM updates, eliminate synchronous layout reads after writes |
 | **CLS** | Images / iframes / ads | Explicit `width`/`height`, `aspect-ratio`, reserved `min-height` slots |
@@ -420,7 +417,7 @@ Northloom needs one consistent answer to *"did this release hurt user-perceived 
 | --- | --- | --- | --- | --- |
 | **A. CrUX + Lighthouse CLI only** | Poll CrUX API daily + PR Lighthouse runs | Days | Free APIs; **no INP attribution, no release-level canary, 28-day lag, Chrome-only** | Insufficient alone; keep as baseline layer |
 | **B. Full-capture commercial RUM (`100%`)** | Vendor SDK on every page view with session traces | 1–2 weeks (`ASSUMPTION:`) | High per-event bill at 864M pv/mo; easiest dashboards, less schema control | Over-built for initial rollout |
-| **C. CrUX + first-party `web-vitals` v4 split-sampled RUM** | Daily CrUX + `10%` standard / `5%` attribution batched beacons to existing log/OLAP pipeline | 2–4 weeks (`ASSUMPTION:`) | Low ingest (`2.60 MB/min` avg, `112.32 GB/mo`); owns storage, aggregation, and alerts | **Selected** |
+| **C. CrUX + first-party `web-vitals` v5 split-sampled RUM** | Daily CrUX + `10%` standard / `5%` attribution batched beacons to existing log/OLAP pipeline | 2–4 weeks (`ASSUMPTION:`) | Low ingest (`2.60 MB/min` avg, `112.32 GB/mo`); owns storage, aggregation, and alerts | **Selected** |
 | **D. Custom raw `PerformanceObserver` library** | Hand-rolled metric calculations from W3C specs | 4–8 weeks (`ASSUMPTION:`) | High maintenance risk (bfcache, prerender, Event Timing rounding) | Rejected — `web-vitals` tracks Chrome semantics |
 
 **Deciding constraint:** Northloom must catch release regressions within hours (not 28 days) and pinpoint slow scripts/elements on mobile Android while keeping telemetry ingest bounded. **What would change the call:** If operating the OLAP/dashboard pipeline exceeds vendor licensing cost (including engineering maintenance `ASSUMPTION:`), migrate the ingest sink to a managed RUM tool while keeping the `web-vitals` collection contract intact.
@@ -444,8 +441,8 @@ Northloom needs one consistent answer to *"did this release hurt user-perceived 
 | Phase | Scope | Adopter / owner | Exit signal | Rollback trigger |
 | --- | --- | --- | --- | --- |
 | **Phase 0: Baseline** | Automated daily CrUX API polling (`PHONE` + `DESKTOP`) + multi-run Lighthouse CI checks (CLS hard gate, LCP delta warn) | Web platform team | 14 days of clean CrUX history + CI baseline noise measured | Disable CI blocking if flake rate exceeds `5%` (`ASSUMPTION:`) |
-| **Phase 1: Standard RUM** | Ship `web-vitals` v4 standard batched beacons (`10%` sample) with `navigationType` and `routeTemplate` | Web platform + SRE | Receipt rate within expected band; p75 tracks CrUX directionally | Beacon error rate exceeds `1%` (`ASSUMPTION:`) or main-thread overhead detected |
-| **Phase 2: Attribution RUM** | Enable `web-vitals/attribution` on `5%` head-based sample with LoAF script summary | Web platform + feature squads | Top 10 LCP/INP/CLS culprits mapped to owning teams | Ingest exceeds `1.5×` budgeted MB/min (`ASSUMPTION:`) — lower sample flag |
+| **Phase 1: Standard RUM** | Ship `web-vitals` v5 standard batched beacons (`10%` sample) with `navigationType` and `routeTemplate` | Web platform + SRE | Receipt rate within expected band; p75 tracks CrUX directionally | Beacon error rate exceeds `1%` (`ASSUMPTION:`) or main-thread overhead detected |
+| **Phase 2: Attribution RUM** | Enable `web-vitals/attribution` on `5%` head-based sample with LoAF `longestScript` summary | Web platform + feature squads | Top 10 LCP/INP/CLS culprits mapped to owning teams | Ingest exceeds `1.5×` budgeted MB/min (`ASSUMPTION:`) — lower sample flag |
 | **Phase 3: SPA route timings** | Add a separate series for client-side route changes | SPA / storefront team | Route timings validated without altering hard-nav p75 | Metric cardinality spike or unexpected browser errors |
 
 **Rollback mechanism:** Keep RUM sampling rate and attribution toggle behind a remote config/feature flag (fail-closed to `0%` on config error). No data migration is required to roll back collection.
@@ -457,8 +454,8 @@ Starting-point thresholds (`ASSUMPTION:` tune after 2–4 weeks of baseline vari
 | Signal | Window | Threshold | Severity | Runbook first action |
 | --- | --- | --- | --- | --- |
 | Beacon receipt-rate drop | `15 min` | `> 15%` below 7-day baseline | Page / High | Check JS error spike, CSP blocks, or collector 4xx/5xx |
-| Cold `navigate` LCP p75 regression | `60 min` | `> +400 ms` vs prior release | Ticket / High | Slice by `timeToFirstByte` vs `resourceLoadDelay` vs `element` |
-| INP p75 regression | `60 min` | `> +80 ms` vs prior release | Ticket / High | Inspect LoAF `scripts[]` URL & `forcedStyleAndLayoutDuration` |
+| Cold `navigate` LCP p75 regression | `60 min` | `> +400 ms` vs prior release | Ticket / High | Slice by `timeToFirstByte` vs `resourceLoadDelay` vs `target` |
+| INP p75 regression | `60 min` | `> +80 ms` vs prior release | Ticket / High | Inspect `longestScript` URL & `forcedStyleAndLayoutDuration` |
 | CLS p75 spike | `60 min` | `> +0.05` vs prior release | Ticket / High | Check `largestShiftTarget` + recent ad/consent/font deploy |
 | Collector ingest volume spike | `15 min` | `> 1.5×` budget MB/min | Warn | Dial down attribution sample rate via remote config |
 | CrUX p75 crosses threshold | Daily poll | Any vital exits `Good` | Review | Open tracked optimization item; verify against RUM cohort |
@@ -508,14 +505,15 @@ Starting-point thresholds (`ASSUMPTION:` tune after 2–4 weeks of baseline vari
 - [web.dev: Preload scanner](https://web.dev/articles/preload-scanner) — HTML resource discoverability
 - [Chrome Developers: CrUX overview](https://developer.chrome.com/docs/crux) — dataset overview and eligibility
 - [Chrome Developers: CrUX API](https://developer.chrome.com/docs/crux/api) — 28-day rolling window, daily updates, 150 QPM quota
-- [Chrome Developers: CrUX History API](https://developer.chrome.com/docs/crux/history-api) — weekly updates, 25 weekly periods
+- [Chrome Developers: CrUX History API](https://developer.chrome.com/docs/crux/history-api) — weekly updates, default 25 / max 40 periods
 - [Chrome Developers: CrUX BigQuery](https://developer.chrome.com/docs/crux/bigquery) — monthly origin-only tables (2nd Tuesday)
 - [Chrome Developers: Long Animation Frames API](https://developer.chrome.com/docs/web-platform/long-animation-frames) — Chrome 123+, 50 ms threshold, 200-entry buffer, CORS attribution
 - [Chrome Developers: Page Lifecycle API](https://developer.chrome.com/docs/web-platform/page-lifecycle-api) — `visibilitychange` / `pagehide` guidance for analytics
 
 ### Libraries, changelogs, and MDN
 
-- [GoogleChrome/web-vitals](https://github.com/GoogleChrome/web-vitals) — `v4`
+- [GoogleChrome/web-vitals](https://github.com/GoogleChrome/web-vitals) — `v5`
+- [web-vitals: Upgrading to v5](https://github.com/GoogleChrome/web-vitals/blob/main/docs/upgrading-to-v5.md) — `onFID()` removal, `element` → `target`, `generateTarget`
 - [GoogleChrome/lighthouse: throttling.md](https://github.com/GoogleChrome/lighthouse/blob/main/docs/throttling.md) — `simulate` (Lantern) vs `devtools` vs packet-level throttling defaults
 - [Chromium speed changelog: Chrome 112 low-entropy LCP filter](https://chromium.googlesource.com/chromium/src/+/refs/heads/main/docs/speed/metrics_changelog/2023_04_lcp.md) — `0.05` bits/pixel threshold
 - [MDN: PerformanceObserver.observe()](https://developer.mozilla.org/en-US/docs/Web/API/PerformanceObserver/observe) — `type` vs `entryTypes`
