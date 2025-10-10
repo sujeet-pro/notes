@@ -246,7 +246,7 @@ Raster turns display lists into bitmapped GPU texture tiles. Image decode and pa
 - **Image decode** is the most expensive raster sub-step. It runs as separate decode tasks on the raster worker threads, with separate caches for software and GPU paths (`SoftwareImageDecodeCache`, `GpuImageDecodeCache`).
 
 > [!NOTE]
-> Because of context locks, GPU raster runs on one worker thread at a time, although image decoding can proceed in parallel on others.
+> Because of context locks, GPU raster runs on one worker thread at a time, although image decoding can proceed in parallel on others. One of the goals of Skia Graphite is to move more of that preparation onto multiple threads.
 
 
 
