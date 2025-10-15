@@ -247,7 +247,7 @@ On load, a small loader reads those attributes without re-executing component fu
 Modern frameworks compose static shells and dynamic holes inside one response:
 
 - **Next.js 14 (experimental Partial Prerendering):** `experimental.ppr` prerenders a static shell and streams the `<Suspense>` holes in the same response. It is a preview, not yet recommended for production ([Next.js 14](https://nextjs.org/blog/next-14)).
-- **Nuxt 3 (`routeRules`):** Combines `prerender: true` (SSG), `swr` (server/proxy stale-while-revalidate), `isr` (CDN-backed on supported hosts), and `ssr: false` (CSR) in a single config ([Nuxt rendering modes](https://nuxt.com/docs/guide/concepts/rendering)).
+- **Nuxt 4 (`routeRules`):** Combines `prerender: true` (SSG), `swr` (server/proxy stale-while-revalidate), `isr` (CDN-backed on supported hosts), and `ssr: false` (CSR, excluding page components from the server bundle) in a single config ([Nuxt 4 rendering modes](https://nuxt.com/docs/4.x/guide/concepts/rendering)). Nuxt also extracts `_payload.json` files for prerendered/ISR/SWR client-side navigations.
 - **Edge-worker storefronts (e.g., Shopify Hydrogen on Oxygen):** Oxygen runs Hydrogen on Cloudflare's open-source `workerd` runtime exposing Web Standards APIs (`Fetch`, `Streams`, `URL`, `Cache-Control`, `Web Crypto`, and `caches.open` — notably *not* `caches.default`) ([Shopify Oxygen runtime](https://shopify.dev/docs/storefronts/headless/hydrogen/deployments/oxygen-runtime)). The lesson is placement, not magic latency: moving compute onto isolates near users still leaves TTFB bounded by cache hit rate and upstream API latency.
 
 ### Framework comparison (defaults matter more than checklists)
@@ -435,7 +435,7 @@ onTTFB(report);
 
 ### Nuxt, SvelteKit, Qwik, and edge runtimes
 
-- Nuxt. [Rendering modes (`routeRules`)](https://nuxt.com/docs/guide/concepts/rendering). Per-route SSG, SWR, ISR and client-only rendering.
+- Nuxt 4. [Rendering modes (`routeRules`)](https://nuxt.com/docs/4.x/guide/concepts/rendering) and [Prerendering & payload extraction](https://nuxt.com/docs/4.x/getting-started/prerendering).
 - SvelteKit. [Project types](https://svelte.dev/docs/kit/project-types) and [Vercel adapter (`isr`)](https://svelte.dev/docs/kit/adapter-vercel).
 - Qwik. [Resumable vs. hydration](https://qwik.dev/docs/concepts/resumable). Serialized listeners, state graph, and Qwikloader.
 - Cloudflare. [Workers platform limits](https://developers.cloudflare.com/workers/platform/limits). CPU time, memory, and request limits.
