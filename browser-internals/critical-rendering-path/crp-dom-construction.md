@@ -15,7 +15,7 @@ How browsers parse HTML bytes into a Document Object Model (DOM) tree, why JavaS
 flowchart LR
     Bytes["HTML bytes<br/>(stream)"]
     Tok["Tokenizer<br/>80+ states<br/>6 classic token types"]
-    Tree["Tree construction<br/>23 insertion modes<br/>+ error recovery"]
+    Tree["Tree construction<br/>21 insertion modes<br/>+ error recovery"]
     DOM["DOM tree"]
     PS["Preload scanner<br/>(lookahead)"]
 
@@ -89,13 +89,13 @@ The tokenizer emits **six token types**: DOCTYPE, start tag, end tag, comment, c
 
 ### Stage 2: Tree Construction
 
-Tree construction uses **insertion modes** to determine how each token modifies the DOM. The [WHATWG specification §13.2.4.1](https://html.spec.whatwg.org/multipage/parsing.html#the-insertion-mode) defines **23 insertion modes**.
+Tree construction uses **insertion modes** to determine how each token modifies the DOM. The [WHATWG specification §13.2.4.1](https://html.spec.whatwg.org/multipage/parsing.html#the-insertion-mode) defines **21 insertion modes**. (The former `in select` and `in select in table` modes were removed when `<select>` parsing was relaxed for customizable `<select>`.)
 
 | Phase            | Modes                                                                                                              |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------ |
 | Document prolog  | `initial`, `before html`, `before head`, `in head`, `in head noscript`, `after head`                               |
-| Body content     | `in body`, `text`, `in select`                                                                                                  |
-| Tables           | `in table`, `in table text`, `in caption`, `in column group`, `in table body`, `in row`, `in cell`, `in select in table`                 |
+| Body content     | `in body`, `text`                                                                                                  |
+| Tables           | `in table`, `in table text`, `in caption`, `in column group`, `in table body`, `in row`, `in cell`                 |
 | Templates        | `in template`                                                                                                      |
 | Document epilog  | `after body`, `in frameset`, `after frameset`, `after after body`, `after after frameset`                          |
 
@@ -157,7 +157,7 @@ stateDiagram-v2
     end note
 ```
 
-*Selected transitions across the 23 HTML insertion modes. Most flow content lives in `in body`; structural contexts like tables and templates switch the parser into purpose-built sub-machines that have their own insertion rules.*
+*Selected transitions across the 21 HTML insertion modes. Most flow content lives in `in body`; structural contexts like tables and templates switch the parser into purpose-built sub-machines that have their own insertion rules.*
 
 For example, this document:
 
