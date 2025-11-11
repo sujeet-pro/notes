@@ -210,7 +210,7 @@ Defences, mostly from [RFC 8470](https://www.rfc-editor.org/rfc/rfc8470):
 | **OCSP** ([RFC 6960](https://www.rfc-editor.org/rfc/rfc6960)) | Checks revocation, optionally stapled into the handshake ([RFC 6066](https://www.rfc-editor.org/rfc/rfc6066)) | Browsers generally carry on if the check fails, which an attacker can arrange |
 | **Encrypted ClientHello** ([IETF draft](https://datatracker.ietf.org/doc/draft-ietf-tls-esni/)) | Encrypts the real `ClientHello` with [HPKE](https://www.rfc-editor.org/rfc/rfc9180), using a key published in the `HTTPS` record | Needs encrypted DNS, and many sites behind the same front to hide among |
 
-Short certificate lifetimes with automated renewal are the more dependable answer.
+Let's Encrypt [shut down its OCSP responders](https://letsencrypt.org/2025/08/06/ocsp-service-has-reached-end-of-life) in August 2025; rely on short certificate lifetimes and automated renewal.
 
 ## HTTP/1.1, HTTP/2 and HTTP/3
 
