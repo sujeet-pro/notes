@@ -150,7 +150,7 @@ JavaScript directly gates INP. Every millisecond of main-thread blocking is a mi
 | --------------------- | ----------------- | ------------------------------ |
 | **`async` / `defer`** | Script loading    | Unblock HTML parsing           |
 | **Code splitting**    | Large bundles     | Defer non-critical code from initial payload |
-| **Task chunking**     | Long tasks > 50 ms | Yield with `setTimeout` so input can be handled between chunks |
+| **`scheduler.yield()`** | Long tasks > 50 ms | Yield to high-priority work without losing the queue position ([Chrome 129+, Firefox 142+](https://developer.chrome.com/blog/use-scheduler-yield)) |
 | **Web Workers**       | Heavy computation | Move work off the main thread (parsing, image decode, crypto) |
 | **`React.memo` / `useMemo`** | Re-render cost  | Skip unnecessary subtree work  |
 
@@ -158,7 +158,7 @@ JavaScript directly gates INP. Every millisecond of main-thread blocking is a mi
 
 - **Script loading.** `defer` for app code (parallel fetch, in-document-order execution after parse). `async` for independent scripts (analytics, third-party widgets).
 - **Code splitting.** Route-based with `React.lazy()` + `Suspense`; component-level for heavy widgets (rich text, charts).
-- **Task scheduling.** Split long loops and hand control back with `setTimeout(0)` between chunks, every few milliseconds or every N items. The continuation goes to the back of the task queue.
+- **Task scheduling.** Use [`scheduler.yield()`](https://developer.chrome.com/blog/use-scheduler-yield) (Chrome 129+, Firefox 142+) over `setTimeout(0)` so the continuation jumps to the front of the queue after the browser handles input/render. Yield every ~5 ms or every N items in long loops.
 - **Worker pools.** A pool with bounded concurrency and a task queue beats spawning a worker per call. Use [transferable objects](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API/Transferable_objects) to avoid copying large buffers.
 - **Tree shaking.** Mark packages `"sideEffects": false`, use ES modules end-to-end so bundlers can statically eliminate unused exports (CommonJS is runtime-resolved and resists this).
 - **DOM virtualization & request cancellation.** Prefer pagination or windowing (`react-window`, `react-virtualized`) over unbounded infinite scroll to keep DOM size small; cancel stale in-flight `fetch` calls on navigation with `AbortController` and debounce or `onBlur`-sync noisy form inputs.
@@ -258,7 +258,7 @@ Continuous monitoring keeps the optimisations effective and catches regressions 
 ### JavaScript
 
 - [ ] Implement route-based code splitting
-- [ ] Break up tasks longer than 50 ms
+- [ ] Use `scheduler.yield()` for tasks >50ms
 - [ ] Offload heavy computation to Web Workers
 - [ ] Configure tree shaking with ES modules
 - [ ] Set up bundle size budgets in CI
@@ -345,6 +345,7 @@ An example starting point, not a standard. Set your own from field data and from
 - [First Contentful Paint (FCP)](https://web.dev/articles/fcp)
 - [Defining Core Web Vitals thresholds](https://web.dev/articles/defining-core-web-vitals-thresholds)
 - [INP becomes a Core Web Vital, March 12 2024](https://web.dev/blog/inp-cwv-march-12)
+- [`scheduler.yield()` — Chrome for Developers](https://developer.chrome.com/blog/use-scheduler-yield)
 - [Fetch priority](https://web.dev/articles/fetch-priority)
 
 **Implementation references**
