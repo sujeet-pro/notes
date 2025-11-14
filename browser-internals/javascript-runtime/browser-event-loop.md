@@ -160,7 +160,7 @@ Breaking up long work means putting a **task** boundary in it. A microtask bound
 | `setTimeout(fn, 0)`            | Yes       | Goes to the back of the line and is subject to the 4 ms nested clamp. |
 | `queueMicrotask()` / `.then()` | **No**    | Runs before anything else gets a turn.                                |
 
-[`scheduler.yield()`](https://developer.chrome.com/blog/use-scheduler-yield) is the purpose-built option. It is available in Chrome 129+, but not in Firefox or Safari, so keep a fallback:
+[`scheduler.yield()`](https://developer.chrome.com/blog/use-scheduler-yield) is the purpose-built option. It is available in Chrome 129+ and Firefox 142+, but not in Safari, so keep a fallback:
 
 ```ts title="yield-to-main.ts"
 async function yieldToMain(): Promise<void> {
