@@ -215,6 +215,8 @@ The [HTTP cache](https://www.chromium.org/developers/design-documents/network-st
 - **Block-file backend** (Windows), described in the [disk cache design doc](https://www.chromium.org/developers/design-documents/network-stack/disk-cache/): a memory-mapped index, plus block files with 256 B, 1 KB and 4 KB blocks. A record takes up to four blocks; anything over 16 KB goes into its own file. Eviction is LRU with separate lists by how often an entry was reused.
 - **[Simple Cache backend](https://www.chromium.org/developers/design-documents/network-stack/disk-cache/very-simple-backend/)** (Android, Linux, ChromeOS, macOS): one file per entry plus an index. It gives up some compactness for much simpler crash recovery.
 
+A newer SQL-based backend is also being tried as an experiment.
+
 Two behaviours are worth knowing. **Cache locking** allows one writer and many readers per entry, so concurrent requests for the same resource do not all hit the network. **Sparse entries** store only the byte ranges actually fetched, which is what makes seeking in video and resuming downloads efficient.
 
 ## Speculative loading
@@ -269,7 +271,7 @@ The `source` key can be omitted since Chrome 121; earlier versions need `"source
 | :------------- | :--------------------------------------------------------------- | :------------------------------------------------------------------------------ |
 | `immediate`    | As soon as the rules are seen                                    | Default for list rules; use sparingly                                           |
 | `eager`        | Currently the same as `immediate`                                | Reserved for a less aggressive heuristic                                        |
-| `moderate`     | ~200 ms of hover, or `pointerdown`                               | A good fit for most link predictions                                            |
+| `moderate`     | Desktop: ~200 ms hover or `pointerdown`                          | On mobile, viewport heuristics (500 ms after scrolling stops) since August 2025 |
 | `conservative` | Pointer or touch down                                            | Default for document rules; cheapest and most likely to be used                 |
 
 Chrome limits how many speculations can be live at once. The interaction-driven levels (`moderate`, `conservative`) are first in, first out: going over the limit drops the oldest.
