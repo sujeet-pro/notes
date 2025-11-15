@@ -10,7 +10,7 @@ tags: [javascript, runtime, v8, nodejs, "event-loop"]
 
 For the C-level machinery (handles, requests, kernel polling, io_uring) see [libuv Internals](libuv-event-loop-internals.md). For the HTML specification's model see [Browser Event Loop](browser-event-loop.md); for a cross-runtime primer see [JS Event Loop](js-event-loop.md).
 
-Version statements use Node.js 22 LTS as the baseline. Its releases ship libuv 1.48 or later, starting the LTS line at [v22.11.0](https://nodejs.org/en/blog/release/v22.11.0).
+Version statements use Node.js 22 LTS as the baseline. Its releases ship libuv 1.48 to 1.51, starting the LTS line at [v22.11.0](https://nodejs.org/en/blog/release/v22.11.0).
 
 ## Two schedulers
 
@@ -79,7 +79,11 @@ The timer fires at about 105 ms. Nothing interrupts the file callback to honor i
 
 Before libuv 1.45.0, due timers ran at the **top** of every iteration. Since 1.45.0 they run **after the poll and close phases**, with one extra pass before the loop is first entered ([libuv PR #3927](https://github.com/libuv/libuv/pull/3927)). Node.js got this in 20.3.0.
 
-It sounds like a footnote. It changes how timers, polled I/O and immediates interleave, which matters for code that yields with `setImmediate`.
+The [Node.js guide](https://nodejs.org/en/learn/asynchronous-work/event-loop-timers-and-nexttick) now says so too:
+
+> "Starting with libuv 1.45.0 (Node.js 20), timers are run after the poll phase in each event loop iteration."
+
+It sounds like a footnote. It changes how timers, polled I/O and immediates interleave, which matters for code that yields with `setImmediate` (see [below](#yielding-with-setimmediate-under-load)).
 
 ## `process.nextTick` and microtasks
 
@@ -165,6 +169,12 @@ setImmediate(() => console.log("immediate"))
 ```
 
 Use `setImmediate` when you mean "after the I/O that is already waiting". If one thing must happen after another, chain them explicitly and stop relying on phase order.
+
+### Yielding with `setImmediate` under load
+
+Breaking up CPU work with `setImmediate` looks harmless and behaves well in light load. Under sustained traffic it may not. A server that does some work, yields with `setImmediate`, and does more for each request can keep the loop busy enough that new connections and health checks queue up.
+
+This was reported against Node.js 20 and later in [nodejs/node #57364](https://github.com/nodejs/node/issues/57364) and analyzed by Platformatic in [The dangers of setImmediate](https://blog.platformatic.dev/the-dangers-of-setimmediate), which ties it to the libuv 1.45 change. For real CPU work, prefer worker threads or explicit load shedding.
 
 ## Kernel or thread pool
 
@@ -310,6 +320,8 @@ In HTML, ["task queues are sets, not queues"](https://html.spec.whatwg.org/multi
 - [libuv: Thread pool](https://docs.libuv.org/en/v1.x/threadpool.html)
 - [libuv PR #3927: change execution order of timers](https://github.com/libuv/libuv/pull/3927)
 - [HTML Standard: Event loop processing model](https://html.spec.whatwg.org/multipage/webappapis.html#event-loop-processing-model)
+- [nodejs/node #57364](https://github.com/nodejs/node/issues/57364)
+- [Platformatic: The dangers of `setImmediate`](https://blog.platformatic.dev/the-dangers-of-setimmediate)
 - [Bert Belder: Everything You Need to Know About Node.js Event Loop (talk)](https://youtu.be/PNa9OMajw9w)
 - [Sam Roberts: Node's Event Loop From the Inside Out (talk)](https://youtu.be/P9csgxBgaZ8)
 - [Tyler Hawkins: A Deep Dive Into the Node.js Event Loop (talk)](https://youtu.be/KKM_4-uQpow)
