@@ -1,6 +1,6 @@
 ---
 title: "React Performance Patterns: Rendering, Memoization, and Scheduling"
-description: "Practical patterns for keeping React apps fast — understanding the render pipeline, applying memo / useMemo / useCallback correctly, leveraging concurrent features like useTransition, virtualizing large lists with react-window, and profiling with React DevTools."
+description: "Practical patterns for keeping React apps fast — understanding the render pipeline, applying memo / useMemo / useCallback correctly, leveraging concurrent features like useTransition, virtualizing large lists with react-window v2, and profiling with React DevTools."
 date: 2022-04-06
 tags: [react, performance, optimization, frontend, components]
 ---
@@ -510,51 +510,64 @@ flowchart TB
 
 *List virtualization. The mounted band tracks the viewport plus overscan; the rest of the data array is positioned by offset arithmetic but never mounted.*
 
-### react-window
+### react-window v2
 
-[react-window](https://github.com/bvaughn/react-window) provides four components: `FixedSizeList`, `VariableSizeList`, `FixedSizeGrid` and `VariableSizeGrid`. The row component is passed as `children`, and the list needs an explicit height and width (pair it with `react-virtualized-auto-sizer` to fill a container).
+The [react-window v2 release in 2025](https://github.com/bvaughn/react-window) reshaped the API. The previous `FixedSizeList` / `VariableSizeList` / `FixedSizeGrid` / `VariableSizeGrid` quartet collapsed into two components — `List` and `Grid` — that take the row component as a prop instead of as `children`. The library now ships native TypeScript types and handles automatic sizing without an external `AutoSizer`. The current API surface is documented at [react-window.vercel.app/list/props](https://react-window.vercel.app/list/props).
 
-```tsx title="react-window FixedSizeList"
-import { FixedSizeList, type ListChildComponentProps } from "react-window"
+```tsx title="react-window v2 List"
+import { List, type RowComponentProps } from "react-window"
 
-function Row({ index, style, data }: ListChildComponentProps<string[]>) {
-  return <div style={style}>{data[index]}</div>
+interface RowProps {
+  items: string[]
+}
+
+function Row({ index, style, ariaAttributes, items }: RowComponentProps<RowProps>) {
+  return (
+    <div style={style} {...ariaAttributes}>
+      {items[index]}
+    </div>
+  )
 }
 
 function VirtualizedList({ items }: { items: string[] }) {
   return (
-    <FixedSizeList height={400} width="100%" itemCount={items.length} itemSize={50} itemData={items} overscanCount={5}>
-      {Row}
-    </FixedSizeList>
+    <List
+      rowComponent={Row}
+      rowCount={items.length}
+      rowHeight={50}
+      rowProps={{ items }}
+      overscanCount={5}
+      style={{ height: 400 }}
+    />
   )
 }
 ```
 
-Variable-height rows use `VariableSizeList`, where `itemSize` is a function of the index:
+Variable-height rows pass a function for `rowHeight`, taking the same `index` and `rowProps` the row component sees:
 
-```tsx title="Variable-height rows"
-<VariableSizeList
-  height={400}
-  width="100%"
-  itemCount={items.length}
-  itemSize={(index) => (items[index].isExpanded ? 200 : 50)}
-  itemData={items}
->
-  {Row}
-</VariableSizeList>
+```tsx title="Variable-height rows in v2"
+<List
+  rowComponent={Row}
+  rowCount={items.length}
+  rowHeight={(index, { items }) => (items[index].isExpanded ? 200 : 50)}
+  rowProps={{ items }}
+/>
 ```
 
-If a row's size changes after mount, call `resetAfterIndex` on the list ref so the cached offsets are recalculated.
+For genuinely dynamic content (rows that resize after mount), v2 exposes a `useDynamicRowHeight` hook that measures and caches heights so the layout stays stable as content settles.
+
+> [!NOTE]
+> v1 (`FixedSizeList`, `VariableSizeList`, `itemSize`, `itemData`) is no longer the active API. Existing v1 code keeps working until you upgrade, but new code and migrations should target v2; the v1 quartet was removed from the v2 export surface.
 
 ### Overscan
 
-`overscanCount` (default `1`) renders extra rows on either side of the viewport so a fast scroll doesn't flash an unmounted gap. Increasing it trades render cost for smoothness. Start at the default and bump to 5–10 only if you actually see flicker on representative hardware.
+`overscanCount` (default `3` in v2) renders extra rows on either side of the viewport so a fast scroll doesn't flash an unmounted gap. Increasing it trades render cost for smoothness. Start at the default and bump to 5–10 only if you actually see flicker on representative hardware.
 
 ### What virtualization breaks
 
 - **Browser find (`Ctrl+F`) only matches mounted DOM.** If text-search across the whole list matters, build it in user space and scroll the matching row into view.
-- **Screen readers traverse the same DOM the browser does.** Items outside the mounted band are invisible to assistive tech, and react-window adds no list semantics by default: add `role`, `aria-setsize` and `aria-posinset` yourself. Test with VoiceOver / NVDA.
-- **Anchor links and intra-page focus jumps** can land on unmounted rows. Resolve target rows to scroll offsets and call the imperative `scrollToItem` on the list ref.
+- **Screen readers traverse the same DOM the browser does.** Items outside the mounted band are invisible to assistive tech. Keep the list semantics correct: v2 sets `role="list"` on the container and passes `role="listitem"`, `aria-setsize`, and `aria-posinset` to your row as `ariaAttributes`, which you must spread onto the row element. Test with VoiceOver / NVDA.
+- **Anchor links and intra-page focus jumps** can land on unmounted rows. Resolve target rows to scroll offsets and call the imperative `scrollToRow` on the list ref.
 
 ## Profiling
 
@@ -634,8 +647,8 @@ Also: profile on hardware your real users own. A flame graph captured on an M-se
 - [ ] Pair Suspense with transitions for navigation so the previous view stays visible during the load.
 
 ### Large lists
-- [ ] Virtualize lists once item counts exceed a few hundred; use `react-window`'s list and grid components.
-- [ ] Set `overscanCount` to taste (default 1; raise only if you see flicker).
+- [ ] Virtualize lists once item counts exceed a few hundred; use `react-window` v2's `List` / `Grid` components.
+- [ ] Set `overscanCount` to taste (default 3 is usually right; raise only if you see flicker).
 - [ ] Provide an explicit search affordance — `Ctrl+F` won't find unmounted items.
 
 ### Profiling
@@ -681,6 +694,6 @@ Most React apps don't need aggressive optimization — the framework is fast by 
 - [`<Profiler>`](https://react.dev/reference/react/Profiler) — programmatic profiling component and `onRender` signature.
 - [React 18 release notes](https://react.dev/blog/2022/03/29/react-v18) — automatic batching and concurrent features.
 - [react-fiber-architecture](https://github.com/acdlite/react-fiber-architecture) — Andrew Clark's primary-source design note.
-- [react-window](https://github.com/bvaughn/react-window) — the virtualization library.
-- [Virtualize long lists with react-window (web.dev)](https://web.dev/articles/virtualize-long-lists-react-window).
+- [react-window](https://github.com/bvaughn/react-window) — the virtualization library; see also the [v2 List props reference](https://react-window.vercel.app/list/props).
+- [Virtualize long lists with react-window (web.dev)](https://web.dev/articles/virtualize-long-lists-react-window) — note: still documents the v1 API.
 - [react/react#32992: `<Profiler>` in React 19 production builds](https://github.com/react/react/issues/32992) — the corrected production-profiling alias.
