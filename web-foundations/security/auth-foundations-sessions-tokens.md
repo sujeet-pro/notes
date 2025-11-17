@@ -227,7 +227,7 @@ export async function verifyPassword(plain: string, hash: string): Promise<boole
 A few non-obvious notes:
 
 - **bcrypt's 72-byte input limit is a real footgun.** If you let users paste a passphrase, every byte after the 72nd is silently ignored — and worse, two different long passphrases that share a 72-byte prefix collide. Pre-hashing is easy to get wrong (a plain fast hash invites "password shucking"). If you must, OWASP's recommended form is `bcrypt(base64(hmac-sha384(password, pepper)), salt, cost)`, with the pepper stored outside the database.[^bcrypt-72]
-- **Stop enforcing composition rules.** [NIST SP 800-63B](https://pages.nist.gov/800-63-3/sp800-63b.html) advises against mandatory composition rules and arbitrary periodic rotation. Require at least **8 characters** (longer is better), screen against a [breached-password](https://haveibeenpwned.com/Passwords) corpus, and otherwise let users choose.
+- **Stop enforcing composition rules.** [NIST SP 800-63B-4](https://pages.nist.gov/800-63-4/sp800-63b.html) (Digital Identity Guidelines: Authentication and Authenticator Management, July 2025) bans composition rules and periodic rotation outright; Rev. 3 had only advised against them. Enforce a long minimum (the floor is **15 characters** when the password is the sole authenticator, 8 when it is one factor of MFA), screen against a [breached-password](https://haveibeenpwned.com/Passwords) corpus, and otherwise let users choose.
 - **"Pepper" if you can.** A server-side secret mixed into the hash (ideally as an HMAC key) protects you against database-only compromise (the attacker has the digests but not the pepper). Trade-off: rotating the pepper means a forced password reset across the user base, so tie it to the same secret-rotation cadence as your signing keys.
 
 [^bcrypt-72]: [OWASP Password Storage Cheat Sheet — bcrypt](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html#bcrypt) describes the 72-byte truncation, the shucking problem and the peppered pre-hash.
@@ -245,7 +245,7 @@ The practical hierarchy from worst to best:
 | TOTP ([RFC 6238](https://datatracker.ietf.org/doc/html/rfc6238)) | No (phishable) | Yes | Shared secret in user's authenticator app; 30-second window; `window=±1` for clock drift is the conventional setting. |
 | Push notification (out-of-band) | Partially | Yes | Vulnerable to "MFA fatigue" / push-bombing attacks unless you require number-matching. |
 | **WebAuthn / passkey** | **Yes — origin-bound** | Yes | Phishing-resistant by construction; see below. |
-| Hardware security key (FIDO2 device-bound) | **Yes** | Yes | Strongest assurance; the AAL3 option in [NIST SP 800-63B](https://pages.nist.gov/800-63-3/sp800-63b.html). |
+| Hardware security key (FIDO2 device-bound) | **Yes** | Yes | Strongest assurance; its non-exportable key can meet AAL3 in [NIST SP 800-63B-4](https://pages.nist.gov/800-63-4/sp800-63b.html), which synced passkeys cannot. |
 
 If you only ship one factor beyond a password, ship a passkey.
 
@@ -296,7 +296,9 @@ The mechanism: on `navigator.credentials.create()` or `.get()`, the browser writ
 
 - [WebAuthn Level 3](https://www.w3.org/TR/webauthn-3/) is still moving through the W3C process; Level 2 is the current Recommendation.
 - **Synced passkeys** (Apple iCloud Keychain, Google Password Manager, plus third-party managers like 1Password and Bitwarden) roam credentials across the user's devices; the credential is the same key material everywhere.
-- **Cross-ecosystem portability** (e.g. Apple → Google) is not yet available.
+- **Moving passkeys between providers** is arriving in pieces. The [FIDO Alliance Credential Exchange Format (CXF)](https://fidoalliance.org/specifications-credential-exchange-specifications/), a Proposed Standard since August 2025, defines *what* gets moved; the Credential Exchange Protocol (CXP), still a working draft, defines *how*. Apple's iOS and macOS 26 let participating credential managers transfer passkeys directly between apps on the device.[^cxf]
+
+[^cxf]: [FIDO Alliance — Credential Exchange Specifications](https://fidoalliance.org/specifications-credential-exchange-specifications/) and Apple's [WWDC25 session on passkeys](https://developer.apple.com/videos/play/wwdc2025/279/).
 
 > [!TIP]
 > When you launch passkeys, design for the *recovery* path before you design the *enrolment* path. A user who loses their only passkey and only device needs a route back into their account that does not silently degrade your assurance to "what's in their email". Common patterns: enforce two passkeys at enrolment (one platform, one cross-platform), allow a passkey-protected recovery code, or require a video-verified IDV step for high-value accounts.
@@ -483,7 +485,7 @@ A note on **Zero Trust**: the slogan "never trust, always verify", worked out in
 
 **NIST**
 
-- [SP 800-63-3 / 800-63B](https://pages.nist.gov/800-63-3/) — Digital Identity Guidelines, authentication assurance levels.
+- [SP 800-63-4 / 800-63B-4](https://pages.nist.gov/800-63-4/) — Digital Identity Guidelines, authentication assurance levels (final, July 2025; supersedes SP 800-63-3).
 - [SP 800-162](https://csrc.nist.gov/publications/detail/sp/800-162/final) — ABAC.
 - [SP 800-207](https://csrc.nist.gov/publications/detail/sp/800-207/final) — Zero Trust Architecture.
 - [INCITS 359 — RBAC](https://csrc.nist.gov/projects/role-based-access-control).
@@ -498,4 +500,5 @@ A note on **Zero Trust**: the slogan "never trust, always verify", worked out in
 
 - [Auth0 — Refresh Token Rotation](https://auth0.com/docs/secure/tokens/refresh-tokens/refresh-token-rotation).
 - [PortSwigger Web Security Academy — JWT attacks](https://portswigger.net/web-security/jwt).
+- [FIDO Alliance — Credential Exchange Specifications](https://fidoalliance.org/specifications-credential-exchange-specifications/).
 - [MDN — Partitioned cookies (CHIPS)](https://developer.mozilla.org/en-US/docs/Web/Privacy/Guides/Privacy_sandbox/Partitioned_cookies).
