@@ -203,8 +203,8 @@ Redis executes every command on a single thread. This is a deliberate design cho
 
 **Throughput numbers, with the right caveats.** [The official `redis-benchmark` documentation](https://redis.io/docs/latest/operate/oss_and_stack/management/optimization/benchmarks/) reports >1.5M SET/sec and >1.8M GET/sec on commodity hardware, but only with pipelining (`-P 16`). Without pipelining, a single instance typically sustains roughly 100–200K ops/sec for simple GET/SET — the round-trip dominates. If your client cannot batch commands, plan for the lower number.
 
-> [!NOTE]
-> Since Redis 6.0, optional I/O threads can take over socket writes (and optionally reads and protocol parsing), while command execution stays on the main thread.
+> [!IMPORTANT]
+> Redis 8.0 ships an asynchronous I/O threading implementation that offloads socket reads, command parsing, and reply writing to worker threads while the main thread retains command execution and atomicity. With `io-threads=8` on a multi-core Intel CPU, [Redis reports a 37% to 112% throughput improvement depending on the command mix](https://redis.io/blog/redis-8-0-m03-is-out-even-more-performance-new-features/), and unlike the 6.x/7.x I/O threads, the new implementation supports TLS connections.
 
 ### Redis Cluster: hash slots
 
@@ -727,7 +727,7 @@ A single-region cache fronts a single-region database; a multi-region service ha
 
 1. **Per-region cache cluster, asynchronous DB replication.** Each region has its own cache in front of its own DB replica. Reads stay local; writes go to the primary region; invalidation is the hard part.
 2. **Invalidation that follows the data.** In a replica region, deleting a key before the write has reached the local database is worse than useless: the next miss reads the old row and caches it again. Drive the delete from the *replica's* commit log, so it fires after replication has applied the change. Meta does this with [`mcsqueal`](https://www.usenix.org/system/files/conference/nsdi13/nsdi13-final170_update.pdf), a daemon on every database that extracts deletes from committed statements. For a user who has just written from a replica region, the same paper sets a short-lived "remote marker" that sends their next miss to the primary region.
-3. **Optional value replication.** When every region reads the same keys, or the value is expensive to rebuild, ship the *value* and not just a delete, so the other region is warm without a database round trip. [Netflix EVCache](http://techblog.netflix.com/2016/03/caching-for-global-netflix.html) does this through Kafka: the originating client publishes only metadata, a relay reads the value from local EVCache and sends it to the other region. For some caches it sends only a `DELETE`.
+3. **Optional value replication.** When every region reads the same keys, or the value is expensive to rebuild, ship the *value* and not just a delete, so the other region is warm without a database round trip. [Netflix EVCache](http://techblog.netflix.com/2016/03/caching-for-global-netflix.html) does this through Kafka: the originating client publishes only metadata, a relay reads the value from local EVCache and sends it to the other region. For some caches it sends only a `DELETE`. Netflix has since described [moving this replication onto its Write-Ahead Log service](https://netflixtechblog.com/building-a-resilient-data-platform-with-write-ahead-log-at-netflix-127b6712359a), where the client hands writes and deletes to the log, which fans them out over Kafka.
 4. **Active-active or active-passive DB.** Determines whether you can write in any region (and need conflict resolution) or only one (and need failover).
 
 ```mermaid
@@ -789,9 +789,10 @@ Key mechanisms from the paper:
 
 ### Uber — CacheFront, an integrated cache
 
-[How Uber Serves Over 40 Million Reads per Second from Online Storage Using an Integrated Cache](https://www.uber.com/us/en/blog/how-uber-serves-over-40-million-reads-per-second-using-an-integrated-cache/) (2024) describes CacheFront. Headline points from the post:
+[How Uber Serves Over 150 Million Reads per Second from Integrated Cache with Stronger Consistency Guarantees](https://www.uber.com/us/en/blog/how-uber-serves-over-150-million-reads/) (2025) updates the earlier [40M reads/sec post](https://www.uber.com/us/en/blog/how-uber-serves-over-40-million-reads-per-second-using-an-integrated-cache/) (2024). Headline points, all from those two posts:
 
-- 40M+ reads/sec served at peak.
+- 150M+ rows/sec served at peak.
+- >99.9% cache hit rate on one table, after better write-path invalidation let Uber raise that table's TTL to 24 hours (a per-table result, not a fleet-wide figure).
 - Cache layer integrated into Docstore (Uber's database abstraction); developers do not manage cache directly.
 - The Redis tier is partitioned independently of the underlying database sharding, so it can scale separately and a failed Redis cluster spreads its misses across all database shards.
 - Sliding-window circuit breakers per cache node — when a node's error rate exceeds a threshold, requests fall through to the database rather than queueing on a sick node.
@@ -870,10 +871,12 @@ A schema or shard migration that triggers cache invalidation drives every read t
 - [Redis Cluster Specification](https://redis.io/docs/latest/operate/oss_and_stack/reference/cluster-spec/)
 - [Redis Sentinel Documentation](https://redis.io/docs/latest/operate/oss_and_stack/management/sentinel/)
 - [Redis Benchmark](https://redis.io/docs/latest/operate/oss_and_stack/management/optimization/benchmarks/)
+- [Redis 8.0 I/O Threading](https://redis.io/blog/redis-8-0-m03-is-out-even-more-performance-new-features/)
 - [Memcached UserInternals](https://github.com/memcached/memcached/wiki/UserInternals)
 - [Memcached Protocol](https://github.com/memcached/memcached/blob/master/doc/protocol.txt)
 - [Meta — mcrouter](https://github.com/facebook/mcrouter)
 - [Meta — Scaling Memcache at Facebook (engineering blog)](https://engineering.fb.com/2013/04/15/core-infra/scaling-memcache-at-facebook/)
+- [Uber — How Uber Serves Over 150 Million Reads per Second](https://www.uber.com/us/en/blog/how-uber-serves-over-150-million-reads/)
 - [Uber — How Uber Serves Over 40 Million Reads per Second from an Integrated Cache](https://www.uber.com/us/en/blog/how-uber-serves-over-40-million-reads-per-second-using-an-integrated-cache/)
 - [Twitter — The Infrastructure Behind Twitter: Scale](https://blog.x.com/engineering/en_us/topics/infrastructure/2017/the-infrastructure-behind-twitter-scale)
 - [Twitter — Building and Serving Conversations on Twitter (Haplo)](https://blog.x.com/engineering/en_us/topics/infrastructure/2017/building-and-serving-conversations-on-twitter)
@@ -885,6 +888,7 @@ A schema or shard migration that triggers cache invalidation drives every read t
 - [Twitter — Anonymized cache traces](https://github.com/twitter/cache-trace)
 - [Netflix — Caching for a Global Netflix (EVCache)](http://techblog.netflix.com/2016/03/caching-for-global-netflix.html)
 - [InfoQ — Building a Global Caching System at Netflix (Rangarajan, Karumanchi)](https://www.infoq.com/articles/netflix-global-cache/)
+- [Netflix — Building a Resilient Data Platform with Write-Ahead Log (cross-region EVCache replication)](https://netflixtechblog.com/building-a-resilient-data-platform-with-write-ahead-log-at-netflix-127b6712359a)
 - [Netflix — How Netflix uses AWS for multi-Region cache replication (re:Invent 2023)](https://d1.awsstatic.com/events/Summits/reinvent2023/NFX304_How-Netflix-uses-AWS-for-multi-Region-cache-replication.pdf)
 - [Meta — Introducing mcrouter (engineering blog)](https://engineering.fb.com/2014/09/15/web/introducing-mcrouter-a-memcached-protocol-router-for-scaling-memcached-deployments/)
 - [AWS — DynamoDB Accelerator (DAX) consistency model](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/DAX.consistency.html)
