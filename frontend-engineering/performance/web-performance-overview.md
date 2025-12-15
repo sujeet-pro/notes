@@ -241,7 +241,7 @@ Continuous monitoring keeps the optimisations effective and catches regressions 
 | ----------------------- | --------------------------- | -------------- |
 | **[Lighthouse CI](https://github.com/GoogleChrome/lighthouse-ci)** | Synthetic monitoring per PR | GitHub Actions / your CI |
 | **[`web-vitals`](https://github.com/GoogleChrome/web-vitals) + RUM** | Field metrics from real users | Your analytics pipeline |
-| **[CrUX](https://developer.chrome.com/docs/crux) (Chrome UX Report)** | Public p75 field data per origin | PageSpeed Insights, [CrUX Dashboard](https://developer.chrome.com/docs/crux/dashboard) |
+| **[CrUX](https://developer.chrome.com/docs/crux) (Chrome UX Report)** | Public p75 field data per origin | PageSpeed Insights, [CrUX Vis](https://developer.chrome.com/docs/crux/vis) |
 | **[`size-limit`](https://github.com/ai/size-limit)** | Bundle size budgets         | CI/CD pipeline |
 | **[WebPageTest](https://www.webpagetest.org/)** | Detailed waterfall + filmstrip | Manual diagnosis |
 
