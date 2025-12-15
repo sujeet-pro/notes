@@ -142,6 +142,8 @@ Three details matter in practice:
 
 Java's virtual threads became final in [JDK 21](https://openjdk.org/jeps/444). Until [JDK 24](https://openjdk.org/jeps/491), blocking inside a `synchronized` block pinned the carrier thread, which could stall an application that looked perfectly non-blocking.
 
+Databases face the same choice. PostgreSQL 18 added an [asynchronous I/O subsystem](https://www.postgresql.org/docs/18/release-18.html) that lets a backend queue several reads, using worker processes or `io_uring` (`io_method`).
+
 ## Replying before the work is safe
 
 Much of "make it faster" means acknowledging earlier. Each shortcut has a window in which acknowledged data can be lost.
