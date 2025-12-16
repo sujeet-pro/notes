@@ -49,7 +49,7 @@ Picking the right codec is typically a larger byte win than tuning loading attri
 
 | Format | Spec / container | Lossy / lossless | Color depth & HDR | Alpha | Animation | Browser support (caniuse) | Best fit |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **AVIF** | [AOM AVIF v1.1.0](https://aomediacodec.github.io/av1-avif/v1.1.0.html), HEIF / ISOBMFF (`ISO/IEC 23008-12`) | Both | 8 / 10 / 12-bit; SDR, HDR, WCG | Yes | Yes (sequences) | Chrome 85+, Edge 121+, Firefox 93+, Safari 16.4+ ([caniuse](https://raw.githubusercontent.com/Fyrd/caniuse/main/features-json/avif.json)) | Photographic heroes & product shots (async/cached transform) |
+| **AVIF** | [AOM AVIF v1.2.0](https://aomediacodec.github.io/av1-avif/v1.2.0.html) (Oct 2025), HEIF / ISOBMFF (`ISO/IEC 23008-12`) | Both | 8 / 10 / 12-bit (higher via `'sato'`); SDR, HDR, WCG | Yes | Yes (sequences) | Chrome 85+, Edge 121+, Firefox 93+, Safari 16.4+ ([caniuse](https://raw.githubusercontent.com/Fyrd/caniuse/main/features-json/avif.json)) | Photographic heroes & product shots (async/cached transform) |
 | **WebP** | [RFC 9649](https://www.rfc-editor.org/rfc/rfc9649.html) (Nov 2024), RIFF; VP8 / VP8L | Both | 8-bit; no HDR | Yes (8-bit) | Yes | Chrome 32+, Edge 18+, Firefox 65+, Safari 16.0+ full (14–15.x partial) ([caniuse](https://raw.githubusercontent.com/Fyrd/caniuse/main/features-json/webp.json)) | Broad compatibility floor, fast encode & decode |
 | **JPEG XL** | ISO/IEC 18181 (`VarDCT` + modular) | Both (plus bit-exact JPEG transcode) | Up to 32-bit float; HDR / WCG | Yes | Spec supports | Safari 17.0+ only; not enabled by default in Chrome or Firefox ([caniuse](https://raw.githubusercontent.com/Fyrd/caniuse/main/features-json/jpegxl.json)) | Archival / lossless JPEG recompression; optional Safari-only `<picture>` tier |
 | **JPEG** | ISO/IEC 10918 (DCT) | Lossy | 8-bit; SDR | No | No | Universal | Fallback for legacy clients, email, and progressive preview needs |
@@ -302,7 +302,7 @@ Raw studio and user-uploaded photos carry embedded baggage that breaks rendering
 | **Instagram** (2019) | Users waiting at the end of the feed for the next page | `srcset` feed images; idle-priority prefetch of the next batch and then its images in feed order, raised to high priority as the user nears the end ([Instagram Engineering](https://web.archive.org/web/20250105124659/https://instagram-engineering.com/making-instagram-com-faster-part-1-62cc0c327538)); the team reports 56% less time waiting at the end of the feed | Bandwidth spent on posts the user may never scroll to | Infinite feeds with predictable next content |
 | **Pinterest** | Predictable card shapes in a masonry feed | Recommends a `2:3` aspect ratio (`1000 × 1500`; [docs](https://help.pinterest.com/en/business/article/pinterest-product-specs)) to creators | Taller pins might be cut off in feeds | Card grids that can set an upload ratio convention |
 | **Unsplash** | Endless consumer aspect ratios and widths | Dynamic image URLs (via Imgix): resize, crop, and change format with query parameters ([API docs](https://unsplash.com/documentation#dynamically-resizable-images)) | Cold-cache transform latency and CDN spend | Media libraries reused across unknown future layouts |
-| **Figma** | Very large interactive canvases | Bypass DOM `<img>` entirely; render via [WebGL](https://www.figma.com/blog/building-a-professional-design-tool-on-the-web/) with custom shaders | High engineering complexity; outside normal web accessibility semantics | Design/CAD tools, not content or e-commerce pages |
+| **Figma** | Very large interactive canvases | Bypass DOM `<img>` entirely; render via WebGL / [WebGPU](https://www.figma.com/blog/figma-rendering-powered-by-webgpu/) with custom shaders | High engineering complexity; outside normal web accessibility semantics | Design/CAD tools, not content or e-commerce pages |
 
 ## Accessibility
 
@@ -385,7 +385,7 @@ Track CLS via `PerformanceObserver` (`type: 'layout-shift'`, filtering `!entry.h
 
 ## Glossary
 
-- **AVIF:** AV1 Image File Format; HEIF/ISOBMFF container storing AV1 intra-frame bitstreams (AOM v1.1.0).
+- **AVIF:** AV1 Image File Format; HEIF/ISOBMFF container storing AV1 intra-frame bitstreams (AOM v1.2.0).
 - **CDEF:** Constrained Directional Enhancement Filter; AV1 in-loop filter that suppresses edge ringing.
 - **CDF:** Cumulative Distribution Function; probability table updated online by AV1's multi-symbol arithmetic coder.
 - **CLS:** Cumulative Layout Shift; Core Web Vital measuring unexpected layout movement (good `≤ 0.1`).
@@ -408,7 +408,7 @@ Track CLS via `PerformanceObserver` (`type: 'layout-shift'`, filtering `!entry.h
 - [RFC 6386 — VP8 Data Format and Decoding Guide](https://datatracker.ietf.org/doc/html/rfc6386)
 - [RFC 9110 §12.5.5 — `Vary` header](https://www.rfc-editor.org/rfc/rfc9110.html#section-12.5.5)
 - [RFC 9111 — HTTP Caching](https://www.rfc-editor.org/rfc/rfc9111)
-- [AOM — AV1 Image File Format (AVIF) v1.1.0](https://aomediacodec.github.io/av1-avif/v1.1.0.html)
+- [AOM — AV1 Image File Format (AVIF) v1.2.0 (16 Oct 2025)](https://aomediacodec.github.io/av1-avif/v1.2.0.html)
 - [AOM — AV1 Bitstream & Decoding Process Specification](https://aomediacodec.github.io/av1-spec/)
 - [JPEG XL White Paper (JPEG / ISO)](https://ds.jpeg.org/whitepapers/jpeg-xl-whitepaper.pdf)
 - [WICG — Network Information API draft](https://wicg.github.io/netinfo/)
@@ -448,5 +448,5 @@ Track CLS via `PerformanceObserver` (`type: 'layout-shift'`, filtering `!entry.h
 - [Netflix Tech Blog — AVIF for Next-Generation Image Coding](https://netflixtechblog.com/avif-for-next-generation-image-coding-b1d75675fe4)
 - [Instagram Engineering — Making Instagram.com faster: Part 1](https://web.archive.org/web/20250105124659/https://instagram-engineering.com/making-instagram-com-faster-part-1-62cc0c327538) (archived copy)
 - [Pinterest — Product specs (2:3 standard pin)](https://help.pinterest.com/en/business/article/pinterest-product-specs)
-- [Figma — Building a professional design tool on the web](https://www.figma.com/blog/building-a-professional-design-tool-on-the-web/)
+- [Figma — Rendering powered by WebGPU](https://www.figma.com/blog/figma-rendering-powered-by-webgpu/)
 - [BlurHash](https://blurha.sh/)
