@@ -126,7 +126,7 @@ Engines combine two concurrency-control families: **Two-Phase Locking (2PL)** (a
 ### SQL Server and Oracle MVCC details
 
 - **SQL Server:** defaults to pessimistic locking `READ COMMITTED`. Enabling `READ_COMMITTED_SNAPSHOT ON` switches default `READ COMMITTED` to optimistic MVCC using row versions; enabling `ALLOW_SNAPSHOT_ISOLATION ON` adds transaction-level Snapshot Isolation. Both add version-store I/O and space pressure, in `tempdb` by default or in the user database when [Accelerated Database Recovery](https://learn.microsoft.com/en-us/sql/relational-databases/accelerated-database-recovery-concepts) is on.
-- **Oracle:** always uses MVCC undo segments (never blocks readers, never dirty-reads). It implements only `READ COMMITTED`, `SERIALIZABLE` (which is **Snapshot Isolation**, raising `ORA-08177` on write-write conflict; [Oracle Concepts](https://docs.oracle.com/en/database/oracle/oracle-database/19/cncpt/data-concurrency-and-consistency.html)), and `READ ONLY`—not `READ UNCOMMITTED` or `REPEATABLE READ`.
+- **Oracle:** always uses MVCC undo segments (never blocks readers, never dirty-reads). It implements only `READ COMMITTED`, `SERIALIZABLE` (which is **Snapshot Isolation**, raising `ORA-08177` on write-write conflict; [Oracle Concepts](https://docs.oracle.com/en/database/oracle/oracle-database/26/cncpt/data-concurrency-and-consistency.html)), and `READ ONLY`—not `READ UNCOMMITTED` or `REPEATABLE READ`.
 
 ## Isolation anomalies and formal taxonomies
 
@@ -194,7 +194,7 @@ The SQL standard defines the **minimum** anomalies each level must forbid—engi
 | **SQL Server: Snapshot** | Prevented | Prevented | Prevented | Prevented ([`3960`](https://learn.microsoft.com/en-us/sql/t-sql/statements/set-transaction-isolation-level-transact-sql)) | **Possible** | Requires `ALLOW_SNAPSHOT_ISOLATION ON`; row versions in `tempdb` (user database with ADR) |
 | **SQL Server: Serializable** | Prevented | Prevented | Prevented | Prevented | Prevented | Pessimistic key-range locks |
 | **Oracle: Read Committed** *(default)* | Prevented | Possible | Possible | Possible | Possible | Undo-segment MVCC |
-| **Oracle: Serializable** | Prevented | Prevented | Prevented | Prevented ([`ORA-08177`](https://docs.oracle.com/en/database/oracle/oracle-database/19/cncpt/data-concurrency-and-consistency.html)) | **Possible** | **Snapshot Isolation, NOT true serializability** |
+| **Oracle: Serializable** | Prevented | Prevented | Prevented | Prevented ([`ORA-08177`](https://docs.oracle.com/en/database/oracle/oracle-database/26/cncpt/data-concurrency-and-consistency.html)) | **Possible** | **Snapshot Isolation, NOT true serializability** |
 
 The PostgreSQL rows can be reproduced with two `psql` sessions; the other engines' rows follow their documentation.
 
@@ -525,7 +525,7 @@ The PostgreSQL links point at `current`, which moves with each major release. Ve
 
 - [MySQL 8.4: InnoDB Transaction Isolation Levels](https://dev.mysql.com/doc/refman/8.4/en/innodb-transaction-isolation-levels.html) · [InnoDB Parameters (`innodb_flush_log_at_trx_commit`)](https://dev.mysql.com/doc/refman/8.4/en/innodb-parameters.html#sysvar_innodb_flush_log_at_trx_commit).
 - [Microsoft Learn: `SET TRANSACTION ISOLATION LEVEL` (SQL Server)](https://learn.microsoft.com/en-us/sql/t-sql/statements/set-transaction-isolation-level-transact-sql).
-- [Oracle Database Concepts: Data Concurrency and Consistency](https://docs.oracle.com/en/database/oracle/oracle-database/19/cncpt/data-concurrency-and-consistency.html).
+- [Oracle Database Concepts: Data Concurrency and Consistency](https://docs.oracle.com/en/database/oracle/oracle-database/26/cncpt/data-concurrency-and-consistency.html).
 
 ### Foundational papers and specifications
 
