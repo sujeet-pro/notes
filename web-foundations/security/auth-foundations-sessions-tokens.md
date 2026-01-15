@@ -295,7 +295,7 @@ The mechanism: on `navigator.credentials.create()` or `.get()`, the browser writ
 **Where things stand:**
 
 - [WebAuthn Level 3](https://www.w3.org/TR/webauthn-3/) is still moving through the W3C process; Level 2 is the current Recommendation.
-- **Synced passkeys** (Apple iCloud Keychain, Google Password Manager, plus third-party managers like 1Password and Bitwarden) roam credentials across the user's devices; the credential is the same key material everywhere.
+- **Synced passkeys** (Apple iCloud Keychain, Google Password Manager, Microsoft account, plus third-party managers like 1Password and Bitwarden) roam credentials across the user's devices; the credential is the same key material everywhere.
 - **Moving passkeys between providers** is arriving in pieces. The [FIDO Alliance Credential Exchange Format (CXF)](https://fidoalliance.org/specifications-credential-exchange-specifications/), a Proposed Standard since August 2025, defines *what* gets moved; the Credential Exchange Protocol (CXP), still a working draft, defines *how*. Apple's iOS and macOS 26 let participating credential managers transfer passkeys directly between apps on the device.[^cxf]
 
 [^cxf]: [FIDO Alliance — Credential Exchange Specifications](https://fidoalliance.org/specifications-credential-exchange-specifications/) and Apple's [WWDC25 session on passkeys](https://developer.apple.com/videos/play/wwdc2025/279/).
@@ -329,15 +329,15 @@ Pick the algorithm based on whether the verifier can hold the signing secret.
 
 | Algorithm | Type | When to use |
 | :--- | :--- | :--- |
-| **EdDSA (Ed25519)** | Asymmetric | First choice for new systems where every verifier supports it. Signs far faster than RSA-2048; small (32-byte) public keys. |
-| **ES256** (ECDSA P-256) | Asymmetric | Mature and widely supported; the safe choice when EdDSA support is missing. |
+| **Ed25519** (EdDSA) | Asymmetric | First choice for new systems where every verifier supports it. Signs far faster than RSA-2048; small (32-byte) public keys. [RFC 9864](https://www.rfc-editor.org/rfc/rfc9864.html) names it `Ed25519` and deprecates the older `EdDSA` identifier. |
+| **ES256** (ECDSA P-256) | Asymmetric | Mature and widely supported; the safe choice when Ed25519 support is missing. |
 | **RS256** (RSA-2048+) | Asymmetric | Slow signing, very fast verification (`e=65537`). The default for OpenID Connect ID tokens. |
 | **HS256** (HMAC-SHA-256) | Symmetric | Only when the issuer and the verifier are the same trust boundary. Sharing an HMAC secret across services is the classic key-sprawl mistake. |
 
 ### The four JWT footguns you must defend against
 
 1. **`alg: none`.** [RFC 7519 §6](https://datatracker.ietf.org/doc/html/rfc7519#section-6) defines an "unsecured" JWT with no signature, and some libraries have accepted it by default. Strip the signature, set `alg` to `none`, and a vulnerable verifier passes the token. **Defence:** never verify with the algorithm taken from the token's header — pin the algorithm in the call.
-2. **Algorithm confusion (RS256 → HS256).** A library that accepts both asymmetric and symmetric algorithms can be tricked into using the *public* key as if it were an HMAC secret. Since the public key is, by design, public (often via JWKS), the attacker forges valid HMAC signatures.[^jwt-confusion] **Defence:** explicit allowlist of expected algorithms, such as `jwtVerify(token, keys, { algorithms: ["EdDSA"] })`.
+2. **Algorithm confusion (RS256 → HS256).** A library that accepts both asymmetric and symmetric algorithms can be tricked into using the *public* key as if it were an HMAC secret. Since the public key is, by design, public (often via JWKS), the attacker forges valid HMAC signatures.[^jwt-confusion] **Defence:** explicit allowlist of expected algorithms, such as `jwtVerify(token, keys, { algorithms: ["Ed25519"] })`.
 3. **`kid` injection.** The `kid` header tells the verifier which key to look up. If the verifier reads `kid` as a filesystem path or SQL fragment, you have a path-traversal / SQL-injection bug feeding into your trust root. **Defence:** treat `kid` as an opaque string keyed into a map populated from your trusted JWKS; never as a file path.
 4. **Missing `aud` / `iss` checks.** A token issued by your IdP for service A is happily accepted by service B if B does not check `aud`. **Defence:** every verifier validates `iss`, `aud`, and `exp` *every time*, in addition to the signature.
 
@@ -351,7 +351,7 @@ const jwks = createRemoteJWKSet(new URL(process.env.JWKS_URI!))
 
 export async function verifyAccessToken(token: string): Promise<JWTPayload> {
   const { payload } = await jwtVerify(token, jwks, {
-    algorithms: ["EdDSA"],
+    algorithms: ["Ed25519", "EdDSA"], // old and new names for the same signature
     issuer: process.env.JWT_ISSUER!,
     audience: process.env.JWT_AUDIENCE!,
     requiredClaims: ["exp", "sub"],
@@ -479,6 +479,7 @@ A note on **Zero Trust**: the slogan "never trust, always verify", worked out in
 - [RFC 9068](https://datatracker.ietf.org/doc/html/rfc9068) — JWT profile for OAuth 2.0 access tokens.
 - [RFC 9449](https://datatracker.ietf.org/doc/html/rfc9449) — DPoP.
 - [RFC 9700](https://datatracker.ietf.org/doc/html/rfc9700) — OAuth 2.0 Security BCP (January 2025).
+- [RFC 9864](https://www.rfc-editor.org/rfc/rfc9864.html) — fully specified JOSE and COSE algorithm identifiers.
 - [OAuth 2.1](https://datatracker.ietf.org/doc/draft-ietf-oauth-v2-1/) — Internet-Draft, not yet an RFC.
 - [WebAuthn Level 3](https://www.w3.org/TR/webauthn-3/) — in progress at the W3C.
 - [OpenID Connect Core 1.0](https://openid.net/specs/openid-connect-core-1_0.html).
