@@ -312,7 +312,7 @@ Both protocols answer the same two questions: what does the manifest look like, 
 
 ### HLS (HTTP Live Streaming)
 
-Created by Apple and documented in [RFC 8216](https://datatracker.ietf.org/doc/html/rfc8216), HLS is the most widely deployed streaming protocol. The specification is being revised in [draft-pantos-hls-rfc8216bis](https://datatracker.ietf.org/doc/draft-pantos-hls-rfc8216bis/) (draft-17, February 2025), which describes HLS protocol *version 12* and folds in everything that has been added since 2017 — fMP4, LL-HLS, content steering, interstitials. Much of its reach comes from Apple: HLS is the only adaptive protocol Safari plays natively.
+Created by Apple and documented in [RFC 8216](https://datatracker.ietf.org/doc/html/rfc8216), HLS is the most widely deployed streaming protocol. The specification is being revised in [draft-pantos-hls-rfc8216bis](https://datatracker.ietf.org/doc/draft-pantos-hls-rfc8216bis/) (draft-17, February 2025), which describes HLS protocol *version 12* and folds in everything that has been added since 2017 — fMP4, LL-HLS, content steering, interstitials. Much of its reach comes from Apple: HLS is the only adaptive protocol Safari plays natively. Desktop Chrome also added native HLS playback in [version 142](https://caniuse.com/http-live-streaming) (late 2025).
 
 Segments are ordinary files and playlists are text, so any HTTP server or CDN can serve HLS unchanged.
 
@@ -670,7 +670,7 @@ Hybrids are common too: WebRTC for ingest, LL-HLS for distribution, which pairs 
 
 ## Client-side playback
 
-On its own, `<video>` handles progressive download and, in some browsers (notably Safari), native HLS. Everything else goes through Media Source Extensions (MSE), where your code chooses and feeds the segments.
+On its own, `<video>` handles progressive download and, in some browsers (Safari, Chrome 142+), native HLS. Everything else goes through Media Source Extensions (MSE), where your code chooses and feeds the segments.
 
 ### Media Source Extensions
 
