@@ -361,7 +361,7 @@ Register hooks with `--import ./hooks.mjs` (or `--require` for synchronous ones)
 
 ## The Permission Model
 
-By default any dependency can read your files, start processes and open sockets. The [Permission Model](https://nodejs.org/api/permissions.html) narrows that, though it does not restrict network access. It became stable in Node.js 22.13.0 and 23.5.0, with the flag `--permission` (previously `--experimental-permission`). With it on, access is denied unless allowed:
+By default any dependency can read your files, start processes and open sockets. The [Permission Model](https://nodejs.org/api/permissions.html) narrows that. It became stable in Node.js 22.13.0 and 23.5.0, with the flag `--permission` (previously `--experimental-permission`). With it on, access is denied unless allowed:
 
 | Flag                           | Allows                                      |
 | :----------------------------- | :------------------------------------------ |
@@ -371,6 +371,7 @@ By default any dependency can read your files, start processes and open sockets.
 | `--allow-worker`               | `worker_threads`                            |
 | `--allow-addons`               | Loading native add-ons                      |
 | `--allow-wasi`                 | WASI                                        |
+| `--allow-net`                  | Network access (restricted from Node.js 25) |
 
 ```bash
 node --permission --allow-fs-read=/srv/app --allow-fs-write=/srv/app/tmp /srv/app/server.js
