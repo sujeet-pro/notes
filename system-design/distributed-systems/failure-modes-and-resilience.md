@@ -67,6 +67,7 @@ Once retries, timeouts, and queue backlog kick in, the system can enter a **meta
 | **Global config push** | One rule change reaches every node at once, bypassing staged rollout | [Cloudflare (Jul 2019)](https://blog.cloudflare.com/details-of-the-cloudflare-outage-on-july-2-2019/): catastrophic regex backtracking in a WAF rule pinned CPUs and served `502`s for 27 min; [traffic dropped by up to 82%](https://blog.cloudflare.com/cloudflare-outage/) (synthetic tests paged within 3 minutes) |
 | **Shared-fate dependency** | Control plane and recovery tooling depend on the failed system | [Meta (Oct 2021)](https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/): backbone disconnect triggered BGP withdrawal of DNS; internal recovery tools lost reachability over the same backbone |
 | **Recovery-time amplification** | Cold restarts, stuck automation and downstream backlog extend recovery long after the root trigger | [AWS S3 (Feb 2017)](https://aws.amazon.com/message/41926/): a mistyped command removed too much capacity and restarting the index subsystem took far longer than expected |
+| **Dependency collapse** | A failed dependency leaves a backlog that overwhelms the services built on it | [AWS DynamoDB (Oct 2025)](https://aws.amazon.com/message/101925/): a DNS Planner/Enactor race emptied the regional endpoint record and needed manual repair; EC2's droplet manager, which depends on DynamoDB, then fell into congestive collapse |
 
 ### Detection: separate liveness from readiness
 
@@ -482,4 +483,5 @@ Action: inspect payments-gateway p99/error split, check half-open timeout vs hea
 - Meta Engineering (Oct 2021). [More details about the October 4 outage](https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/).
 - Cloudflare (Jul 2019). [Details of the Cloudflare outage on July 2, 2019](https://blog.cloudflare.com/details-of-the-cloudflare-outage-on-july-2-2019/).
 - AWS (Feb 2017). [Summary of the Amazon S3 Service Disruption](https://aws.amazon.com/message/41926/).
+- AWS (Oct 2025). [Summary of the Amazon DynamoDB Service Disruption](https://aws.amazon.com/message/101925/).
 - Discord (Mar 2017). [Connectivity incident (`dj3l6lw926kl`)](https://discordstatus.com/incidents/dj3l6lw926kl); Twilio (Jul 2013). [Billing Incident Post-Mortem](https://www.twilio.com/en-us/blog/company/communications/billing-incident-post-mortem-breakdown-analysis-and-root-cause-html).
