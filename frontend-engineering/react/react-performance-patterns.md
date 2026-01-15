@@ -6,7 +6,7 @@ tags: [react, performance, optimization, frontend, components]
 ---
 # React Performance Patterns: Rendering, Memoization, and Scheduling
 
-React performance is mostly a question of **which components React calls and how often**. Once you can answer that for any frame, the rest of the work — memoization, transitions, virtualization, profiling — falls into place. This article is the model and the toolkit, written against React 18 and its `createRoot` concurrent renderer.
+React performance is mostly a question of **which components React calls and how often**. Once you can answer that for any frame, the rest of the work — memoization, transitions, virtualization, profiling — falls into place. This article is the model and the toolkit, written against React 18.x and React 19.x with explicit notes where 19-only features (`use()`, `useDeferredValue` initial value, the React Compiler 1.0 release) change the answer.
 
 ```mermaid
 %% Diagram: React's three-phase update cycle (trigger → render → commit)
@@ -301,6 +301,24 @@ function SearchProvider({ children }: { children: React.ReactNode }) {
 ```
 
 Components that only read `QueryDispatchContext` never re-render when `query` changes.
+
+### React Compiler: automatic memoization
+
+The [React Compiler 1.0 release on 2025-10-07](https://react.dev/blog/2025/10/07/react-compiler-1) marked the compiler stable and production-ready. It analyzes your components at build time and inserts memoization equivalent to manually-placed `memo`, `useMemo`, and `useCallback`, while avoiding the dependency-array footguns by tracking real data flow.
+
+```tsx title="With React Compiler — no manual memoization"
+function TodoList({ todos, filter }) {
+  const visibleTodos = filterTodos(todos, filter)
+  return <List items={visibleTodos} />
+}
+```
+
+Two practical notes for adoption:
+
+- The compiler requires components to follow [the rules of React](https://react.dev/reference/rules) (pure renders, hooks called unconditionally). Codebases with mutating renders or conditional hooks will see the compiler **silently bail out** on those files rather than break the build.
+- Compiler-aware lint rules are now part of `eslint-plugin-react-hooks`; the standalone `eslint-plugin-react-compiler` is deprecated as of 1.0.
+
+Once the compiler is on, rely on it for new code and keep `useMemo`/`useCallback` for cases that need precise control. In existing code, leave manual memoization in place or test carefully before removing it, because removal [can change compilation output](https://react.dev/blog/2025/10/07/react-compiler-1#what-should-i-do-about-usememo-usecallback-and-reactmemo).
 
 ## Concurrent rendering
 
@@ -637,9 +655,10 @@ Also: profile on hardware your real users own. A flame graph captured on an M-se
 - [ ] Split components so that frequent state changes only re-render small subtrees.
 
 ### Memoization
-- [ ] Apply `memo` to components that re-render often with the same props **and** receive referentially stable inputs.
+- [ ] Apply `memo` to components that re-render often with the same props **and** receive referentially stable inputs (or are wrapped by the React Compiler).
 - [ ] Reach for `useMemo` only when the calculation is measurably expensive.
 - [ ] Reach for `useCallback` only when the callback is consumed by a memoized child or by an effect dependency array.
+- [ ] Use the React Compiler for new codebases; remove manual memoization once profiling confirms the compiler covers it.
 
 ### Concurrent features
 - [ ] Wrap non-urgent updates in `startTransition`; show an `isPending` cue.
@@ -661,11 +680,11 @@ Also: profile on hardware your real users own. A flame graph captured on an M-se
 React performance work has a hierarchy. Apply it top-down — each rung makes the next cheaper:
 
 1. **Reduce render frequency.** Local state, narrow context providers, stable keys.
-2. **Skip unnecessary renders.** Memoization where profiling shows benefit.
+2. **Skip unnecessary renders.** Memoization (manual or compiler-driven) where profiling shows benefit.
 3. **Make remaining work interruptible.** Transitions and deferred values for non-urgent updates.
 4. **Reduce DOM size.** Virtualize anything large; trim deeply nested wrappers.
 
-Most React apps don't need aggressive optimization — the framework is fast by default. When you do need to optimize, profile first, change one thing at a time, and confirm against a production build on real hardware.
+Most React apps don't need aggressive optimization — the framework is fast by default and the compiler is closing the gap on what manual memoization used to buy you. When you do need to optimize, profile first, change one thing at a time, and confirm against a production build on real hardware.
 
 ## Appendix
 
@@ -693,6 +712,7 @@ Most React apps don't need aggressive optimization — the framework is fast by 
 - [`use`](https://react.dev/reference/react/use) — React 19 promise/context unwrap hook.
 - [`<Profiler>`](https://react.dev/reference/react/Profiler) — programmatic profiling component and `onRender` signature.
 - [React 18 release notes](https://react.dev/blog/2022/03/29/react-v18) — automatic batching and concurrent features.
+- [React Compiler 1.0](https://react.dev/blog/2025/10/07/react-compiler-1) — the stable compiler announcement.
 - [react-fiber-architecture](https://github.com/acdlite/react-fiber-architecture) — Andrew Clark's primary-source design note.
 - [react-window](https://github.com/bvaughn/react-window) — the virtualization library; see also the [v2 List props reference](https://react-window.vercel.app/list/props).
 - [Virtualize long lists with react-window (web.dev)](https://web.dev/articles/virtualize-long-lists-react-window) — note: still documents the v1 API.
