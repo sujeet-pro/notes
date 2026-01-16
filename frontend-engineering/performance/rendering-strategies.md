@@ -88,7 +88,7 @@ SSG renders routes to complete HTML, CSS, and asset files during build/deploy an
 - **React 19 static APIs:** [React 19](https://react.dev/blog/2024/12/05/react-19) (released December 5, 2024) added `prerender` (Web Streams) and `prerenderToNodeStream` (Node Streams) under `react-dom/static`. Unlike `renderToString`, they wait for async data to resolve before emitting the static HTML stream; they do not stream progressive chunks during loading.
 - **Performance profile:** No origin rendering latency on requests, complete HTML immediately available for paint and crawlers, minimal layout shift when markup matches final state. If no client runtime ships, main-thread hydration cost is zero.
 - **The build-time ceiling:** Build duration scales with route count × per-route data fetching and rendering work. At tens of thousands of SKUs or frequent editorial edits, full rebuilds turn deploys into a publishing queue.
-- **Deferred generation:** Frameworks avoid rebuilding every route up front by prerendering popular paths and generating the rest on first request: Next.js uses `generateStaticParams` with dynamic fallback; Astro focuses on static builds by default and shifts dynamic paths to on-demand rendering (`export const prerender = false`) with an adapter.
+- **Deferred generation:** Frameworks avoid rebuilding every route up front by prerendering popular paths and generating the rest on first request: Next.js uses `generateStaticParams` with dynamic fallback / Cache Components; Astro focuses on static builds by default and shifts dynamic paths to on-demand rendering (`export const prerender = false`) with an adapter.
 - **Fits when:** Marketing sites, docs, policies, and small-to-medium catalogs updated through controlled deploys.
 - **Fails when:** User-specific content, high-frequency price/inventory changes, or catalogs whose rebuild time violates the publishing freshness target.
 
@@ -99,16 +99,21 @@ ISR combines static-like cache delivery with bounded regeneration between full d
 1. **Time-based revalidation:** Cached output stays fresh for a configured lifetime. Once expired, the next request serves the stale entry while regeneration runs in the background (stale-while-revalidate semantics per [RFC 5861](https://datatracker.ietf.org/doc/html/rfc5861)).
 2. **On-demand revalidation:** A mutation or CMS/catalog webhook explicitly marks affected paths or data tags stale without waiting for the timer.
 
-Next.js exposes two on-demand calls:
+**The `revalidateTag` signature changed in Next.js 16.** Older guides show single-argument `revalidateTag('products')`. Current [Next.js `revalidateTag` documentation](https://nextjs.org/docs/app/api-reference/functions/revalidateTag) **deprecates the single-argument signature**. Use:
 
-- `revalidateTag(tag)`: invalidates cached entries carrying the tag.
-- `revalidatePath(path)`: invalidates cached entries for a route path when tags are unknown.
+- `revalidateTag(tag, profile)` — e.g., `revalidateTag('products', 'max')` for stale-while-revalidate semantics, or `revalidateTag('products', { expire: 0 })` in a Route Handler webhook when stale data must expire immediately.
+- `updateTag(tag)` — inside Server Actions when the caller needs immediate refresh/invalidation.
+- `revalidatePath(path)` — invalidates cached entries for a route path when tags are unknown.
+- `cacheTag(tag)` and `cacheLife(...)` — inside `'use cache'` scopes when [Cache Components](https://nextjs.org/docs/app/getting-started/revalidating) are enabled.
 
 ```ts title="next-on-demand-revalidation.ts"
 import { revalidatePath, revalidateTag } from 'next/cache';
 
-// Tag-based invalidation
-revalidateTag('catalog-linen-shirt');
+// Preferred: tag-based invalidation with explicit profile (stale-while-revalidate)
+revalidateTag('catalog-linen-shirt', 'max');
+
+// Immediate expiry from a Route Handler webhook when stale reads are unacceptable
+revalidateTag('price-urgent-fix', { expire: 0 });
 
 // Path-based invalidation when associated tags are not tracked
 revalidatePath('/products/linen-shirt');
@@ -120,7 +125,7 @@ revalidatePath('/products/linen-shirt');
 | :--- | :--- | :--- |
 | **What is cached** | Framework-managed route HTML and/or RSC/data payloads | Any HTTP response |
 | **Who regenerates** | Framework server/runtime (re-executes route/function) | Any origin behind the CDN |
-| **Invalidation unit** | Path or framework tag (`revalidateTag`) | URL or CDN surrogate/cache key/tag |
+| **Invalidation unit** | Path or framework tag (`revalidateTag` / `cacheTag`) | URL or CDN surrogate/cache key/tag |
 | **Multi-instance coherence** | Host- and adapter-dependent; verify shared cache storage across regions/instances | Governed by CDN purge propagation |
 | **Portability** | Framework- and host-specific | Standard HTTP semantics |
 
@@ -242,23 +247,23 @@ From the [Astro template directives reference](https://docs.astro.build/en/refer
 
 On load, a small loader reads those attributes without re-executing component functions; individual event-handler chunks fetch on interaction (with opportunistic prefetching during idle time). The trade-off shifts from startup CPU replay to compiler coupling, ecosystem size, and a potential first-interaction network fetch on cold connections if a handler chunk is not prefetched.
 
-### Hybrid composition: Partial Prerendering
+### Hybrid composition: Partial Prerendering and Cache Components
 
 Modern frameworks compose static shells and dynamic holes inside one response:
 
-- **Next.js 14 (experimental Partial Prerendering):** `experimental.ppr` prerenders a static shell and streams the `<Suspense>` holes in the same response. It is a preview, not yet recommended for production ([Next.js 14](https://nextjs.org/blog/next-14)).
+- **Next.js 16+ (`cacheComponents`):** Partial Prerendering evolved from `experimental.ppr` (Next.js 14/15) into [Cache Components](https://nextjs.org/docs/app/getting-started/caching). Dynamic is the default; static and cached functions and components opt in with `'use cache'` and `cacheLife`. `cacheComponents: true` requires the Node.js runtime and is not compatible with `runtime = 'edge'`. For paths omitted from `generateStaticParams`, Next.js serves a prerendered App Shell and upgrades and stores the completed result in the ISR cache ([ISR with Cache Components](https://nextjs.org/docs/app/guides/incremental-static-regeneration-cache-components)).
 - **Nuxt 4 (`routeRules`):** Combines `prerender: true` (SSG), `swr` (server/proxy stale-while-revalidate), `isr` (CDN-backed on supported hosts), and `ssr: false` (CSR, excluding page components from the server bundle) in a single config ([Nuxt 4 rendering modes](https://nuxt.com/docs/4.x/guide/concepts/rendering)). Nuxt also extracts `_payload.json` files for prerendered/ISR/SWR client-side navigations.
 - **Edge-worker storefronts (e.g., Shopify Hydrogen on Oxygen):** Oxygen runs Hydrogen on Cloudflare's open-source `workerd` runtime exposing Web Standards APIs (`Fetch`, `Streams`, `URL`, `Cache-Control`, `Web Crypto`, and `caches.open` — notably *not* `caches.default`) ([Shopify Oxygen runtime](https://shopify.dev/docs/storefronts/headless/hydrogen/deployments/oxygen-runtime)). The lesson is placement, not magic latency: moving compute onto isolates near users still leaves TTFB bounded by cache hit rate and upstream API latency.
 
 ### Framework comparison (defaults matter more than checklists)
 
-| Dimension | Next.js 14 (App Router) | Astro 4 | Nuxt 3 | SvelteKit | Qwik |
+| Dimension | Next.js 16+ (App Router) | Astro (current) | Nuxt 4 | SvelteKit | Qwik |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Default client JS** | RSC + Client Components only | Zero (opt-in `client:*`) | Hydrated Vue SSR | Hydrated Svelte SSR (`csr = false` opt-out) | Lightweight loader + lazy chunks |
-| **Default render mode** | Static where possible, with cached `fetch` | Static prerender (`prerender = false` per route with adapter) | SSR (per-route `routeRules`) | SSR first load + CSR nav | SSR/SSG with serialized state |
-| **Streaming** | Yes (RSC + `<Suspense>`) | Yes (HTML streaming) | Experimental | Yes (promise streaming) | Yes |
-| **ISR / SWR** | `revalidate`, `revalidateTag`, `revalidatePath` | Host/CDN headers on server routes | `routeRules` `swr` / `isr` | `adapter-vercel` `isr` (ignored if `prerender = true`) | CDN/HTTP caching headers |
-| **Per-page composition** | Route segments + `<Suspense>` (PPR experimental) | Client islands | `routeRules` per path | Per-route flags + client load | Per-handler lazy resumption |
+| **Default render mode** | Dynamic under `cacheComponents` (`'use cache'` opt-in) | Static prerender (`prerender = false` per route with adapter) | SSR (per-route `routeRules`) | SSR first load + CSR nav | SSR/SSG with serialized state |
+| **Streaming** | Yes (RSC + `<Suspense>`) | Yes (HTML streaming + `server:defer` islands) | Yes (`experimental.ssrStreaming`) | Yes (promise streaming) | Yes |
+| **ISR / SWR** | `cacheLife`, `revalidateTag(tag, profile)`, `updateTag`, `revalidatePath` | Host/CDN headers on server routes | `routeRules` `swr` / `isr` | `adapter-vercel` `isr` (ignored if `prerender = true`) | CDN/HTTP caching headers |
+| **Per-page composition** | PPR (static shell + dynamic holes) | Client islands + `server:defer` islands | `routeRules` per path + payload extraction | Per-route flags + client load | Per-handler lazy resumption |
 
 ## Caching, personalization, and crawler realities
 
@@ -282,6 +287,7 @@ Per [Google Search Central's JavaScript SEO documentation](https://developers.go
 1. **Wave 1 (HTML crawl):** Googlebot checks `robots.txt`, fetches the HTTP response, parses raw HTML for links (`href`), and queues discovered URLs. Blocked resources prevent rendering.
 2. **Wave 2 (render queue):** Pages returning HTTP `200` (unless disallowed via robots meta/header) enter a render queue where headless Chromium executes JS. Google explicitly states: *"The page may stay on this queue for a few seconds, but it can take longer than that."*
 3. **Non-JS crawlers and social unfurlers:** Google recommends server-side or pre-rendering because *"not all bots can run JavaScript"* — this includes Open Graph/social preview bots and many automated AI/answer-engine fetchers.
+4. **Streaming metadata trap:** Next.js documents that dynamic metadata under PPR can stream *after* the static shell. For User-Agents that cannot handle streamed metadata, [Next.js skips the static shell and renders dynamically at request time](https://nextjs.org/docs/app/getting-started/caching#bots-and-crawlers). That means data sources available at build time **must also be reachable at request time**, or those bots receive HTTP `500` errors.
 
 ## Northloom route decisions
 
@@ -343,7 +349,8 @@ flowchart TD
 | **Hydration mismatch thrash** | Server HTML disagrees with initial client render (time, locale, `window`, randomness) | Render environment-dependent values in `useEffect` with deterministic placeholder; verify console errors in E2E |
 | **Post-flush error masking** | Slow Suspense boundary fails after HTTP `200` headers committed | Render inline fallback/retry UI inside error boundaries; alert on streamed error rate separately from HTTP 5xx |
 | **Layout shift on swap** | Skeleton height/aspect diverges from resolved streamed or island content | Reserve explicit `min-height` / `aspect-ratio` matching final layout |
-| **Webhook revalidation storm** | Bulk catalog update fires thousands of concurrent `revalidateTag`/`revalidatePath` calls | Coalesce and batch tag invalidations; prefer time-based revalidation for bulk updates |
+| **Bot-triggered origin spike** | Non-streaming User-Agents bypass PPR static shell and trigger dynamic renders | Monitor bot vs browser origin ratio; ensure build-time data sources stay reachable at request time |
+| **Webhook revalidation storm** | Bulk catalog update fires thousands of concurrent `revalidateTag`/`revalidatePath` calls | Coalesce/batch tag invalidations; use `revalidateTag(tag, 'max')` SWR instead of `{ expire: 0 }` unless strict immediacy is required |
 | **Request-time code on static host** | Route imports cookies/headers or `prerender = false` without runtime adapter | Fail CI build checks when adapter/runtime capabilities do not match route exports |
 
 ## Rollout, rollback, and day-2 observability
@@ -409,7 +416,7 @@ onTTFB(report);
 - web.dev. [INP becomes a Core Web Vital (March 12, 2024)](https://web.dev/blog/inp-cwv-march-12). FID deprecation and INP promotion.
 - web.dev. [How to view Chrome UX Report data on PageSpeed Insights](https://web.dev/chrome-ux-report-pagespeed-insights). FCP and experimental TTFB thresholds.
 - web.dev. [Optimize Largest Contentful Paint](https://web.dev/articles/optimize-lcp). Four LCP subparts.
-- web.dev. [Rendering on the web](https://web.dev/articles/rendering-on-the-web). Shared terminology for CSR, SSR, prerendering, and hydration.
+- web.dev. [Rendering on the web](https://web.dev/articles/rendering-on-the-web). Shared terminology for CSR, SSR, prerendering, and hydration (updated January 2026).
 - Google Search Central. [Understand the JavaScript SEO basics](https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics). Googlebot crawl/render queue and non-JS bot guidance.
 
 ### React
@@ -423,9 +430,10 @@ onTTFB(report);
 
 ### Next.js
 
-- Next.js. [Caching](https://nextjs.org/docs/app/building-your-application/caching). Request, data, full-route, and router caches.
-- Next.js. [`revalidateTag` API reference](https://nextjs.org/docs/app/api-reference/functions/revalidateTag). Tag-based on-demand revalidation.
-- Next.js. [Fetching, caching, and revalidating](https://nextjs.org/docs/app/building-your-application/data-fetching/fetching-caching-and-revalidating). Time-based and on-demand revalidation.
+- Next.js. [Caching with Cache Components](https://nextjs.org/docs/app/getting-started/caching). `cacheComponents`, `'use cache'`, and bot fallback.
+- Next.js. [Revalidating](https://nextjs.org/docs/app/getting-started/revalidating). `cacheLife`, `revalidateTag`, `updateTag`, and `revalidatePath`.
+- Next.js. [`revalidateTag` API reference](https://nextjs.org/docs/app/api-reference/functions/revalidateTag). Two-argument signature and deprecation of single-argument form.
+- Next.js. [ISR with Cache Components](https://nextjs.org/docs/app/guides/incremental-static-regeneration-cache-components) and [App Router ISR guide](https://nextjs.org/docs/app/guides/incremental-static-regeneration).
 
 ### Astro
 
