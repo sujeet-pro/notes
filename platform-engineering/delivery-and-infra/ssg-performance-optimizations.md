@@ -59,11 +59,11 @@ Three architectural decisions compound to determine an SSG site's TTFB, blast ra
 | CloudFront Continuous Deployment | Native blue/green and canary, observable in CloudWatch | Single-distribution constraint and limited traffic-split granularity[^cd]                  |
 | Origin Shield                   | Higher cache hit ratio, request collapsing     | Per-request surcharge and a second hop on cache misses                                     |
 
-[Core Web Vitals](https://web.dev/articles/defining-core-web-vitals-thresholds) "good" thresholds at the 75th percentile, as of 2024: **LCP ≤ 2.5 s**, **CLS ≤ 0.1**, **INP ≤ 200 ms** (INP replaced FID on 2024-03-12[^inp]). These are the floor an SSG architecture should aim past, not the ceiling.
+[Core Web Vitals](https://web.dev/articles/defining-core-web-vitals-thresholds) "good" thresholds at the 75th percentile, as of 2026: **LCP ≤ 2.5 s**, **CLS ≤ 0.1**, **INP ≤ 200 ms** (INP replaced FID on 2024-03-12[^inp]). These are the floor an SSG architecture should aim past, not the ceiling.
 
 ## SSG vs SSR vs ISR vs CSR
 
-Few products need one rendering mode everywhere: modern frameworks (Next.js 15, Astro 5, SvelteKit) let you mix per route. Pick the mode by data freshness and personalization cost, not by ideology.
+Few products need one rendering mode everywhere: modern frameworks (Next.js 16, Astro 5, SvelteKit) let you mix per route. Pick the mode by data freshness and personalization cost, not by ideology.
 
 | Property                        | SSG                                | SSR                            | ISR (revalidate)                                | CSR                                              |
 | ------------------------------- | ---------------------------------- | ------------------------------ | ----------------------------------------------- | ------------------------------------------------ |
@@ -75,6 +75,8 @@ Few products need one rendering mode everywhere: modern frameworks (Next.js 15, 
 | Failure surface during traffic  | CDN only                           | Origin + framework runtime     | Origin during regeneration windows              | API backend                                      |
 
 In Next.js, per-route ISR is the `revalidate` route segment config[^next-isr].
+
+Under the Cache Components model in Next.js 16 it is expressed with `cacheLife({ revalidate, expire, stale })` instead[^next-cache].
 
 Astro mixes static HTML with hydrated islands[^astro].
 
@@ -158,7 +160,7 @@ The two AWS edge compute primitives look interchangeable on a slide. They are no
 
 | Capability             | CloudFront Functions               | Lambda@Edge                                    |
 | ---------------------- | ---------------------------------- | ---------------------------------------------- |
-| Execution location     | Every CloudFront POP (600+ globally) | 13 regional edge caches[^cf-features]        |
+| Execution location     | Every CloudFront POP (750+ globally) | 15 regional edge caches[^cf-features]        |
 | Trigger points         | Viewer request and viewer response | All four (viewer + origin, request + response) |
 | Max execution time     | < 1 ms                             | 30 s (viewer and origin)                       |
 | Per-request peak scale | Millions/sec                       | Thousands/sec/region                           |
@@ -667,6 +669,7 @@ Decisions worth making once and revisiting only on signal:
 [^cd]: [AWS docs — Use CloudFront continuous deployment to safely test CDN configuration changes](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/continuous-deployment.html) and [AWS Networking & Content Delivery Blog — Achieving zero-downtime deployments with Amazon CloudFront using blue/green continuous deployments](https://aws.amazon.com/blogs/networking-and-content-delivery/achieving-zero-downtime-deployments-with-amazon-cloudfront-using-blue-green-continuous-deployments/).
 [^inp]: [web.dev — Interaction to Next Paint becomes a Core Web Vital on March 12](https://web.dev/blog/inp-cwv-march-12).
 [^next-isr]: [Next.js docs — Incremental Static Regeneration](https://nextjs.org/docs/app/guides/incremental-static-regeneration).
+[^next-cache]: [Next.js docs — `cacheLife`](https://nextjs.org/docs/app/api-reference/functions/cacheLife).
 [^astro]: [Astro docs — Islands architecture](https://docs.astro.build/en/concepts/islands/).
 [^server-islands]: [Astro 5 release notes](https://astro.build/blog/astro-5/).
 [^invalidation]: [AWS docs — Pay for file invalidation](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/PayingForInvalidation.html). First 1,000 paths/month free, $0.005 per path beyond, wildcards count as one path.
