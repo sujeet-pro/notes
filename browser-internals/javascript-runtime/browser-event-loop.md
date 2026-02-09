@@ -8,7 +8,7 @@ tags: [javascript, runtime, v8, "event-loop", browser, rendering, performance, "
 
 This note maps the event loop defined by the [HTML Standard](https://html.spec.whatwg.org/multipage/webappapis.html#event-loop-processing-model), for windows and workers: how a task gets picked, when microtasks run, when the page renders, and when idle callbacks get a turn. The angle is latency and frame budget, not an introduction to `async`/`await`.
 
-For the server side, see [Node.js Event Loop](nodejs-event-loop.md).
+For the language-level contract underneath it, see [JavaScript Event Loop](js-event-loop.md); for the server side, see [Node.js Event Loop](nodejs-event-loop.md).
 
 ## The model in one picture
 
