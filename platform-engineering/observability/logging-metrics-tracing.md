@@ -303,6 +303,10 @@ buckets: [0.01, 0.025, 0.05, 0.1, 0.2, 0.5, 1.0, 2.5, 5.0, 10.0]
 
 More buckets mean better resolution and more series, and labels multiply: a metric with 5 labels of 10 values each has 10^5 label combinations, and with 15 buckets that is up to 1.5 million series.
 
+### Native histograms
+
+Prometheus native histograms avoid most of that trade-off. A single series holds a sparse set of exponentially sized buckets, so there are no boundaries to choose in advance and no `_bucket` series per boundary. They arrived as experimental in 2022 and are [stable since Prometheus 3.8](https://prometheus.io/docs/specs/native_histograms/), although scraping them still has to be switched on (`scrape_native_histograms`). The query loses the `le` grouping: `histogram_quantile(0.95, sum(rate(http_request_duration_seconds[5m])))`.
+
 ### Cardinality explosion
 
 The classic way to break a metrics system is an unbounded label:
@@ -645,4 +649,5 @@ The cost ordering (metrics, then traces, then logs) gives the rule of thumb: ins
 - [B3 Propagation (Zipkin)](https://github.com/openzipkin/b3-propagation) — Pre-W3C distributed trace headers, still common as a fallback propagator.
 - [Dapper, a Large-Scale Distributed Systems Tracing Infrastructure (Sigelman et al., 2010)](https://research.google/pubs/dapper-a-large-scale-distributed-systems-tracing-infrastructure/) — The original paper that defined trace, span, parent-id, and the low-overhead sampling model.
 - [OpenTelemetry Collector](https://opentelemetry.io/docs/collector/) — Receivers / processors / exporters architecture and deployment patterns (agent + gateway).
+- [Prometheus: Native histograms](https://prometheus.io/docs/specs/native_histograms/) — Data model, configuration and stability.
 - [OpenMetrics 1.0 — full specification](https://prometheus.io/docs/specs/om/open_metrics_spec/) — Wire format, type system, exemplar rules.
