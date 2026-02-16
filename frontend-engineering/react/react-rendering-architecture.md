@@ -1,6 +1,6 @@
 ---
 title: "React Rendering Architecture: Fiber, Lanes, Streaming SSR, and RSC"
-description: "How React renders under the hood — the Fiber reconciliation engine, lane-based priority scheduling, streaming SSR with Suspense, React Server Components stabilized in React 19, and the React Compiler in beta."
+description: "How React renders under the hood — the Fiber reconciliation engine, lane-based priority scheduling, streaming SSR with Suspense, React Server Components stabilized in React 19, and the React Compiler released as v1.0 in late 2025."
 date: 2022-04-28
 tags: [react, frontend, performance, rendering, "server-components"]
 ---
@@ -428,7 +428,7 @@ ISR sits between SSG and SSR. Pages are pre-rendered at build, but the framework
 3. The next request serves the freshly regenerated HTML.
 4. If the regeneration fails, the stale page keeps serving — graceful degradation by default.
 
-ISR was popularized by Next.js. The implementation details (how revalidation is triggered, whether per page or per tag) vary between frameworks; the user-visible behavior is *static, occasionally regenerated, gracefully stale*. Gatsby offers a related mode, [Deferred Static Generation (DSG)](https://www.gatsbyjs.com/docs/reference/rendering-options/deferred-static-generation/), which defers page generation to the first request.
+ISR was popularized by Next.js and is the term the React community uses, but it is no longer Next.js-only. As of 2026, [Vercel's ISR documentation](https://vercel.com/docs/incremental-static-regeneration) lists first-class support for Next.js, SvelteKit, Astro, and Nuxt; Gatsby's closest equivalent is [**Deferred Static Generation (DSG)**](https://www.gatsbyjs.com/docs/reference/rendering-options/deferred-static-generation/), which defers page generation to the first request; and Remix achieves equivalent behavior with HTTP `Cache-Control: stale-while-revalidate` semantics at the CDN layer. The implementation details (how revalidation is triggered, whether per-page or per-tag) vary; the user-visible behavior — *static, occasionally regenerated, gracefully stale* — is portable across the modern framework ecosystem.
 
 ## 4. React Server Components
 
@@ -536,7 +536,7 @@ RSC serializes the rendered server tree into a **streamable wire format** colloq
 - **Module references** — client components are encoded as a path + export name pair, not as code.
 
 > [!IMPORTANT]
-> Flight is implementation-defined, not a stable public protocol. The exact prefixes and chunk shape live in `react-server-dom-webpack`, `react-server-dom-turbopack`, and the equivalent Vite/Bun bindings. Treat it as an internal contract between the server runtime and the matching client runtime, not as a wire format you can consume by hand. Anything a client sends to a Server Function endpoint is untrusted input.
+> Flight is implementation-defined, not a stable public protocol. The exact prefixes and chunk shape live in `react-server-dom-webpack`, `react-server-dom-turbopack`, and the equivalent Vite/Bun bindings. Treat it as an internal contract between the server runtime and the matching client runtime, not as a wire format you can consume by hand. (The December 2025 [`CVE-2025-55182`](https://react.dev/blog/2025/12/03/critical-security-vulnerability-in-react-server-components) unauthenticated RCE — a flaw in how the server decodes payloads sent to Server Function endpoints — is a reminder that anything a client sends is untrusted input; keep the `react-server-dom-*` packages patched.)
 
 #### Payload structure
 
@@ -649,7 +649,7 @@ The trade is bundle and request-count for origin compute and operational surface
 
 ## 5. The React Compiler
 
-The [React Compiler](https://react.dev/learn/react-compiler) (formerly "React Forget") is a build-time optimizer that automatically memoizes components and values. It is a separate package from React 19 and is currently in [beta](https://react.dev/blog/2024/10/21/react-compiler-beta-release).
+The [React Compiler](https://react.dev/learn/react-compiler) (formerly "React Forget") is a build-time optimizer that automatically memoizes components and values. **Despite the name overlap, the Compiler is not part of React 19** — it shipped as an independent package, with v1.0 released on [October 7, 2025](https://react.dev/blog/2025/10/07/react-compiler-1) (an [RC](https://react.dev/blog/2025/04/21/react-compiler-rc) preceded it in April 2025). It targets React 17, 18, and 19; the older targets need the small `react-compiler-runtime` shim package.
 
 ### 5.1 What it does
 
@@ -671,7 +671,7 @@ const handleClick = () => doSomething(id)
 
 ### 5.2 Limits and escape hatches
 
-The compiler optimizes **how** components render, not **whether** they render. Architectural decisions remain the engineer's responsibility — list virtualization, code splitting, choice of CSR/SSR/RSC. `useMemo`, `useCallback`, and `React.memo` remain useful as **escape hatches** when:
+The compiler optimizes **how** components render, not **whether** they render. Architectural decisions remain the engineer's responsibility — list virtualization, code splitting, choice of CSR/SSR/RSC. Per the v1.0 announcement, `useMemo`, `useCallback`, and `React.memo` are not deprecated; they remain useful as **escape hatches** when:
 
 - A third-party library compares values by reference identity and you need a stable handle.
 - A `useEffect` dependency must not change unless a specific input changes, and you want explicit, audit-able control.
@@ -707,7 +707,7 @@ flowchart TD
     SEO -- No --> CSR["CSR\nDashboards, internal tools,\nauthed SPAs"]
     SEO -- Yes --> Fresh{"Content changes\nper request?"}
     Fresh -- "No\n(builds nightly)" --> SSG["SSG\nMarketing, docs, blogs"]
-    Fresh -- "Sometimes\n(can stale-while-revalidate)" --> ISR["ISR / SWR caching\nNext.js or CDN caching"]
+    Fresh -- "Sometimes\n(can stale-while-revalidate)" --> ISR["ISR / SWR caching\nNext.js, SvelteKit, Astro,\nNuxt via adapters"]
     Fresh -- "Yes" --> Bundle{"Large client bundle\nor leaky data access?"}
     Bundle -- "No" --> SSR["Traditional SSR\nPage-level data fetching"]
     Bundle -- "Yes" --> RSC["RSC + SSR\nServer components do\nthe heavy lifting;\nclient islands hydrate"]
@@ -737,7 +737,7 @@ The footguns that bite in production are not in the happy path of any of these m
 ### Official documentation
 
 - [React 19 release](https://react.dev/blog/2024/12/05/react-19)
-- [React Compiler beta](https://react.dev/blog/2024/10/21/react-compiler-beta-release)
+- [React Compiler v1.0](https://react.dev/blog/2025/10/07/react-compiler-1) and [React Compiler RC](https://react.dev/blog/2025/04/21/react-compiler-rc)
 - [Server Components reference](https://react.dev/reference/rsc/server-components)
 - [`"use client"` directive](https://react.dev/reference/rsc/use-client)
 - [`"use server"` directive](https://react.dev/reference/rsc/use-server)
@@ -762,6 +762,7 @@ The footguns that bite in production are not in the happy path of any of these m
 ### Ecosystem and analysis
 
 - [Next.js App Router](https://nextjs.org/docs/app) — RSC implementation in Next.js
-- [Vercel ISR documentation](https://vercel.com/docs/incremental-static-regeneration)
+- [Vercel ISR documentation](https://vercel.com/docs/incremental-static-regeneration) — multi-framework ISR support
 - [Rendering on the Web](https://web.dev/articles/rendering-on-the-web) — Google's rendering-strategy comparison
 - [React 19 and Suspense — A Drama in 3 Acts](https://tkdodo.eu/blog/react-19-and-suspense-a-drama-in-3-acts) — TkDodo on the sibling-rendering change
+- [CVE-2025-55182](https://react.dev/blog/2025/12/03/critical-security-vulnerability-in-react-server-components) — React team advisory on the unauthenticated RCE in Server Function payload decoding
