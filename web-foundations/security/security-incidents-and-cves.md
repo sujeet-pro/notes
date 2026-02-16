@@ -117,6 +117,10 @@ npm [reported](https://blog.npmjs.org/post/175824896885/incident-report-npm-inc-
 - Lockfiles limit exposure: projects that did not re-resolve versions during the window did not pick up 3.7.2.
 - Two-factor authentication on publishing accounts, and short-lived scoped tokens, shrink the blast radius.
 
+### What has changed since
+
+The idea was later automated. In 2025 the Shai-Hulud worm used stolen npm tokens to publish infected versions of further packages by itself, reaching [over 500 package versions](https://owasp.org/Top10/2025/A03_2025-Software_Supply_Chain_Failures/). The ecosystem has tightened in response: npm added [trusted publishing](https://github.blog/changelog/2025-07-31-npm-trusted-publishing-with-oidc-is-generally-available/) (short-lived OIDC credentials from CI instead of stored tokens) and [revoked classic tokens](https://github.blog/changelog/2025-12-09-npm-classic-tokens-revoked-session-based-auth-and-cli-token-management-now-available/).
+
 ## XXE in Eclipse Vert.x
 
 [CVE-2018-12544](https://www.cve.org/CVERecord?id=CVE-2018-12544): the XML type validator in the OpenAPI module of Vert.x Web, versions 3.5.0.Beta1 to 3.5.3, created XML parsers with default settings. Fixed in 3.5.4 ([issue #1021](https://github.com/vert-x3/vertx-web/issues/1021)).
