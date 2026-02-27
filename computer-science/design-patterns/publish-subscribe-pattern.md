@@ -9,7 +9,7 @@ tags: [javascript, typescript, nodejs, patterns, architecture, programming]
 Publish/subscribe lets one part of a program announce that something happened without knowing who cares. This note builds an event bus in JavaScript and TypeScript, then covers the parts that bite: subscriber ordering, error isolation, async handlers, wildcards, backpressure, and when pub/sub is the wrong choice.
 
 > [!NOTE]
-> This article is the **in-process JavaScript** view of the pattern — building, embedding, and operating an event bus inside a single Node.js or browser runtime. For the **work-queue** view (concurrency caps, retries, DLQs with `p-queue`, `fastq`, and BullMQ), see [Async Queue Pattern in JavaScript](async-queue-pattern.md).
+> This article is the **in-process JavaScript** view of the pattern — building, embedding, and operating an event bus inside a single Node.js or browser runtime. For the **distributed messaging** view (Kafka, RabbitMQ, Redis Streams, delivery semantics, partitioning), see [Queues and Pub/Sub: Decoupling and Backpressure](../../system-design/distributed-systems/queues-pubsub-and-backpressure.md). For the **work-queue** view (concurrency caps, retries, DLQs with `p-queue`, `fastq`, and BullMQ), see [Async Queue Pattern in JavaScript](async-queue-pattern.md).
 
 ```mermaid
 %% Diagram: Pub Sub Architecture Publishers Emit To A Broker That Dispatches To All Register
@@ -446,7 +446,7 @@ In-process strategies, in increasing order of safety:
 - **`Promise.allSettled` with a concurrency cap** — gate `publishAsync` behind a semaphore (e.g. `p-limit`) so the publisher actually waits when subscribers stall. This converts implicit unbounded fan-out into explicit cooperative backpressure.
 - **Pull-based async iterators** — switch the contract: subscribers `for await` events, the broker only computes the next event on demand. Libraries like [`event-iterator`](https://github.com/rolftimmermans/event-iterator) wrap a callback API in an async iterator with `highWaterMark` and `lowWaterMark` settings, and emit events the source can use to pause and resume itself. It only helps if the source can actually pause. Node's [readable streams in object mode](https://nodejs.org/api/stream.html#buffering) follow the same idea.
 
-When in-process broker usage moves beyond UI events into work that must not be lost, escalate out of pub/sub to a real broker with acknowledgments and durable storage — see the [Async Queue Pattern](async-queue-pattern.md) article for the operational model.
+When in-process broker usage moves beyond UI events into work that must not be lost, escalate out of pub/sub to a real broker with acknowledgments and durable storage — see the [Async Queue Pattern](async-queue-pattern.md) and the [Queues and Pub/Sub](../../system-design/distributed-systems/queues-pubsub-and-backpressure.md) articles for the operational model.
 
 ### Broker vs Brokerless
 
