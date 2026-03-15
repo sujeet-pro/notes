@@ -667,7 +667,7 @@ The decision rarely flows top-down from a clean blank slate. More often it works
 
 ## Failure modes and anti-patterns
 
-The pattern collects failure modes the way microservices did a decade ago. The [arXiv catalogue of micro-frontend anti-patterns](https://arxiv.org/html/2411.19472v4) (Silva, Rodrigues, and Conte, 2024) covers the field; the ones that come up most in production are:
+The pattern collects failure modes the way microservices did a decade ago. The [arXiv catalogue of micro-frontend anti-patterns](https://arxiv.org/html/2411.19472v4) (Silva, Rodrigues, and Conte, 2024) and [Luca Mezzalira's "Dark Side of Micro-Frontends" talk](https://gitnation.com/contents/building-micro-frontends) cover the field; the ones that come up most in production are:
 
 > [!CAUTION]
 > The biggest risk is shipping a **distributed monolith**: you pay every cost of micro-frontends and get none of the autonomy. Every cross-cutting change still requires every team to redeploy in lockstep, only now also across N pipelines instead of one.
