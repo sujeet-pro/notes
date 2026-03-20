@@ -132,7 +132,7 @@ The bitrates and efficiency figures are rules of thumb. Real results depend on c
 
 H.264 (ITU-T H.264 | ISO/IEC 14496-10) is still the most widely deployed video codec, less because it compresses well than because nearly every device of the past two decades decodes it in hardware. It defines profiles (Baseline, Main, High) so that constrained hardware can decode the simple ones while capable decoders get better compression from High.
 
-The AVC patent pool is run by Via LA (formerly MPEG LA).
+The AVC patent pool is run by Via LA (formerly MPEG LA), which introduced tiered fees for new streaming licensees from 2026.
 
 > **Gotcha:** the `avc1` codec string in a manifest encodes profile and level (`avc1.640028` is High profile, level 4.0). A wrong codec string breaks playback even when the media itself is fine.
 
@@ -140,17 +140,24 @@ The AVC patent pool is run by Via LA (formerly MPEG LA).
 
 HEVC (ITU-T H.265 | ISO/IEC 23008-2) was designed with 4K and HDR (High Dynamic Range) in mind. It gets its gains from larger coding tree units (up to 64×64, against H.264's 16×16 macroblocks) and richer prediction modes, and pays for them in encoder complexity. Hardware support is widespread across NVIDIA, AMD, Intel, Apple and Qualcomm silicon. Browser playback generally depends on that hardware or on the operating system's decoder.
 
-Licensing was the sore point. Three pools (MPEG LA, HEVC Advance and Velos Media) with different terms pushed much of the industry toward AV1. The picture has since consolidated: Velos Media ended its pool in 2022. Some patent holders sit outside every pool, so costing HEVC is still not simple.
+Licensing was the sore point. Three pools (MPEG LA, HEVC Advance and Velos Media) with different terms pushed much of the industry toward AV1. The picture has since consolidated: Velos Media ended its pool in 2022, and Access Advance [took over administration of the Via LA (ex-MPEG LA) HEVC/VVC pool](https://accessadvance.com/2025/12/15/access-advance-and-via-licensing-alliance-announce-hevc-vvc-program-acquisition) in December 2025, although the two programs remain separate. Some patent holders sit outside every pool, so costing HEVC is still not simple.
 
 #### AV1
 
 AV1 comes from the Alliance for Open Media (AOM), whose members include Google, Netflix, Amazon, Microsoft and Meta. It was a direct response to HEVC licensing.
 
-Hardware decode arrived on Apple devices with the A17 Pro and M3 in 2023, and current Snapdragon flagships, Intel 11th-gen and later iGPUs, Intel Arc, and NVIDIA RTX 30-series and later also have it.
+Where adoption stands:
+
+- Over 75% of YouTube's catalog (weighted by watch time) is available in AV1, and YouTube began deploying software AV1 decode to mobile devices without hardware support in 2024.[^yt-av1]
+- AV1 serves about 30% of Netflix streaming, and 88% of large-screen devices submitted for Netflix certification between 2021 and 2025 decode it in hardware.[^nflx-av1]
+- Hardware decode arrived on Apple devices with the A17 Pro and M3 in 2023, and current Snapdragon flagships, Intel 11th-gen and later iGPUs, Intel Arc, and NVIDIA RTX 30-series and later also have it.
 
 "Royalty-free" is contested: some patent pools, such as Sisvel's, claim essential patents on AV1.
 
 The other cost is compute. AV1 encoding needs far more work per frame than H.264, by a margin that depends heavily on the encoder and preset. Hardware encoders (NVIDIA NVENC, Intel Quick Sync) narrow the gap. AV1 pays off when one encode is amortized over many views; for low-latency live, plan on hardware encoding.
+
+[^yt-av1]: [Video Streaming with the AV1 Video Codec in Mobile Devices (Meta white paper, September 2025)](https://engineering.fb.com/wp-content/uploads/2025/09/Meta-AV1-White-Paper-FINAL.pdf).
+[^nflx-av1]: [AV1 — Now Powering 30% of Netflix Streaming (Netflix Tech Blog, December 2025)](https://netflixtechblog.com/av1-now-powering-30-of-netflix-streaming-02f592242d80).
 
 ### Audio codecs
 
