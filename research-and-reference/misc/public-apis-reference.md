@@ -50,7 +50,7 @@ A shortlist of web APIs that are handy for prototypes, demos and learning projec
 
 | API | Access | Notes |
 | :--- | :--- | :--- |
-| [Google Custom Search JSON API](https://developers.google.com/custom-search/v1/overview) | API key | Web search results as JSON |
+| [Google Custom Search JSON API](https://developers.google.com/custom-search/v1/overview) | Existing customers only | Closed to new customers, with discontinuation [set for 1 January 2027](https://programmablesearchengine.googleblog.com/2026/01/updates-to-our-web-search-products.html). Do not build on it |
 
 ## E-commerce
 
