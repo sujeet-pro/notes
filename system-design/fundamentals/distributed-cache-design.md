@@ -225,6 +225,8 @@ Each node owns a contiguous (or non-contiguous) subset of slots. Clients cache t
 3. Until the slot is fully moved, A returns `-ASK` redirects for keys that have already been transferred; the client re-issues with the `ASKING` prefix.
 4. After the move completes, A returns `-MOVED` for that slot — every client refreshes its slot cache lazily on the first stale request.
 
+Newer releases also offer atomic slot migration, which moves whole slots without the per-key `-ASK` phase: [`CLUSTER MIGRATION` in Redis 8.4+](https://redis.io/docs/latest/commands/cluster-migration/) and [atomic slot migration in Valkey 9.0+](https://valkey.io/topics/atomic-slot-migration/).
+
 ```mermaid
 %% Diagram: Redis Cluster slot migration with client redirects
 %% Type: sequence
@@ -612,7 +614,7 @@ Replicate hot keys into per-instance L1 caches. Reads served from L1 do not touc
 
 ### Solution 3: explicit hot-key replication
 
-Detect hot keys (server-side via `redis-cli --hotkeys`, which needs an LFU `maxmemory-policy`; client-side rate counters; or offline log analysis) and replicate them onto N nodes. Clients pick a replica at random or round-robin. A former Twitter engineer describes a related approach for timeline storage in [Handling Hotkeys in Timeline Storage at Twitter](https://matthewtejo.substack.com/p/handling-hotkeys-in-timeline-storage): a modified Redis flags hot keys in its responses so the calling tiers cache them closer to the request. The cost is N× memory per replicated key and a more elaborate invalidation path.
+Detect hot keys (server-side via `redis-cli --hotkeys`, which needs an LFU `maxmemory-policy`, or the `HOTKEYS` command in Redis 8.6+; client-side rate counters; or offline log analysis) and replicate them onto N nodes. Clients pick a replica at random or round-robin. A former Twitter engineer describes a related approach for timeline storage in [Handling Hotkeys in Timeline Storage at Twitter](https://matthewtejo.substack.com/p/handling-hotkeys-in-timeline-storage): a modified Redis flags hot keys in its responses so the calling tiers cache them closer to the request. The cost is N× memory per replicated key and a more elaborate invalidation path.
 
 ### Solution 4: key splitting (sharding within a key)
 
