@@ -1620,9 +1620,9 @@ export const getRegistryByPageType = async (pageType: string): Promise<WidgetReg
 ### ESLint Configuration
 
 > [!NOTE]
-> **Version context (ESLint 9 + `eslint-plugin-boundaries` 5.x)**
+> **Version context (ESLint 9 / 10 + `eslint-plugin-boundaries` 5.x)**
 >
-> This configuration uses ESLint's flat config format (`eslint.config.js`), the default since [ESLint v9.0.0 (released 2024-04-05)](https://eslint.org/blog/2024/04/eslint-v9.0.0-released/). Legacy `.eslintrc.*` files still work but are deprecated and slated for removal in ESLint 10. `eslint-plugin-boundaries` added flat-config support in v5.0, which is the current major. It also needs `eslint-import-resolver-typescript` to follow path aliases.
+> This configuration uses ESLint's flat config format (`eslint.config.js`), the default since [ESLint v9.0.0 (released 2024-04-05)](https://eslint.org/blog/2024/04/eslint-v9.0.0-released/). [ESLint v10](https://eslint.org/docs/latest/use/migrate-to-10.0.0) (February 2026) removed legacy `.eslintrc.*` support entirely. `eslint-plugin-boundaries` added flat-config support in v5.0, which is the current major. It also needs `eslint-import-resolver-typescript` to follow path aliases.
 
 ```javascript title="eslint.config.js"
 // eslint.config.js
