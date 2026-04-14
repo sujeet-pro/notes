@@ -148,7 +148,7 @@ Browser-agnostic tools matter for anyone who tests across Chrome, Firefox, Arc, 
 
 **Important limitation:** Raindrop.io does not hook into the browser's built-in "Add bookmark" dialog; you save through Raindrop's own button or keyboard shortcut.
 
-**Bitwarden passkey login (November 2025):** Bitwarden browser extensions for Chromium-based browsers can authenticate via WebAuthn PRF (Pseudo-Random Function), enabling phishing-resistant, passwordless login with a hardware key or platform authenticator. The PRF passkey extends to vault decryption, which makes "log in and unlock the vault in one tap" a real workflow. Up to five PRF-compatible passkeys per account, available on the free tier[^bw-passkey-login].
+**Bitwarden passkey login (November 2025):** Bitwarden browser extensions for Chromium-based browsers can authenticate via WebAuthn PRF (Pseudo-Random Function), enabling phishing-resistant, passwordless login with a hardware key or platform authenticator. The PRF passkey extends to vault decryption, which makes "log in and unlock the vault in one tap" a real workflow. Up to five PRF-compatible passkeys per account, available on the free tier[^bw-passkey-login]. As of February 5, 2026, passkey vault unlock is generally available across the web app and Chromium-based browser extensions[^bw-passkey-unlock].
 
 ### React Developer Tools
 
@@ -263,6 +263,8 @@ The split eliminates tool-switching: quick lookups in the desktop app, coding in
 [^gemini-no-q]: [Set prompt to AI Studio via URL query parameter](https://discuss.ai.google.dev/t/set-prompt-to-aistudio-via-url-query-parameter/77309) — Google AI Developers forum; Gemini relies on the `x-omnibox-gemini` header that Chrome injects when you trigger `@gemini`.
 
 [^bw-passkey-login]: [Log into Bitwarden with a passkey](https://bitwarden.com/blog/log-into-bitwarden-with-a-passkey/): Bitwarden blog, updated November 18, 2025 (browser extension support, free plan, five passkeys); see also [Log in with passkeys](https://bitwarden.com/help/login-with-passkeys/).
+
+[^bw-passkey-unlock]: [You can now unlock your vault with a passkey](https://community.bitwarden.com/t/you-can-now-unlock-your-vault-with-a-passkey/93556) — Bitwarden community announcement, February 5, 2026.
 
 [^react-devtools-changelog]: [react-devtools CHANGELOG](https://github.com/facebook/react/blob/main/packages/react-devtools/CHANGELOG.md) — `useOptimistic` (5.0.1) and `useFormStatus` (5.2.0) support; "suspended by" (7.0.0, October 2025); experimental Suspense tab fixes (7.0.1, October 2025).
 
