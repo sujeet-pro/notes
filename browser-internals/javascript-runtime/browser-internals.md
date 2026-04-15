@@ -270,16 +270,17 @@ The `source` key can be omitted since Chrome 121; earlier versions need `"source
 | Level          | Trigger                                                          | Notes                                                                           |
 | :------------- | :--------------------------------------------------------------- | :------------------------------------------------------------------------------ |
 | `immediate`    | As soon as the rules are seen                                    | Default for list rules; use sparingly                                           |
-| `eager`        | Currently the same as `immediate`                                | Reserved for a less aggressive heuristic                                        |
+| `eager`        | Desktop: ~10 ms hover. Mobile: 50 ms after the link enters view  | Same as `immediate` before Chrome 143; mobile heuristic since January 2026      |
 | `moderate`     | Desktop: ~200 ms hover or `pointerdown`                          | On mobile, viewport heuristics (500 ms after scrolling stops) since August 2025 |
 | `conservative` | Pointer or touch down                                            | Default for document rules; cheapest and most likely to be used                 |
 
-Chrome limits how many speculations can be live at once. The interaction-driven levels (`moderate`, `conservative`) are first in, first out: going over the limit drops the oldest.
+Chrome limits how many speculations can be live at once. The interaction-driven levels (`eager`, `moderate`, `conservative`) are first in, first out: going over the limit drops the oldest.
 
 | Eagerness                      |  Max prefetches | Max prerenders |
 | :----------------------------- | --------------: | -------------: |
-| `immediate` / `eager`          |              50 |             10 |
-| `moderate`                     |               2 |              2 |
+| `immediate`                    |              50 |             10 |
+| `eager` / `moderate` (desktop) |               2 |              2 |
+| `eager` / `moderate` (mobile)  |               2 |              2 |
 | `conservative`                 |               2 |              2 |
 
 Chrome skips speculation in Data Saver and energy saver modes and under memory pressure. Cross-origin iframes inside a prerendered page are not loaded until activation.
