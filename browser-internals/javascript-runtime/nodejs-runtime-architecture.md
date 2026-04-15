@@ -332,7 +332,7 @@ Since Node.js 22.12.0 (and 20.19.0), [`require()` can load ES modules](https://n
 const { parse } = require("./parser.mjs")
 ```
 
-The catch is top-level `await`: a module graph that uses it cannot be loaded synchronously and throws `ERR_REQUIRE_ASYNC_MODULE`. `process.features.require_module` tells you whether the runtime supports the feature, and `--no-experimental-require-module` turns it off.
+The catch is top-level `await`: a module graph that uses it cannot be loaded synchronously and throws `ERR_REQUIRE_ASYNC_MODULE`. `process.features.require_module` tells you whether the runtime supports the feature, and `--no-require-module` (`--no-experimental-require-module` before 25.4.0) turns it off.
 
 ### Customization hooks
 
