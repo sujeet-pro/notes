@@ -97,14 +97,14 @@ For a queue processor, the consequence is direct: any synchronous CPU work insid
 
 In-memory queues throttle async operations within a single process — typical uses are rate-limiting a third-party API client, capping concurrent database connections, or working through a batch without starting every item at once. They have no persistence, no horizontal scaling, and no built-in failure handling beyond what the caller wires up.
 
-**Library landscape (as of January 2025):**
+**Library landscape (as of April 2026):**
 
 | Library             | Latest   | Weekly downloads (npm) | Design focus                        | Concurrency control                    |
 | ------------------- | -------- | ---------------------- | ----------------------------------- | -------------------------------------- |
-| **fastq**           | 1.18.x   | ~44M                  | Raw performance, minimal overhead   | Single concurrency cap                 |
-| **p-queue**         | 8.1.x    | ~7M                   | Feature-rich, priority + intervals  | Concurrency cap + fixed-window rate  |
+| **fastq**           | 1.20.x   | ~106M                  | Raw performance, minimal overhead   | Single concurrency cap                 |
+| **p-queue**         | 9.1.x    | ~23M                   | Feature-rich, priority + intervals  | Concurrency cap + sliding-window rate  |
 
-`fastq` pools its internal task objects via [`reusify`](https://github.com/mcollina/reusify) to avoid per-task allocations, which keeps its overhead low[^fastq-readme]. `p-queue` trades a slice of that throughput for richer scheduling (priority, per-operation timeouts, interval-based rate limiting, and, importantly here, queue-size signals like `onSizeLessThan`).
+`fastq` pools its internal task objects via [`reusify`](https://github.com/mcollina/reusify) to avoid per-task allocations, which keeps its overhead low[^fastq-readme]. `p-queue` trades a slice of that throughput for richer scheduling (priority, per-operation timeouts, sliding-window rate limiting, and, importantly here, queue-size signals like `onSizeLessThan`). Note that `p-queue` 9 requires Node.js 20.
 
 The naive shape — useful only as a mental model, not as production code — is a few dozen lines:
 
@@ -229,7 +229,7 @@ Why Redis under BullMQ specifically: Redis offers atomic execution (Lua scripts 
 | Library          | Backend          | Design philosophy                              | Best for                                      |
 | ---------------- | ---------------- | ---------------------------------------------- | --------------------------------------------- |
 | **BullMQ**       | Redis | Modern, feature-rich, Lua-based atomic ops | Most general-purpose distributed queue needs  |
-| **Agenda**       | MongoDB | Cron-style scheduling      | Recurring jobs with complex schedules         |
+| **Agenda**       | MongoDB (PostgreSQL/Redis since v6) | Cron-style scheduling      | Recurring jobs with complex schedules         |
 | **Temporal**     | Cassandra/PostgreSQL/MySQL | Workflow orchestration with state machines | Long-running, multi-step workflows w/ saga    |
 | **Apache Kafka** | Kafka brokers    | Append-only log, partitioned, replayable      | Event streaming, event sourcing, fan-out      |
 
