@@ -135,7 +135,7 @@ Mermaid handling is not part of `convertMarkdownToAdf`; it is a separate pass (`
 
 The repository is ahead of the npm release, so behaviour depends on how you install it. A table of contents section (headed "Table of Contents", "TOC" or "Contents") is replaced with Confluence's TOC macro only in the repository build.
 
-The repository build also has a `--skip-mermaid` flag and a better `mmdc` lookup, and there a failed diagram aborts the sync. Folder sync still ignores `--dry-run`.
+The repository build also has a `--skip-mermaid` flag and a better `mmdc` lookup, and there a failed diagram aborts the sync. Newer commits add a `read` command (page back to Markdown), merge strategies for updates and GitHub-style alerts as Confluence panels. Folder sync still ignores `--dry-run`.
 
 ## Under the hood
 
