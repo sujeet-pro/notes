@@ -170,6 +170,7 @@ Per the [Valkey Key Eviction](https://valkey.io/topics/lru-cache/) and [Redis Ke
   - `allkeys-random`: evict random keys (fits uniform or cyclic scans).
   - `volatile-lru` / `volatile-lfu` / `volatile-random`: same algorithms restricted to keys **with an explicit TTL**.
   - `volatile-ttl`: evict keys with the shortest remaining TTL first.
+  - *Redis-only additions:* Redis 8.6 adds `allkeys-lrm` / `volatile-lrm` (Least Recently Modified, updating timestamps only on writes).
 - **Important fallback:** Every `volatile-*` policy behaves like **`noeviction`** if no keys carry a TTL. Never mix persistent state and volatile cache data in one instance unless separation is impossible. Setting a TTL also adds per-key memory metadata compared to `allkeys-lru`.
 
 ### Approximate LRU, Morris-counter LFU, and scan resistance
@@ -290,6 +291,7 @@ Wrap every L2 call in an aggressive timeout (for example `5–20 ms`, `ASSUMPTIO
 | System | Published scale and approach | Key accepted trade-off | Primary source |
 | :--- | :--- | :--- | :--- |
 | **Netflix EVCache** | ~200 Memcached clusters, ~22,000 instances, ~400M ops/s, ~14.3 PB (~2 trillion items), ~30M cross-region replication events; asynchronous cross-region replication | Eventual consistency across regions (avoids ≥100 ms cross-region write RTT, `ASSUMPTION:`) | [InfoQ architecture deep dive](https://www.infoq.com/articles/netflix-global-cache/) |
+| **Salesforce Marketing Cloud** | Migrated Memcached to Redis Cluster at **1.5M RPS** with ~1 ms P50 and ~20 ms P99 using a **Dynamic Cache Router** (percentage shift), double-writes during warm-up, and **Count-Min Sketch** hot-key detection feeding a near-cache | Temporary dual-write overhead and client-layer routing complexity during cutover | [Salesforce Engineering](https://engineering.salesforce.com/migration-at-scale-moving-marketing-cloud-caching-from-memcached-to-redis-at-1-5m-rps-without-downtime/) |
 | **Facebook Memcache** | Look-aside memcached tier with **leases** (suppresses stale sets and thundering herds) and a **gutter pool** (~1% fallback capacity) with short TTLs | Extra fallback capacity reserved idle; short staleness during gutter failover | [Nishtala et al., NSDI '13](https://www.usenix.org/system/files/conference/nsdi13/nsdi13-final170_update.pdf) |
 
 ## Decision matrix and rollout
@@ -345,7 +347,7 @@ Wrap every L2 call in an aggressive timeout (for example `5–20 ms`, `ASSUMPTIO
 - Valkey. [Replication (`min-replicas-to-write`, async semantics, expire propagation)](https://valkey.io/topics/replication/) and [`WAIT` command](https://valkey.io/commands/wait/).
 - Valkey. [`INFO` command metrics](https://valkey.io/commands/info/), [Client-side caching](https://valkey.io/topics/client-side-caching/), [Cluster tutorial](https://valkey.io/topics/cluster-tutorial/), and [Persistence](https://valkey.io/topics/persistence/).
 - Valkey. [`valkey-bloom` module repository](https://github.com/valkey-io/valkey-bloom).
-- Redis. [Key eviction (`allkeys-lru`, `INFO` metrics)](https://redis.io/docs/latest/develop/reference/eviction/).
+- Redis. [Key eviction (`allkeys-lru`, `allkeys-lrm`, `INFO` metrics)](https://redis.io/docs/latest/develop/reference/eviction/).
 - Redis. [Diving Into Redis 6.0 (single-threaded command execution with I/O threads)](https://redis.io/blog/diving-into-redis-6/).
 - Redis. [Memory optimization](https://redis.io/docs/latest/operate/oss_and_stack/management/optimization/memory-optimization/), [Probabilistic Bloom filters](https://redis.io/docs/latest/develop/data-types/probabilistic/bloom-filter/), [Client-side caching](https://redis.io/docs/latest/develop/reference/client-side-caching/), [Replication](https://redis.io/docs/latest/operate/oss_and_stack/management/replication/), and [Sentinel clients](https://redis.io/docs/latest/develop/reference/sentinel-clients/).
 
@@ -368,3 +370,4 @@ Wrap every L2 call in an aggressive timeout (for example `5–20 ms`, `ASSUMPTIO
 - Oracle. [MySQL 8.4 Reference Manual §17.5.1 (Buffer Pool)](https://dev.mysql.com/doc/refman/8.4/en/innodb-buffer-pool.html) and [InnoDB parameters](https://dev.mysql.com/doc/refman/8.4/en/innodb-parameters.html) (§17.8.3.3 Making the Buffer Pool Scan Resistant, `innodb_old_blocks_pct = 37`, `innodb_old_blocks_time = 1000 ms`).
 - Go standard extension [`golang.org/x/sync/singleflight`](https://pkg.go.dev/golang.org/x/sync/singleflight) and JVM [`ben-manes/caffeine`](https://github.com/ben-manes/caffeine).
 - InfoQ. [Building a Global Caching System at Netflix: a Deep Dive to Global Replication](https://www.infoq.com/articles/netflix-global-cache/).
+- Salesforce Engineering. [Migration at Scale: Moving Marketing Cloud Caching from Memcached to Redis at 1.5M RPS Without Downtime](https://engineering.salesforce.com/migration-at-scale-moving-marketing-cloud-caching-from-memcached-to-redis-at-1-5m-rps-without-downtime/).
