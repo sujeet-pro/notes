@@ -1071,6 +1071,8 @@ maxmemory-samples 5   # Increase to 10 for near-true LRU accuracy
 
 Redis also has `allkeys-lfu` and `volatile-lfu` (since 4.0), which approximate frequency with a small probabilistic counter that decays over time. Try them when scans or one-off reads are pushing out popular keys.
 
+**Redis 8.6** added `allkeys-lrm` and `volatile-lrm` (least recently *modified*): only writes refresh the timestamp, so a key that is read often but never updated can still be evicted. That suits caches where age since the last write matters more than read popularity.
+
 ### Linux Kernel: MGLRU
 
 The Linux kernel evolved from a two-list approach to Multi-Generational LRU ([kernel docs](https://docs.kernel.org/admin-guide/mm/multigen_lru.html)).
