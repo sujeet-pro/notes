@@ -153,7 +153,7 @@ Note what is *not* there: `s-maxage`. Because it implies `proxy-revalidate`, it 
 Vendor behaviour matters as much as the standard:
 
 - **CloudFront** supports both directives, capped by the cache behaviour's Maximum TTL ([AWS docs](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Expiration.html)).
-- **Cloudflare** serves stale content marked `UPDATING` while revalidating, but the first request after expiry waits for the origin.
+- **Cloudflare** revalidates in the background: the first request after expiry gets the stale copy, marked `UPDATING` ([changelog](https://developers.cloudflare.com/changelog/post/2026-02-26-async-stale-while-revalidate/)).
 
 Stale-while-revalidate only helps objects that get traffic. If nothing arrives during the window, the next visitor waits for the origin.
 
