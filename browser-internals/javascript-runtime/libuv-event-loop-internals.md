@@ -399,6 +399,7 @@ If nothing is already queued, `uv_write` tries the system call immediately. What
 | :---------------------------- | :------------------------------------------------------------------------------- |
 | `uv_tcp_nodelay`              | Disable Nagle's algorithm                                                        |
 | `uv_tcp_keepalive`            | Probe after `delay` idle seconds, then 10 probes 1 second apart                  |
+| `uv_tcp_keepalive_ex`         | Also set the probe interval and count (1.52.0)                                   |
 | `uv_tcp_simultaneous_accepts` | Trade accept rate against even load across processes                             |
 | `UV_TCP_REUSEPORT` (bind)     | Let several listeners share a port with kernel load balancing (1.49.0; not on every platform) |
 | `UV_TCP_IPV6ONLY` (bind)      | Turn off dual-stack                                                              |
