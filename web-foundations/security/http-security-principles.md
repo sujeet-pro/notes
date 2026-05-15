@@ -99,13 +99,13 @@ The "No" rows surprise people: `default-src 'none'` on its own still lets anyone
 
 ### Roll it out in report-only mode
 
-Send `Content-Security-Policy-Report-Only` first. The browser reports what it *would* have blocked and blocks nothing. Fix the violations that are yours (inline event handlers are the usual culprits), ignore the ones caused by browser extensions, then switch to the enforcing header.
+Send `Content-Security-Policy-Report-Only` first. The browser reports what it *would* have blocked and blocks nothing. Fix the violations that are yours (inline event handlers are the usual culprits), ignore the ones caused by browser extensions, then switch to the enforcing header. The pipeline for collecting those reports is covered in [CSP violation reporting](../../platform-engineering/observability/csp-violation-reporting-pipeline.md).
 
 ### Trusted Types
 
 A nonce does not help when your own trusted script writes attacker-controlled text into `innerHTML`. [Trusted Types](https://www.w3.org/TR/trusted-types/) addresses this DOM-based XSS: with `require-trusted-types-for 'script'`, dangerous sinks reject plain strings and accept only values produced by a policy you wrote.
 
-Support is Chromium-only, so it hardens what it can and other browsers ignore it.
+Chromium shipped it first; Firefox 148 and Safari 26 have since followed, so it now works in all major browsers.
 
 ## Clickjacking: who may frame you
 
@@ -179,7 +179,7 @@ Personal data sitting in a shared cache is a breach with extra steps. Send `Cach
 Set-Cookie: __Host-session=...; Secure; HttpOnly; SameSite=Lax; Path=/
 ```
 
-`Secure` keeps the cookie off plain HTTP, `HttpOnly` hides it from JavaScript, `SameSite` limits cross-site sending, and the `__Host-` prefix stops a subdomain from overwriting it.
+`Secure` keeps the cookie off plain HTTP, `HttpOnly` hides it from JavaScript, `SameSite` limits cross-site sending, and the `__Host-` prefix stops a subdomain from overwriting it. The details and the traps are in [CSRF and CORS Defense](csrf-and-cors-defense.md).
 
 ## A starting set
 
