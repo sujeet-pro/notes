@@ -8,6 +8,8 @@ tags: ["computer-science", algorithms]
 
 When the data is sorted and its values can be compared, each comparison can throw away half of what is left. That is binary search. Most "searching" problems are this one idea, sometimes in a convincing disguise.
 
+The wider family (jump, interpolation, graph search and friends) is covered in the [search algorithms guide](./search-algorithms-guide.md).
+
 | Problem | What is being searched | Time |
 | :--- | :--- | :--- |
 | [Binary Search](#binary-search) | An exact value | `O(log n)` |
