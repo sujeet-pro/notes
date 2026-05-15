@@ -198,11 +198,11 @@ Accessibility implementation belongs in the component library, not consumer code
 - **Keyboard navigation**: Arrow keys for menus, Escape to close
 - **Role semantics**: Correct `role` attributes for custom widgets
 
-[Radix Primitives](https://www.radix-ui.com/primitives) implements [WAI-ARIA Authoring Practices](https://www.w3.org/WAI/ARIA/apg/) for all components. [React Aria](https://react-spectrum.adobe.com/react-aria/) (Adobe) provides hooks and components with built-in behavior, adaptive interactions, and internationalization (i18n). The goal is zero-cost abstractions—accessibility without forcing styling opinions. Note that React Aria Components did **not** adopt a Radix-style `asChild`; instead they offer exported contexts and low-level hooks for composing your own elements.[^react-aria-aschild]
+[Radix Primitives](https://www.radix-ui.com/primitives) implements [WAI-ARIA Authoring Practices](https://www.w3.org/WAI/ARIA/apg/) for all components. [React Aria](https://react-spectrum.adobe.com/react-aria/) (Adobe) provides hooks and components with built-in behavior, adaptive interactions, and internationalization (i18n). The goal is zero-cost abstractions—accessibility without forcing styling opinions. Note that React Aria Components did **not** adopt a Radix-style `asChild`; instead every component takes a [`render` prop](https://react-aria.adobe.com/customization) for swapping the DOM element, alongside exported contexts and low-level hooks.[^react-aria-aschild]
 
 **Why this matters**: implementing accessible dialogs, comboboxes, or disclosure widgets correctly is difficult. Getting focus management right requires handling edge cases most developers won't discover until production. Centralizing this logic in the library means fixing it once benefits everyone — and tracking the WAI-ARIA APG patterns directly is a more reliable target than individual product fixes.
 
-[^react-aria-aschild]: Adobe maintainers argued in [issue #5321](https://github.com/adobe/react-spectrum/issues/5321) that `asChild` makes it too easy to break accessibility and behaviour.
+[^react-aria-aschild]: Adobe maintainers argued in [issue #5321](https://github.com/adobe/react-spectrum/issues/5321) that `asChild` makes it too easy to break accessibility and behaviour; the `render` prop arrived in [PR #9499](https://github.com/adobe/react-spectrum/pull/9499) (January 2026).
 
 ## Packaging Topologies and Tree-Shaking
 
@@ -306,7 +306,7 @@ Tree-shaking is the bundler's job, but library authors set the rules of engageme
 | `"sideEffects": false`          | Tells the bundler that no module in the package mutates global state on import.[^webpack-side-effects] | Set it. List exceptions explicitly.                                                        |
 | `"sideEffects": ["**/*.css", "./src/polyfill.ts"]` | Whitelists files the bundler must keep even if their exports look unused. | Use this when components inject CSS or set up a polyfill on import.                        |
 | `"type": "module"` + `"exports"` | Routes ESM consumers to the ESM build.                                                    | Always; CJS tree-shakes poorly.                                                          |
-| Preserve module shape on build  | Output one file per source module instead of one big bundle.                              | In Rollup: `output.preserveModules: true`. In Vite library mode: the same option under `build.rollupOptions.output`.  |
+| Preserve module shape on build  | Output one file per source module instead of one big bundle.                              | In Rollup: `output.preserveModules: true`. In Vite library mode: the same option under `build.rolldownOptions.output` (`rollupOptions` before Vite 8).  |
 | Avoid default-export objects    | A default export of `{ Button, Dialog }` is opaque to most bundlers; named exports are not. | Always use named exports for components.                                                   |
 | `/* @__PURE__ */` annotations   | Tells the bundler that a top-level call (`createComponent(...)`) is safe to drop if unused. | Use sparingly, only for `forwardRef` / `memo` wrappers and HOCs.                            |
 
