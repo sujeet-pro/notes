@@ -1620,9 +1620,9 @@ export const getRegistryByPageType = async (pageType: string): Promise<WidgetReg
 ### ESLint Configuration
 
 > [!NOTE]
-> **Version context (ESLint 9 / 10 + `eslint-plugin-boundaries` 5.x)**
+> **Version context (ESLint 9 / 10 + `eslint-plugin-boundaries` 6.x)**
 >
-> This configuration uses ESLint's flat config format (`eslint.config.js`), the default since [ESLint v9.0.0 (released 2024-04-05)](https://eslint.org/blog/2024/04/eslint-v9.0.0-released/). [ESLint v10](https://eslint.org/docs/latest/use/migrate-to-10.0.0) (February 2026) removed legacy `.eslintrc.*` support entirely. `eslint-plugin-boundaries` added flat-config support in v5.0, which is the current major. It also needs `eslint-import-resolver-typescript` to follow path aliases.
+> This configuration uses ESLint's flat config format (`eslint.config.js`), the default since [ESLint v9.0.0 (released 2024-04-05)](https://eslint.org/blog/2024/04/eslint-v9.0.0-released/). [ESLint v10](https://eslint.org/docs/latest/use/migrate-to-10.0.0) (February 2026) removed legacy `.eslintrc.*` support entirely. `eslint-plugin-boundaries` added flat-config support in v5.0, renamed `element-types` to `dependencies` in v6, the current major ([migration guide](https://www.jsboundaries.dev/docs/releases/migration-guides/v5-to-v6/)). It also needs `eslint-import-resolver-typescript` to follow path aliases.
 
 ```javascript title="eslint.config.js"
 // eslint.config.js
@@ -1653,7 +1653,10 @@ const upwardImports = [
 ]
 const restrict = (...patterns) => ({ "no-restricted-imports": ["error", { patterns }] })
 
-const from = (type, allowed) => ({ from: type, allow: allowed })
+const from = (type, allowed) => ({
+  from: { type },
+  allow: { to: { type: allowed } },
+})
 
 export default defineConfig([
   {
@@ -1679,7 +1682,7 @@ export default defineConfig([
     },
     rules: {
       // Enforces dependency rules between layers
-      "boundaries/element-types": [
+      "boundaries/dependencies": [
         "error",
         {
           default: "disallow",
@@ -1755,7 +1758,7 @@ The architecture has a small set of failure modes that surface predictably as th
 | **Compound component reading parent state via prop drilling**             | `Tabs.Trigger` accepts a giant `parentTabsApi` prop instead of using `useTabs()`; consumers can no longer reorder children. | Always share compound state via Context; never expose internals as props.                                                          |
 | **Controlled input with no `value`/`defaultValue` distinction**           | Switching from controlled to uncontrolled (or vice versa) triggers React's "A component is changing an uncontrolled input to be controlled" warning and the DOM resets unexpectedly. | Pick one mode at mount and never switch — when both `value` and `defaultValue` are accepted, treat `value === undefined` as the uncontrolled signal. |
 | **Nested render-prop pyramids**                                           | `<A>{a => <B>{b => <C>{c => …}</C>}</B>}</A>` becomes unreadable; reviewers stop catching bugs.                            | Convert each render prop to a hook — that's exactly what hooks were introduced for in 16.8.                                       |
-| **Ad-hoc widget registries inside page files**                            | Each page builds its own `switch (type) {}`; widgets stop being lazy-loaded; bundle size balloons.                      | Centralise registries per page-type as in [Registry Implementation](#registry-implementation); enforce via `boundaries/element-types`. |
+| **Ad-hoc widget registries inside page files**                            | Each page builds its own `switch (type) {}`; widgets stop being lazy-loaded; bundle size balloons.                      | Centralise registries per page-type as in [Registry Implementation](#registry-implementation); enforce via `boundaries/dependencies`. |
 | **Missing error / suspense boundaries around lazy widgets**               | One widget throws and takes the whole page with it.                   | Default `withErrorBoundary: true` and `withSuspense: true` in the registry; use [error boundaries](https://react.dev/reference/react/Component#catching-rendering-errors-with-an-error-boundary) and `<Suspense>` per the docs. |
 | **`'use client'` on the application root**                                | Marking `app/layout.tsx` as `'use client'` opts the entire tree out of Server Components and ships everything as JS.     | Keep `'use client'` at the smallest viable subtree; use the children-prop seam to interleave Server Components inside Client Components. |
 | **Reaching into a barrel's internals (`@blocks/x/internal-helper`)**     | Refactors break consumers; the barrel stops being a contract.                                                            | The `no-restricted-imports` patterns rule in the [ESLint config](#eslint-configuration) blocks `@blocks/*/*` imports.              |
@@ -2090,7 +2093,7 @@ describe('AddToCartButton', () => {
 ## Takeaways
 
 - Decide what gets injected before what gets layered: the SDK is what makes components testable and portable.
-- A boundary that does not fail the build is a suggestion. Land `boundaries/element-types` with `default: "disallow"` _before_ the widgets pile up; adding it later means a painful one-shot refactor.
+- A boundary that does not fail the build is a suggestion. Land `boundaries/dependencies` with `default: "disallow"` _before_ the widgets pile up; adding it later means a painful one-shot refactor.
 - Start with the SDK for the dependency you mock most. In our experience, routing and HTTP are the usual culprits.
 - Wire `TestSdkProvider` into your test helpers and convert the tests that mock framework code first; those break most often.
 - Add per-page widget registries only when a BFF or server-driven UI actually composes your pages.
@@ -2138,6 +2141,6 @@ Maintainer and primary-source practitioner content:
 
 Tools and libraries:
 
-- [`eslint-plugin-boundaries` — github.com/javierbrea/eslint-plugin-boundaries](https://github.com/javierbrea/eslint-plugin-boundaries) — boundary plugin used in the lint config above (v5.0+ for flat config; v5.x current major).
+- [`eslint-plugin-boundaries` — github.com/javierbrea/eslint-plugin-boundaries](https://github.com/javierbrea/eslint-plugin-boundaries) — boundary plugin used in the lint config above (v5.0+ for flat config; v6.x current major).
 - [`server-only` — Next.js docs](https://nextjs.org/docs/app/getting-started/server-and-client-components#preventing-environment-poisoning) and [`client-only` — npm](https://www.npmjs.com/package/client-only) — RSC environment-poisoning guards.
 - [Vitest — vitest.dev](https://vitest.dev/) — Vite-native testing framework used in the test examples.
