@@ -152,7 +152,7 @@ Where adoption stands:
 - AV1 serves about 30% of Netflix streaming, and 88% of large-screen devices submitted for Netflix certification between 2021 and 2025 decode it in hardware.[^nflx-av1]
 - Hardware decode arrived on Apple devices with the A17 Pro and M3 in 2023, and current Snapdragon flagships, Intel 11th-gen and later iGPUs, Intel Arc, and NVIDIA RTX 30-series and later also have it.
 
-"Royalty-free" is contested: some patent pools, such as Sisvel's, claim essential patents on AV1.
+"Royalty-free" is contested. Sisvel, Avanci Video and Access Advance run licensing programs that cover AV1, and [Dolby sued Snap over AV1 and HEVC patents](https://arstechnica.com/gadgets/2026/03/av1s-open-royalty-free-promise-in-question-as-dolby-sues-snapchat-over-codec) in March 2026.
 
 The other cost is compute. AV1 encoding needs far more work per frame than H.264, by a margin that depends heavily on the encoder and preset. Hardware encoders (NVIDIA NVENC, Intel Quick Sync) narrow the gap. AV1 pays off when one encode is amortized over many views; for low-latency live, plan on hardware encoding.
 
@@ -446,6 +446,8 @@ Most production systems publish both. CMAF lets them share media segments, so th
 ## Digital rights management
 
 Premium content is delivered encrypted, and a DRM system controls who gets the key and on what terms. This section covers what a playback engineer needs.
+
+For key hierarchies, license server design and the threat model, see [DRM fundamentals for streaming](./drm-basics-for-streaming.md).
 
 ### Three DRM systems
 
@@ -773,7 +775,7 @@ Few teams should write the MSE and EME plumbing themselves. Three open-source pl
 | :------ | :--------- | :-------- | :----------- |
 | [hls.js](https://github.com/video-dev/hls.js) | video-dev community | HLS only (RFC 8216 + LL-HLS) | Dedicated, optimized for the HLS playlist tree; piped through MSE / ManagedMediaSource, with native HLS as the application's fallback where neither exists. |
 | [dash.js](https://github.com/Dash-Industry-Forum/dash.js) | DASH Industry Forum | MPEG-DASH (incl. LL-DASH), plus optional Smooth Streaming | Reference player for the DASH-IF Implementation Guidelines; tracks the spec edits closely. |
-| [shaka-player](https://github.com/shaka-project/shaka-player) | Google | DASH, HLS (incl. LL variants), MSS | Single engine that normalizes manifests into an internal model and re-emits MSE segment requests per protocol. |
+| [shaka-player](https://github.com/shaka-project/shaka-player) | Google | DASH, HLS (incl. LL variants); MSS removed in v5.0 | Single engine that normalizes manifests into an internal model and re-emits MSE segment requests per protocol. |
 
 All three have much the same parts inside:
 
