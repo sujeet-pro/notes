@@ -234,7 +234,7 @@ The traps are mostly in the middle of the network:
 
 A [WebSocket](https://www.rfc-editor.org/rfc/rfc6455) starts as an HTTP request, upgrades, and becomes a two-way message channel. It also runs over [HTTP/2](https://www.rfc-editor.org/rfc/rfc8441) and [HTTP/3](https://www.rfc-editor.org/rfc/rfc9220) where both ends support that. You gain server push and cheap client messages. You lose HTTP's request-level machinery: status codes per message, caching, and ordinary per-request balancing. Reconnection, heartbeats, authorisation expiry and message replay are yours to build.
 
-[WebTransport](https://developer.mozilla.org/en-US/docs/Web/API/WebTransport_API) offers multiple streams and unreliable datagrams over HTTP/3, but Safari does not support it yet, so plan a fallback.
+[WebTransport](https://developer.mozilla.org/en-US/docs/Web/API/WebTransport_API) offers multiple streams and unreliable datagrams over HTTP/3, and has worked across the major browser engines since March 2026. Older browsers still need a fallback.
 
 For server-to-server notifications, a **webhook** reverses the roles: the producer calls the consumer's URL. The consumer must verify the signature, answer quickly, and expect retries and duplicates.
 
@@ -271,7 +271,7 @@ Two shapes are often confused:
 - A **queue** hands each message to one worker. Use it to spread a pile of jobs.
 - A **topic** delivers each message to every subscribing group. Use it to announce facts.
 
-Kafka does both with consumer groups over partitioned logs, and consumers [pull from the broker](https://kafka.apache.org/documentation/#design), which gives them natural backpressure. Brokers that push need an explicit limit on unacknowledged messages instead.
+Kafka does both with consumer groups over partitioned logs, and consumers [pull from the broker](https://kafka.apache.org/documentation/#design), which gives them natural backpressure. Since 4.2, [share groups](https://kafka.apache.org/blog/2026/02/17/apache-kafka-4.2.0-release-announcement/) add queue-style consumption that is not tied to partition count. Brokers that push need an explicit limit on unacknowledged messages instead.
 
 Decoupling has a bill:
 
