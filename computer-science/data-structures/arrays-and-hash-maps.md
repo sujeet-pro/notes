@@ -296,7 +296,7 @@ V8 computes hash codes differently by key type:
 | --------------------- | -------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
 | Small integers (Smis) | Bit-mix of the value                                                                         | Recomputed on access                                     |
 | Heap numbers          | Bit-mix of the underlying double bits                                                        | Recomputed on access                                     |
-| Strings               | Seeded `rapidhash` for regular strings; array-index strings encode their numeric value and length directly in the hash field | Cached in `raw_hash_field` of `v8::internal::Name`       |
+| Strings               | Seeded `rapidhash` for regular strings; seeded permutation of the encoded value for array-index strings (patched releases, March 2026)[^hashdosmar26] | Cached in `raw_hash_field` of `v8::internal::Name`       |
 | Symbols               | Random per-symbol value                                                                      | Cached in the symbol's hash field                        |
 | Objects               | Random per-object value, generated on first use                                              | Hidden in the properties backing store (see below)[^hidehash] |
 
@@ -323,7 +323,7 @@ V8 does not use one collision strategy for every internal hash table. The two mo
 | `OrderedHashTable`                             | Separate chaining (per-entry next-index)                 | `Map`, `Set`                                         |
 | `OffHeapHashTable` / `HashTable` subclasses    | Open addressing with quadratic probing                   | String table (string interning), `NameDictionary` for slow-mode object properties, `EphemeronHashTable` for `WeakMap` / `WeakSet` |
 
-For an `OrderedHashTable`, every collision walks the chain via the per-entry `chain` slot. With pathological inputs an attacker can force every key into one bucket, degrading lookup and insertion to O(n) per operation and O(n²) for a batch insert. The string table is similarly vulnerable: its quadratic probe sequence becomes a linear walk if every key lands on the same first-probe slot.
+For an `OrderedHashTable`, every collision walks the chain via the per-entry `chain` slot. With pathological inputs an attacker can force every key into one bucket, degrading lookup and insertion to O(n) per operation and O(n²) for a batch insert. The string table is similarly vulnerable: its quadratic probe sequence becomes a linear walk if every key lands on the same first-probe slot[^hashdosmar26].
 
 ```mermaid
 %% Diagram: Collision strategies in V8 - separate chaining vs open addressing
@@ -351,12 +351,15 @@ flowchart TB
 
 *Separate chaining (`OrderedHashTable`) versus open addressing with quadratic probing (string table, `NameDictionary`). Adversarial keys turn either into a linear walk.*
 
+[^hashdosmar26]: Joyee Cheung, [_Developing a minimally HashDoS resistant, yet quickly reversible integer hash for V8_](https://nodejs.org/en/blog/vulnerability/march-2026-hashdos) — covers V8 string-table layout, quadratic probing, and the integer-index hash.
+
 ### HashDoS in Node.js
 
 > [!WARNING]
-> The V8 team does not class HashDoS as a security vulnerability. Node.js does, because of its potential impact on real servers[^july2025rel].
+> The V8 team does not class HashDoS as a security vulnerability. Node.js does, because a single malicious request can stall the event loop for tens of seconds[^july2025rel][^hashdosmar26].
 
-- **[CVE-2025-27209](https://nvd.nist.gov/vuln/detail/CVE-2025-27209)** — V8's switch to the [`rapidhash`](https://github.com/Nicoshev/rapidhash) string hash in Node.js v24.0.0 re-introduced HashDoS: an attacker who could feed strings into the server (JSON keys, query parameters, header names) could generate colliding inputs without knowing the hash seed. Affects only the **24.x** release line; fixed in **Node.js v24.4.1**[^july2025rel].
+- **[CVE-2025-27209](https://nvd.nist.gov/vuln/detail/CVE-2025-27209)** — V8's switch to the [`rapidhash`](https://github.com/Nicoshev/rapidhash) string hash in Node.js v24.0.0 left the algorithm constants hard-coded instead of seeded. An attacker who could feed strings into the server (JSON keys, query parameters, header names) could pre-compute colliding inputs without knowing any runtime secret. Affects only the **24.x** release line; fixed in **Node.js v24.4.1** by reverting to a seeded hash and later wiring up rapidhash's seed-generation routine[^july2025rel][^hashdosmar26].
+- **[CVE-2026-21717](https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-21717)** — V8 stored the hash of an "array-index string" (a decimal-integer string whose value fits in 24 bits) directly as `(length << 24) | value`. Because that hash was deterministic and unseeded, a remote attacker could use a 2 MB JSON payload to wedge `JSON.parse` for ~30 seconds on a fast laptop. Mitigated in the [March 2026 Node.js security release](https://nodejs.org/en/blog/vulnerability/march-2026-security-releases) with a new seeded, efficiently invertible permutation hash for integer-index strings[^hashdosmar26].
 
 [^july2025rel]: Node.js Project, [_Tuesday, July 15, 2025 Security Releases_](https://nodejs.org/en/blog/vulnerability/july-2025-security-releases) — explicitly: "This vulnerability affects Node.js v24.x users."
 
@@ -502,4 +505,5 @@ For untrusted input, keep Node.js patched against string-hashing fixes, and vali
 - [V8 source — `src/objects/ordered-hash-table.h`](https://chromium.googlesource.com/v8/v8/+/main/src/objects/ordered-hash-table.h) — primary source for `Map`/`Set` internals (load factor, chain layout).
 - [V8 Deep Dives: Understanding Map Internals](https://itnext.io/v8-deep-dives-understanding-map-internals-45eb94a183df) — annotated walk-through of `OrderedHashTable`.
 - [Node.js — July 2025 security releases (CVE-2025-27209)](https://nodejs.org/en/blog/vulnerability/july-2025-security-releases) — official advisory for the rapidhash HashDoS.
+- [Node.js — Developing a HashDoS-resistant integer hash for V8 (March 2026)](https://nodejs.org/en/blog/vulnerability/march-2026-hashdos) — design write-up for the CVE-2026-21717 mitigation.
 - [A tour of V8: object representation](https://jayconrod.com/posts/52/a-tour-of-v8-object-representation) — older but still useful deep dive into V8 object internals.
