@@ -1010,8 +1010,8 @@ Without explicit exports, any file can import any internal function. Over time, 
 >
 > Barrel files preserve a public API surface, but they have well-documented dev-mode costs:
 >
-> - **Vite dev** does not tree-shake on demand — its dev server transforms files on request, and tree-shaking only happens in the production build (Rollup) ([Vite performance guide](https://vite.dev/guide/performance)). A deep barrel forces the dev server to chain through every re-exported module, and practitioners regularly report multi-second HMR penalties on barrels of any non-trivial size ([vite#16100](https://github.com/vitejs/vite/issues/16100), [TkDodo: Please Stop Using Barrel Files](https://tkdodo.eu/blog/please-stop-using-barrel-files)).
-> - **Production builds** with Rollup, esbuild, Webpack 5, or Turbopack tree-shake barrels correctly when the package declares `"sideEffects": false`. The bundle penalty is usually zero.
+> - **Vite dev** does not tree-shake on demand — its dev server transforms files on request, and tree-shaking only happens in the production build (Rolldown since Vite 8, Rollup before) ([Vite performance guide](https://vite.dev/guide/performance)). A deep barrel forces the dev server to chain through every re-exported module, and practitioners regularly report multi-second HMR penalties on barrels of any non-trivial size ([vite#16100](https://github.com/vitejs/vite/issues/16100), [TkDodo: Please Stop Using Barrel Files](https://tkdodo.eu/blog/please-stop-using-barrel-files)).
+> - **Production builds** with Rollup, Rolldown, esbuild, Webpack 5, or Turbopack tree-shake barrels correctly when the package declares `"sideEffects": false`. The bundle penalty is usually zero.
 >
 > Mitigations, in order of preference:
 >
