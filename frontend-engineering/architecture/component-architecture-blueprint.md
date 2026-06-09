@@ -1987,9 +1987,9 @@ describe('AddToCartButton', () => {
 ### TypeScript Configuration
 
 > [!NOTE]
-> **Version context (TypeScript 5.x)**
+> **Version context (TypeScript 6.0 makes strict the default)**
 >
-> All strict flags shown are the recommended baseline on TypeScript 5.x. `"strict": true` covers the first group; the additional checks are opt-in.
+> All strict flags shown were the recommended baseline through the TypeScript 5.x line. As of [TypeScript 6.0 (released 2026-03-23)](https://devblogs.microsoft.com/typescript/announcing-typescript-6-0/), `"strict": true` is the default — explicitly setting it remains valid and is recommended for clarity. TypeScript 7.0, the Go-based compiler, will turn the 6.0 deprecations (`baseUrl`, `outFile`, `alwaysStrict: false`, …) into hard errors, which is why the config below uses relative `paths` without `baseUrl`.
 
 ```jsonc
 // tsconfig.json
@@ -2015,7 +2015,6 @@ describe('AddToCartButton', () => {
     "noPropertyAccessFromIndexSignature": true,
 
     // Path aliases
-    "baseUrl": ".",
     "paths": {
       "@company-name/design-system": ["./node_modules/@company-name/design-system"],
       "@company-name/design-system/*": ["./node_modules/@company-name/design-system/*"],
@@ -2112,6 +2111,7 @@ Official specifications and documentation:
 - [Catching rendering errors with an error boundary — react.dev](https://react.dev/reference/react/Component#catching-rendering-errors-with-an-error-boundary) — the canonical error-boundary contract used by the registry.
 - [React 19 release notes — react.dev (2024-12-05)](https://react.dev/blog/2024/12/05/react-19) — current stable React reference.
 - [React Compiler — react.dev](https://react.dev/learn/react-compiler) — auto-memoisation; 1.0 stable since October 2025.
+- [TypeScript 6.0 release notes — typescriptlang.org](https://www.typescriptlang.org/docs/handbook/release-notes/typescript-6-0.html) — strict-by-default and deprecation list.
 - [TypeScript `tsconfig` reference — typescriptlang.org](https://www.typescriptlang.org/tsconfig/) — every compiler option used above.
 - [ESLint v9.0.0 release post — eslint.org (2024-04-05)](https://eslint.org/blog/2024/04/eslint-v9.0.0-released/) — flat config becomes the default.
 - [Vite performance guide — vite.dev](https://vite.dev/guide/performance) — explains why dev mode is on-demand transforms, not tree-shaking.
