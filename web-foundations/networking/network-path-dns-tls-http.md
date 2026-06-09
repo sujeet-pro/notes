@@ -212,6 +212,8 @@ Defences, mostly from [RFC 8470](https://www.rfc-editor.org/rfc/rfc8470):
 
 Let's Encrypt [shut down its OCSP responders](https://letsencrypt.org/2025/08/06/ocsp-service-has-reached-end-of-life) in August 2025; rely on short certificate lifetimes and automated renewal.
 
+Public certificates are also getting shorter: the [CA/Browser Forum rules](https://github.com/cabforum/servercert/blob/main/docs/BR.md) cap them at 200 days since 15 March 2026, then 100 days from March 2027 and 47 from March 2029. Renewing by hand is a hobby with a deadline.
+
 ## HTTP/1.1, HTTP/2 and HTTP/3
 
 ### HTTP/1.1
