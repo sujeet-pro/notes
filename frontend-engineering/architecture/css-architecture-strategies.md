@@ -530,7 +530,7 @@ The [`@scope` rule](https://www.w3.org/TR/css-cascade-6/#scoped-styles), defined
 }
 ```
 
-This is different from Shadow DOM encapsulation (which creates a hard boundary) and CSS Modules (which hashes names). `@scope` provides soft, proximity-based containment that respects the cascade. It is particularly useful for component libraries that need scoped defaults without blocking overrides. Browser support: [Chrome 118+ and Edge 118+ since October 2023, Safari 17.4+ since March 2024, and Firefox 146+ since December 2025](https://caniuse.com/css-cascade-scope). It counts as Baseline 2026 (newly available).
+This is different from Shadow DOM encapsulation (which creates a hard boundary) and CSS Modules (which hashes names). `@scope` provides soft, proximity-based containment that respects the cascade. It is particularly useful for component libraries that need scoped defaults without blocking overrides. Browser support: [Chrome 118+ and Edge 118+ since October 2023, Safari 17.4+ since March 2024, and Firefox 146+ since December 2025](https://caniuse.com/css-cascade-scope). It counts as Baseline 2026 (newly available); some WebKit edge cases were only fixed in Safari 26.4.
 
 ### :has() — The Parent Selector
 
