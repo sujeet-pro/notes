@@ -265,7 +265,7 @@ example.com.  300  IN  CAA  0  iodef  "mailto:security@example.com"
 - `issuewild`: CAs authorized for wildcard certificates (if absent, `issue` applies)
 - `iodef`: URL or email for violation reports
 
-**CA/Browser Forum mandate:** Per [Ballot 187](https://cabforum.org/2017/03/08/ballot-187-make-caa-checking-mandatory/), publicly trusted CAs must check CAA records before issuance, effective **2017-09-08**. If CAA records exist and don't authorize the CA, issuance must fail. A CA that issues must do so within the CAA TTL or 8 hours of the check, whichever is greater. CAs must process the `issue`, `issuewild`, and `iodef` tags.
+**CA/Browser Forum mandate:** Per [Ballot 187](https://cabforum.org/2017/03/08/ballot-187-make-caa-checking-mandatory/), publicly trusted CAs must check CAA records before issuance, effective **2017-09-08**. If CAA records exist and don't authorize the CA, issuance must fail. A CA that issues must do so within the CAA TTL or 8 hours of the check, whichever is greater. CAs must process the `issue`, `issuewild`, and `iodef` tags. Since 15 March 2026, CAs must also [validate DNSSEC](https://cabforum.org/2025/06/18/ballot-sc-085v2-require-validation-of-dnssec-when-present-for-caa-and-dcv-lookups/), where a zone is signed, on these lookups.
 
 **Inheritance:** a CA looks for CAA records at the requested name and then climbs towards the root, stopping at the first name that has any. So records at `example.com` cover every subdomain that has none of its own.
 
