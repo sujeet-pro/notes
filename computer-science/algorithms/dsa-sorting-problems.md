@@ -9,6 +9,8 @@ tags: ["computer-science", "algorithms"]
 
 Two kinds of practice here: writing the simple sorts by hand, and solving problems where sorting (or half of a sort) is the key step.
 
+Merge sort, quicksort, heap sort and the hybrids that runtimes ship are in the [sorting algorithms guide](./sorting-algorithms-guide.md).
+
 ## What to compare
 
 | Feature | Question it answers |
