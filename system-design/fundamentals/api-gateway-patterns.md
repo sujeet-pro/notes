@@ -95,7 +95,7 @@ Gateways decouple client-facing URLs from backend service topology. Clients call
 **Header-based routing**:
 
 ```text
-Stripe-Version: 2026-01-28.clover → service-v2026-01-28
+Stripe-Version: 2026-03-25.dahlia → service-v2026-03-25
 X-Client-Type: mobile      → mobile-optimized-backend
 X-Tenant-ID: acme          → tenant-acme-cluster
 ```
@@ -448,7 +448,7 @@ or the simpler:
 
 ```text
 GET /users
-Stripe-Version: 2026-01-28.clover
+Stripe-Version: 2026-03-25.dahlia
 ```
 
 Pros: clean URLs, flexible versioning schemes, RESTful. Cons: invisible to a casual `curl`, harder to reason about in CDN configs and logs.
