@@ -211,7 +211,7 @@ Hashed filenames solve asset caching, not HTML caching. If cached HTML still poi
 
 For paid or private content, the edge verifies a short-lived signature before serving from cache or fetching from the origin.
 
-- **CloudFront** verifies RSA 2048 or ECDSA P-256 signatures against keys in trusted key groups ([docs](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-signed-urls.html)). The signature hash is SHA-1.
+- **CloudFront** verifies RSA 2048 or ECDSA P-256 signatures against keys in trusted key groups ([docs](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-signed-urls.html)). The signature hash is SHA-1 by default; add `Hash-Algorithm=SHA256` to use SHA-256.
 - CloudFront does not require a signature on `OPTIONS` requests, so never return protected content to one.
 - CloudFront strips its own signing parameters before forwarding, so they do not fragment its cache. With a home-made token scheme or another CDN, remove the token from the cache key yourself, **after** verifying it.
 - For sessions that fetch many objects, such as video, signed cookies with content-addressed segment URLs keep one cache entry per segment.
