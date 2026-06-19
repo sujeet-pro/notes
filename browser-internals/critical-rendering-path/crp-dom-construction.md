@@ -432,7 +432,7 @@ Adding `async` to a module script makes it execute immediately when ready, like 
 ### Modulepreload
 
 > [!NOTE]
-> `<link rel="modulepreload">` reached [Baseline](https://web-platform-dx.github.io/web-features-explorer/features/modulepreload/) (newly available) on 2023-09-18: Chrome 66 (2018), Firefox 115 (2023), Safari 17 (2023).
+> `<link rel="modulepreload">` reached [Baseline](https://web-platform-dx.github.io/web-features-explorer/features/modulepreload/) (newly available) on 2023-09-18 and became widely available in March 2026 — Chrome 66 (2018), Firefox 115 (2023), Safari 17 (2023).
 
 `<link rel="modulepreload">` fetches an ES module and gets it ready to execute:
 
