@@ -181,9 +181,9 @@ Baggage is transport, not storage. It does not appear in any backend unless you 
 
 ### Span events or structured logs
 
-A span event is a timestamped annotation stored inside a span. It overlaps with a log record, and either can carry the same information.
+A span event is a timestamped annotation stored inside a span. It overlaps with a log record, and OpenTelemetry has now picked a side: in March 2026 it announced that it is [deprecating the Span Event API](https://opentelemetry.io/blog/2026/deprecating-span-events/). New code should emit events through the Logs API, correlated with the active span; existing span-event data and trace views keep working.
 
-The choice between them is a trade-off. A span event travels with its span, so it costs no separate ingestion and disappears when the trace is sampled out. A log record survives trace sampling and can be searched and routed by the log pipeline, at a higher cost per event. For low-value breadcrumbs (`cache.miss`, `retry.attempt`), span events are the cheap option.
+The trade-off behind the two is still worth knowing. A span event travels with its span, so it costs no separate ingestion and disappears when the trace is sampled out. A log record survives trace sampling and can be searched and routed by the log pipeline, at a higher cost per event. For low-value breadcrumbs (`cache.miss`, `retry.attempt`), emit log-based events and sample them along with their trace.
 
 ## Structured logging
 
@@ -413,6 +413,10 @@ What to look for:
 - **Gaps**: time inside a parent that no child covers is either local work or something uninstrumented.
 - **Staircases**: sequential calls that could run in parallel, or an N+1 query.
 
+## Profiles, the fourth signal
+
+A trace can say that a span spent 125 ms somewhere. A continuous profile says which functions burned the CPU or allocated the memory. OpenTelemetry is adding profiles as a signal of its own: it [entered public alpha in March 2026](https://opentelemetry.io/blog/2026/profiles-alpha/), with an OTLP data format compatible with pprof, an eBPF-based profiler, and optional `trace_id` / `span_id` on samples to tie a profile to a span. The project's own advice is not to use an alpha signal for critical production workloads.
+
 ## The OpenTelemetry Collector
 
 The [Collector](https://opentelemetry.io/docs/collector/) is a separate process (sidecar, agent or gateway) between your applications and your backends. Batching, tail sampling, redaction and fan-out happen there, which keeps the in-process SDK cheap.
@@ -556,7 +560,7 @@ An exemplar is a trace reference attached to a metric sample. Exemplars are part
 http_request_duration_seconds_bucket{le="0.5"} 1234 # {trace_id="abc123",span_id="def456"} 0.32 1700000000.000
 ```
 
-That `# { ... } value timestamp` suffix on a bucket sample is a reference to a specific trace. Grafana and similar tools turn it into a click from a latency histogram to a trace whose duration landed in that bucket. [OpenMetrics 1.0](https://prometheus.io/docs/specs/om/open_metrics_spec/#exemplars) caps the exemplar `LabelSet` at **128 UTF-8 code points** total (label names + values, excluding separators) — enough for `trace_id` + `span_id` and not much else.
+That `# { ... } value timestamp` suffix on a bucket sample is a reference to a specific trace. Grafana and similar tools turn it into a click from a latency histogram to a trace whose duration landed in that bucket. [OpenMetrics 1.0](https://prometheus.io/docs/specs/om/open_metrics_spec/#exemplars) caps the exemplar `LabelSet` at **128 UTF-8 code points** total (label names + values, excluding separators) — enough for `trace_id` + `span_id` and not much else. The [experimental OpenMetrics 2.0](https://prometheus.io/docs/specs/om/open_metrics_spec_2_0/) draft removes the hard 128 cap in favor of soft guidance, but most current Prometheus / OTel exposers still enforce the 1.0 limit, so keep exemplar labels minimal in practice.
 
 ## Dashboards and alerts
 
@@ -580,7 +584,7 @@ Alert on symptoms, not causes:
 - **Good**: Error rate > 1% for 5 minutes (user impact)
 - **Bad**: CPU > 80% (might be normal, might not affect users)
 
-For SLO-based paging, use multi-window burn-rate alerts.
+For SLO-based paging, use multi-window burn-rate alerts. The reasoning is covered in [SLOs, SLIs, and error budgets](./slos-slis-error-budgets.md).
 
 ```yaml
 # Alert when burning error budget too fast (99.9% SLO, 30-day window)
@@ -650,4 +654,6 @@ The cost ordering (metrics, then traces, then logs) gives the rule of thumb: ins
 - [Dapper, a Large-Scale Distributed Systems Tracing Infrastructure (Sigelman et al., 2010)](https://research.google/pubs/dapper-a-large-scale-distributed-systems-tracing-infrastructure/) — The original paper that defined trace, span, parent-id, and the low-overhead sampling model.
 - [OpenTelemetry Collector](https://opentelemetry.io/docs/collector/) — Receivers / processors / exporters architecture and deployment patterns (agent + gateway).
 - [Prometheus: Native histograms](https://prometheus.io/docs/specs/native_histograms/) — Data model, configuration and stability.
+- [OpenTelemetry Profiles enters public alpha](https://opentelemetry.io/blog/2026/profiles-alpha/) — Scope and status of the profiling signal.
+- [OpenTelemetry: Deprecating Span Events API](https://opentelemetry.io/blog/2026/deprecating-span-events/) — Why new events should be emitted as log records.
 - [OpenMetrics 1.0 — full specification](https://prometheus.io/docs/specs/om/open_metrics_spec/) — Wire format, type system, exemplar rules.
