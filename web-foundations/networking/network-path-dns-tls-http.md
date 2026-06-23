@@ -208,7 +208,7 @@ Defences, mostly from [RFC 8470](https://www.rfc-editor.org/rfc/rfc8470):
 | **Certificate Transparency** ([RFC 6962](https://www.rfc-editor.org/rfc/rfc6962)) | Append-only public logs and signed certificate timestamps make mis-issued certificates visible; version 2 is [RFC 9162](https://www.rfc-editor.org/rfc/rfc9162) (Experimental) | Detects rather than prevents, and logging may lag by up to the maximum merge delay; watch the logs (crt.sh, Cert Spotter) |
 | **CAA** ([RFC 8659](https://www.rfc-editor.org/rfc/rfc8659)) | Limits which authorities may issue | Affects future issuance only; revokes nothing |
 | **OCSP** ([RFC 6960](https://www.rfc-editor.org/rfc/rfc6960)) | Checks revocation, optionally stapled into the handshake ([RFC 6066](https://www.rfc-editor.org/rfc/rfc6066)) | Browsers generally carry on if the check fails, which an attacker can arrange |
-| **Encrypted ClientHello** ([IETF draft](https://datatracker.ietf.org/doc/draft-ietf-tls-esni/)) | Encrypts the real `ClientHello` with [HPKE](https://www.rfc-editor.org/rfc/rfc9180), using a key published in the `HTTPS` record | Needs encrypted DNS, and many sites behind the same front to hide among |
+| **Encrypted ClientHello** ([RFC 9849](https://www.rfc-editor.org/rfc/rfc9849)) | Encrypts the real `ClientHello` with [HPKE](https://www.rfc-editor.org/rfc/rfc9180), using a key published in the `HTTPS` record | Needs encrypted DNS, and many sites behind the same front to hide among |
 
 Let's Encrypt [shut down its OCSP responders](https://letsencrypt.org/2025/08/06/ocsp-service-has-reached-end-of-life) in August 2025; rely on short certificate lifetimes and automated renewal.
 
