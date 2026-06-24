@@ -6,7 +6,7 @@ tags: [browser, rendering, performance, dom, css]
 ---
 # Critical Rendering Path: Paint Stage
 
-The Paint stage records drawing instructions into display lists — it does not produce pixels. Following [Prepaint](crp-prepaint.md) (property tree construction and invalidation), Paint walks the layout tree and emits a sequence of low-level graphics commands packed into a **Paint Artifact**. Still on the main thread, Layerize maps the artifact's paint chunks onto `cc::Layer` objects; Commit then hands the result to the compositor, where Rasterize finally turns the recorded commands into pixels.
+The Paint stage records drawing instructions into display lists — it does not produce pixels. Following [Prepaint](crp-prepaint.md) (property tree construction and invalidation), Paint walks the layout tree and emits a sequence of low-level graphics commands packed into a **Paint Artifact**. Still on the main thread, [Layerize](crp-layerize.md) maps the artifact's paint chunks onto `cc::Layer` objects; [Commit](crp-commit.md) then hands the result to the compositor, where [Rasterize](crp-raster.md) finally turns the recorded commands into pixels.
 
 ```mermaid
 %% Diagram: Paint Stage Pipeline Position
@@ -131,7 +131,7 @@ This is the conceptual form used by the RenderingNG documentation. Blink's C++ `
 
 Property tree ids come from [Prepaint](crp-prepaint.md), which walks the layout tree once and assigns each `LayoutObject` to a node in each of the four trees. A new chunk starts whenever any of those four ids changes between consecutive display items.
 
-Chunks exist because layerization, which runs after paint and before Commit, needs to know which display items can share a `cc::Layer` without changing visual output. Two items with different transform nodes cannot be merged into the same layer without breaking transforms; chunks make that constraint explicit at the data-structure level.
+Chunks exist because layerization, which runs after paint and before [Commit](crp-commit.md), needs to know which display items can share a `cc::Layer` without changing visual output. Two items with different transform nodes cannot be merged into the same layer without breaking transforms; chunks make that constraint explicit at the data-structure level.
 
 A `ForeignLayerDisplayItem` also gets a chunk to itself. Each chunk has an id derived from a display item id (client and type), which is how it is matched against the previous frame during raster invalidation.[^platform-paint] Layerization later consolidates compatible chunks into a smaller number of `cc::Layer` objects.
 
@@ -264,7 +264,7 @@ The result was years of accreted heuristics, fragile invariants, and code that w
 Style → Layout → Prepaint → Paint → Layerize → Commit → Raster → Composite → Draw
 ```
 
-Paint produces a clean artifact, Layerize groups its paint chunks into `cc::Layer` objects against an explicit set of compositing reasons, and Commit hands the result to the compositor thread.[^renderingng-arch]
+Paint produces a clean artifact, [Layerize](crp-layerize.md) groups its paint chunks into `cc::Layer` objects against an explicit set of compositing reasons, and [Commit](crp-commit.md) hands the result to the compositor thread.[^renderingng-arch]
 
 > [!NOTE]
 > The stage order above is the one current Chromium code runs: layerization (`PaintArtifactCompositor`) happens in Blink on the main thread, at the end of the paint lifecycle and before the `cc` commit. The RenderingNG documentation lists commit before layerize.
@@ -490,7 +490,7 @@ Use this as the operating manual for paint cost on a real codebase:
 ## Series navigation
 
 - Previous: [CRP: Prepaint](crp-prepaint.md)
-- Next: Layerize, Commit, Rasterize, Composite and Draw.
+- Next: [CRP: Layerize](crp-layerize.md), then [CRP: Commit](crp-commit.md), [CRP: Rasterize](crp-raster.md), [CRP: Composite](crp-composit.md), [CRP: Draw](crp-draw.md).
 
 ## References
 
