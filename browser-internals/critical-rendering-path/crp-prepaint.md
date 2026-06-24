@@ -49,7 +49,7 @@ Prepaint does two independent jobs in one tree walk[^paint-readme]:
 1. **Build property trees.** `PaintPropertyTreeBuilder` constructs four sparse trees — transform, clip, effect, scroll — where each node represents a CSS property that creates a new coordinate space, clip region, or visual effect. Every `FragmentData` ends up holding a `PropertyTreeState`: a 4-tuple `(transform, clip, effect, scroll)` of pointers to its nearest ancestor nodes in each tree[^renderingng-data].
 2. **Compute paint invalidation.** `PaintInvalidator` compares each visited object's current visual state against the cached state, marking any `DisplayItemClient` that needs to be re-recorded by the Paint stage[^paint-readme].
 
-The [Layout](crp-layout.md) stage already produced a `LayoutObject` tree and an immutable Fragment Tree of resolved geometry. The Paint stage cannot start until property trees exist (because every paint chunk is grouped by `PropertyTreeState`) and until it knows which display items are stale. Prepaint sits in that gap.
+The [Layout](crp-layout.md) stage already produced a `LayoutObject` tree and an immutable Fragment Tree of resolved geometry. The [Paint](crp-paint.md) stage cannot start until property trees exist (because every paint chunk is grouped by `PropertyTreeState`) and until it knows which display items are stale. Prepaint sits in that gap.
 
 | Stage         | Reads                                                | Writes                                       | Does **not** do                                         |
 | :------------ | :--------------------------------------------------- | :------------------------------------------- | :------------------------------------------------------ |
@@ -199,7 +199,7 @@ Each entry points at the nearest ancestor node in the corresponding tree[^render
 
 Multi-column and paginated layouts complicate this slightly: a single `LayoutObject` can have multiple `FragmentData` instances (one per column), and each fragment gets its own `PropertyTreeState`[^paint-readme].
 
-This tuple is also what the Paint stage uses to group display items into **paint chunks** — the unit at which the compositor decides what becomes a `cc::Layer`[^paint-readme].
+This tuple is also what the [Paint](crp-paint.md) stage uses to group display items into **paint chunks** — the unit at which the compositor decides what becomes a `cc::Layer`[^paint-readme].
 
 ## PrePaintTreeWalk
 
@@ -277,7 +277,7 @@ The shortcut is one half of why CSS animations on `transform` and `opacity` are 
 
 ## Paint invalidation
 
-The second output of Prepaint is the set of dirty display item clients that the Paint stage will re-record. `PaintInvalidator` compares, for each visited `LayoutObject`, the current vs. cached versions of[^paint-readme]:
+The second output of Prepaint is the set of dirty display item clients that the [Paint](crp-paint.md) stage will re-record. `PaintInvalidator` compares, for each visited `LayoutObject`, the current vs. cached versions of[^paint-readme]:
 
 - computed style,
 - geometry (paint offset, visual rect),
@@ -405,6 +405,11 @@ Practical levers:
 - The dirty-bit system plus isolation boundaries is what keeps Prepaint cheap on real-world pages. `contain: paint` is your strongest lever for isolating widget subtrees.
 - The quick-update path makes `transform` and `opacity` the only animation properties that consistently stay on the compositor thread. Design animations around that.
 - Off-main-thread scrolling is a property of the scroll tree, not magic. Non-passive wheel/touch handlers throw it away.
+
+## Next in the series
+
+- [Critical Rendering Path: Paint](crp-paint.md): display-item recording and paint chunks, which consume Prepaint's outputs.
+- [Critical Rendering Path: Compositing](crp-composit.md): how `cc` mutates the property trees off the main thread to scroll and animate.
 
 ## References
 
