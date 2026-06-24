@@ -115,7 +115,7 @@ The render phase computes *what* will change. It is asynchronous and may pause m
 
 ```javascript title="work-loop-concept.js" collapse={1-2}
 // Conceptual work loop. Real source lives in ReactFiberWorkLoop.js
-// in the facebook/react repo; the 5 ms budget is the `frameYieldMs`
+// in the react/react repo (formerly facebook/react); the 5 ms budget is the `frameYieldMs`
 // constant in packages/scheduler/src/forks/Scheduler.js.
 function workLoopConcurrent() {
   while (workInProgress !== null && !shouldYield()) {
@@ -357,7 +357,7 @@ The mechanism, in three steps:
 
 #### React 19 changed sibling render behavior
 
-In React 18, when a component suspended, React kept rendering its siblings before committing the fallback — so fetch-on-render siblings naturally fanned out. The React 19 release candidate [stopped rendering those siblings](https://github.com/facebook/react/issues/29898) so fallbacks could show sooner, which turned React Query / TanStack Suspense patterns into waterfalls. After community pushback ([TkDodo's three-act write-up](https://tkdodo.eu/blog/react-19-and-suspense-a-drama-in-3-acts) covers that episode), stable React 19 shipped **pre-warming**: React [commits the nearest fallback immediately, then schedules another render of the suspended siblings](https://react.dev/blog/2024/04/25/react-19-upgrade-guide#improvements-to-suspense) so their lazy requests still start while the tree is suspended ([React team explanation](https://github.com/facebook/react/issues/29898#issuecomment-2477449973)).
+In React 18, when a component suspended, React kept rendering its siblings before committing the fallback — so fetch-on-render siblings naturally fanned out. The React 19 release candidate [stopped rendering those siblings](https://github.com/react/react/issues/29898) so fallbacks could show sooner, which turned React Query / TanStack Suspense patterns into waterfalls. After community pushback ([TkDodo's three-act write-up](https://tkdodo.eu/blog/react-19-and-suspense-a-drama-in-3-acts) covers that episode), stable React 19 shipped **pre-warming**: React [commits the nearest fallback immediately, then schedules another render of the suspended siblings](https://react.dev/blog/2024/04/25/react-19-upgrade-guide#improvements-to-suspense) so their lazy requests still start while the tree is suspended ([React team explanation](https://github.com/react/react/issues/29898#issuecomment-2477449973)).
 
 Pre-warming has limits: it does not apply when a component suspends during hydration, and it cannot parallelize sequential requests inside one component or down a parent → child chain. Two practices still help:
 
@@ -750,7 +750,7 @@ The footguns that bite in production are not in the happy path of any of these m
 - [React Fiber Architecture](https://github.com/acdlite/react-fiber-architecture) — Andrew Clark's design doc
 - [React 16: A look inside the rewrite](https://engineering.fb.com/2017/09/26/web/react-16-a-look-inside-an-api-compatible-rewrite-of-our-frontend-ui-library/) — Meta engineering post-mortem of the Fiber rewrite
 - [New Suspense SSR architecture](https://github.com/reactwg/react-18/discussions/37) — original React 18 working-group post
-- [React 19 Suspense sibling behavior](https://github.com/facebook/react/issues/29898) — issue and the React team's pre-warming update
+- [React 19 Suspense sibling behavior](https://github.com/react/react/issues/29898) — issue and the React team's pre-warming update
 
 ### Implementation deep-dives
 
