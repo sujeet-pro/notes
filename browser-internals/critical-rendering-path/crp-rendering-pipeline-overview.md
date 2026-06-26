@@ -6,7 +6,7 @@ tags: [browser, rendering, performance, dom, css]
 ---
 # Critical Rendering Path: Rendering Pipeline Overview
 
-The browser turns HTML, CSS and JavaScript into pixels through a fixed sequence of stages. Chromium's current design, [**RenderingNG**](https://developer.chrome.com/docs/chromium/renderingng), spreads them across the renderer's main thread, its compositor thread and a separate Viz process, so that scrolling and some animations stay smooth while the main thread is busy. This note is the map for the Critical Rendering Path series; the early stages link to their own deep dives.
+The browser turns HTML, CSS and JavaScript into pixels through a fixed sequence of stages. Chromium's current design, [**RenderingNG**](https://developer.chrome.com/docs/chromium/renderingng), spreads them across the renderer's main thread, its compositor thread and a separate Viz process, so that scrolling and some animations stay smooth while the main thread is busy. This note is the map for the Critical Rendering Path series; each stage links to its own deep dive.
 
 ```mermaid
 %% Diagram: RenderingNG end-to-end pipeline with thread/process lanes
@@ -138,7 +138,7 @@ Two mechanics keep Style fast:
 - **Dirty bits**: only nodes whose style invalidation rules matched are recalculated, so the cost is O(dirty nodes) instead of O(all nodes).
 - **Containment**: `contain` limits how far a change can spread. That matters because some changes travel a long way: a new `font-size` on a parent affects every descendant sized in `em` or `%`, and [container queries](https://drafts.csswg.org/css-contain-3/) add a dependency where a container's size change restyles its descendants.
 
-
+See [Style Recalculation](crp-style-recalculation.md) for the invalidator, the Bloom-filter selector matcher, and the rule index.
 
 ### 3. Layout
 
@@ -203,7 +203,7 @@ flowchart LR
 
 *Property trees replace the legacy monolithic layer tree. The compositor can update a transform or opacity by mutating one tree node instead of walking the full layer hierarchy.*
 
-This is the structural change that makes compositor-only animation possible. In the legacy monolithic layer tree, updating any visual property required walking the layer hierarchy — O(layers). With property trees, the compositor mutates a single node and the existing layer-list references pick it up — close to O(1) for the common case.
+This is the structural change that makes compositor-only animation possible. In the legacy monolithic layer tree, updating any visual property required walking the layer hierarchy — O(layers). With property trees, the compositor mutates a single node and the existing layer-list references pick it up — close to O(1) for the common case. See [Pre-paint](crp-prepaint.md).
 
 ### 5. Scroll
 
@@ -218,21 +218,21 @@ Paint does not decide what gets its own composited layer. Since CompositeAfterPa
 > [!CAUTION]
 > Promoting too many elements to their own layer (e.g. blanket `will-change: transform`) consumes GPU memory and can degrade the very animations it was meant to accelerate. Use it surgically.
 
-
+Detail in [Paint](crp-paint.md).
 
 ### 7. Layerize
 
-Layerize breaks display lists into a composited layer list, ready for independent rasterization and animation. In current Chromium code the grouping is done by `PaintArtifactCompositor` in Blink on the main thread, before the `cc` commit; the RenderingNG stage list places it after commit. Compatible content is merged, so that not every paint chunk costs a layer and its memory.
+Layerize breaks display lists into a composited layer list, ready for independent rasterization and animation. In current Chromium code the grouping is done by `PaintArtifactCompositor` in Blink on the main thread, before the `cc` commit; the RenderingNG stage list places it after commit. Compatible content is merged, so that not every paint chunk costs a layer and its memory. See [Layerize](crp-layerize.md).
 
 ### 8. Commit
 
 Commit copies the layer list, property trees, and display lists to the compositor thread.
 
-- **Mostly non-blocking handoff**: historically the main thread blocked for the whole copy. Since Chrome 122, [Non-Blocking Commit](https://chromium-review.googlesource.com/c/chromium/src/+/5177282) is on by default: the commit state is snapshotted and the main thread usually keeps running, waiting only in specific cases, such as when the frame carries the response to an input or when it needs to write data the in-flight commit is still reading.
+- **Mostly non-blocking handoff**: historically the main thread blocked for the whole copy. Since Chrome 122, [Non-Blocking Commit](https://chromium-review.googlesource.com/c/chromium/src/+/5177282) is on by default: the commit state is snapshotted and the main thread usually keeps running, waiting only in specific cases, such as when the frame carries the response to an input or when it needs to write data the in-flight commit is still reading. See [when the main thread still waits](crp-commit.md#when-the-main-thread-still-waits).
 - **Atomic per-frame**: all changes in one frame commit together so the compositor never sees a partially updated state.
 - **Frame boundary**: the compositor can process this frame while the main thread works on the next one — the natural pipelining boundary.
 
-
+Deep dive: [Commit](crp-commit.md).
 
 ## Stages 9–10: the compositor
 
@@ -246,13 +246,13 @@ Raster turns display lists into bitmapped GPU texture tiles. Image decode and pa
 - **Image decode** is the most expensive raster sub-step. It runs as separate decode tasks on the raster worker threads, with separate caches for software and GPU paths (`SoftwareImageDecodeCache`, `GpuImageDecodeCache`).
 
 > [!NOTE]
-> Because of context locks, GPU raster runs on one worker thread at a time, although image decoding can proceed in parallel on others. One of the goals of Skia Graphite is to move more of that preparation onto multiple threads.
+> Because of context locks, GPU raster runs on one worker thread at a time, although image decoding can proceed in parallel on others. One of the goals of [Skia Graphite](crp-raster.md) is to move more of that preparation onto multiple threads.
 
-
+Detail in [Raster](crp-raster.md).
 
 ### 10. Activate
 
-The compositor side works with **three trees** in service of multi-buffering (the first is the main-thread layer tree that each Commit reads from; `cc` also keeps a recycle tree that caches the last pending tree):
+The compositor side works with **three trees** in service of multi-buffering (the first is the main-thread layer tree that each Commit reads from; `cc` also keeps a recycle tree that caches the last pending tree, see [Raster](crp-raster.md)):
 
 | Tree    | Role                                                       |
 | ------- | ---------------------------------------------------------- |
@@ -302,7 +302,7 @@ Viz's [display compositor thread](https://developer.chrome.com/docs/chromium/ren
 
 ### 12. Draw
 
-The Viz GPU main thread issues the actual GL/Vulkan/Metal commands via `DirectRenderer`. Drawing is synchronized to the display refresh rate (60 Hz, 90 Hz, 120 Hz, 144 Hz) via VSync to avoid tearing. Viz runs in a dedicated process so a GPU driver crash doesn't take down the whole browser.
+The Viz GPU main thread issues the actual GL/Vulkan/Metal commands via `DirectRenderer`. Drawing is synchronized to the display refresh rate (60 Hz, 90 Hz, 120 Hz, 144 Hz) via VSync to avoid tearing. Viz runs in a dedicated process so a GPU driver crash doesn't take down the whole browser. See [Draw](crp-draw.md).
 
 ## Frame scheduling: how the 12 stages get sequenced
 
@@ -434,7 +434,15 @@ The rest of the series, in pipeline order:
 
 1. [DOM Construction](crp-dom-construction.md)
 2. [CSSOM Construction](crp-cssom-construction.md)
-3. [Layout](crp-layout.md)
+3. [Style Recalculation](crp-style-recalculation.md)
+4. [Layout](crp-layout.md)
+5. [Pre-paint](crp-prepaint.md)
+6. [Paint](crp-paint.md)
+7. [Layerize](crp-layerize.md)
+8. [Commit](crp-commit.md)
+9. [Raster](crp-raster.md)
+10. [Composite](crp-composit.md)
+11. [Draw](crp-draw.md)
 
 ## References
 
