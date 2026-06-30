@@ -155,7 +155,7 @@ flowchart LR
 | Load balancer          | Service errors, timeouts, unreachable backends | DNS, CDN and network problems      |
 | Inside the service     | Application errors and processing time        | Requests that never arrived         |
 
-Most teams start at the load balancer or in the service, because it is cheap, and add Real User Monitoring (RUM) for critical journeys once there is a baseline. RUM needs client instrumentation, reliable beacon delivery and bot filtering before you can trust it.
+Most teams start at the load balancer or in the service, because it is cheap, and add Real User Monitoring (RUM) for critical journeys once there is a baseline. RUM needs client instrumentation, reliable beacon delivery and bot filtering before you can trust it; see [client performance monitoring](./performance-monitoring-client.md).
 
 ## Defining SLOs
 
