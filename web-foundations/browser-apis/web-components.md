@@ -70,7 +70,7 @@ Two details trip up even experienced teams:
 
 ### Autonomous vs customized built-ins
 
-Most examples use **autonomous** custom elements (`extends HTMLElement`). The platform also supports **customized built-ins** (`extends HTMLButtonElement`, etc.), which use `customElements.define(..., { extends: "button" })` and the `is=""` attribute. Cross-engine support is uneven and unlikely to converge soon: Chromium and Firefox implement them, but [WebKit opposes them](https://github.com/WebKit/standards-positions/issues/97). There is no signal that Safari will ship `is=""`. Design systems therefore default to autonomous custom elements, and scoped registries (below) refuse `extends` entirely.
+Most examples use **autonomous** custom elements (`extends HTMLElement`). The platform also supports **customized built-ins** (`extends HTMLButtonElement`, etc.), which use `customElements.define(..., { extends: "button" })` and the `is=""` attribute. Cross-engine support is uneven and unlikely to converge soon: Chromium and Firefox implement them, but [WebKit opposes them](https://github.com/WebKit/standards-positions/issues/97). An alternative, [platform-provided behaviors](https://github.com/WebKit/standards-positions/issues/642), has been proposed, but there is no signal that Safari will ship `is=""`. Design systems therefore default to autonomous custom elements, and scoped registries (below) refuse `extends` entirely.
 
 ## Shadow DOM: open, closed, and what “encapsulation” means
 
