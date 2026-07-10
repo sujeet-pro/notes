@@ -518,7 +518,7 @@ Maglev runs on commodity Linux servers, [announces VIPs to the upstream router o
 
 ### Cloudflare: anycast at the edge, Unimog inside the DC
 
-Cloudflare announces the same anycast prefixes from hundreds of cities so the Internet's BGP routing delivers each user to the nearest PoP. Inside each PoP, [Unimog](https://blog.cloudflare.com/unimog-cloudflares-edge-load-balancer/) — an XDP/eBPF L4 load balancer — distributes packets across servers using a forwarding table that its control plane generates (adjusting it to server load) and broadcasts to every node, with daisy chaining to keep established connections on their original server. Facebook's [Katran](https://engineering.fb.com/2018/05/22/open-source/open-sourcing-katran-a-scalable-network-load-balancer/) follows the same pattern: BGP-announced VIPs, ECMP from the upstream router, an XDP program in the kernel that hashes the 5-tuple with an extended Maglev hash, backed by per-CPU LRU caches for warm flows.
+Cloudflare announces the same anycast prefixes from **330+ cities** ([blog.cloudflare.com/500-tbps-of-capacity](https://blog.cloudflare.com/500-tbps-of-capacity/)) so the Internet's BGP routing delivers each user to the nearest PoP. Inside each PoP, [Unimog](https://blog.cloudflare.com/unimog-cloudflares-edge-load-balancer/) — an XDP/eBPF L4 load balancer — distributes packets across servers using a forwarding table that its control plane generates (adjusting it to server load) and broadcasts to every node, with daisy chaining to keep established connections on their original server. Facebook's [Katran](https://engineering.fb.com/2018/05/22/open-source/open-sourcing-katran-a-scalable-network-load-balancer/) follows the same pattern: BGP-announced VIPs, ECMP from the upstream router, an XDP program in the kernel that hashes the 5-tuple with an extended Maglev hash, backed by per-CPU LRU caches for warm flows.
 
 ```mermaid
 %% Diagram: Anycast + ECMP — same VIP advertised from many sites; routers spread flows by 5-tuple
@@ -529,7 +529,7 @@ flowchart TB
         direction LR
         U1["User in EU"]
         U2["User in US"]
-        Udots["…(hundreds of PoPs)"]
+        Udots["…(330+ PoPs total)"]
     end
 
     subgraph PoP_EU["PoP — Frankfurt"]
