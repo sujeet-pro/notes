@@ -245,7 +245,7 @@ Cache tags are not part of HTTP. Each vendor has its own header, limits and API.
 
 | Provider | Tag header and limits | Soft purge | Speed and limits |
 | --- | --- | --- | --- |
-| **Amazon CloudFront** | No cache tags: invalidate by path or wildcard | No: invalidation evicts | 1,000 free paths a month, then $0.005 each |
+| **Amazon CloudFront** | Header named in `CacheTagConfig`; 50 tags per object, 256 characters each, case-insensitive | No: invalidation evicts | 1,000 free paths or tags a month, then $0.005 each |
 | **Cloudflare** | `Cache-Tag`, comma-separated, case-insensitive | No: purge evicts | Seconds |
 | **Fastly** | `Surrogate-Key`, space-separated; 1,024 B per key, 16,384 B in total | Yes: `Fastly-Soft-Purge: 1` | About 150 ms |
 | **Akamai** | `Edge-Cache-Tag`, comma-separated, case-sensitive; 128 tags of up to 128 characters, 8,192 B header by default | Yes: Fast Purge `Invalidate` (as opposed to `Delete`) | Seconds to minutes; token-bucket limits, listed below |
@@ -255,6 +255,7 @@ Cache tags are not part of HTTP. Each vendor has its own header, limits and API.
 - **Akamai** limits are per account and per object type ([rate limiting](https://techdocs.akamai.com/purge-cache/reference/rate-limiting.md)): URLs have a bucket of 10,000 refilling at 12,000 a minute, CP codes 300 at 30 a minute, cache tags 5,000 at 500 a minute. A request holds one object type and at most 50 KB.
 - **CloudFront** counts a wildcard path as a single path for billing ([pricing of invalidation](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/PayingForInvalidation.html)).
 - **Google Media CDN** is a separate product with its own limit of [10 invalidations a minute per `EdgeCacheService`](https://docs.cloud.google.com/media-cdn/quotas).
+- **CloudFront** tag invalidation is opt-in: name the header in `CacheTagConfig`, then pass `#tag` items to `CreateInvalidation` ([docs](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/invalidation-by-tags.html)).
 
 ### How a purge travels
 
