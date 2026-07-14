@@ -1635,7 +1635,7 @@ The adapters are thin SDK wrappers. What differs between providers:
 | Azure Blob | `@azure/storage-blob` | Content type goes in `blobHTTPHeaders`; generating a SAS URL needs a shared-key credential |
 | S3-compatible, on-premise | S3 SDK with a custom endpoint, or `minio` | Lifecycle and tiering support varies by product |
 
-For on-premise or local setups, check that the S3-compatible store you choose is still maintained.
+The community [MinIO server repository](https://github.com/minio/minio) was archived in April 2026. For new on-premise or local setups, choose a maintained S3-compatible store; [Silo](https://github.com/pgsty/silo) is a community fork that keeps the MinIO protocol and data format.
 
 ## Cost and storage lifecycle
 
