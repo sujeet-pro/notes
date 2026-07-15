@@ -531,6 +531,8 @@ The wins are dramatic for **frequent small updates**: a delta between two builds
 
 Browser support: Chrome 130+ and Edge 130+; not Firefox or Safari.
 
+Cloudflare offers a [beta passthrough mode on all plans](https://developers.cloudflare.com/speed/optimization/content/shared-dictionaries/): the origin manages the dictionaries and the edge caches and serves the dictionary-encoded responses.
+
 > [!NOTE]
 > Dictionary scope is **same-origin only** — that is the BREACH/CRIME mitigation. Treat it as an optimization for your own asset bundles, not as a way to share dictionaries across third parties.
 
@@ -941,6 +943,7 @@ A bundle-size budget enforced in CI is the cheapest way to keep the JS work in [
 - [Cloudflare: State of the post-quantum Internet 2025](https://blog.cloudflare.com/pq-2025/)
 - [Cloudflare 2025 Year in Review](https://blog.cloudflare.com/radar-2025-year-in-review/)
 - [Cloudflare: Early Hints](https://blog.cloudflare.com/early-hints/)
+- [Cloudflare: Shared Dictionaries](https://blog.cloudflare.com/shared-dictionaries/)
 
 **Industry references and benchmarks**
 
