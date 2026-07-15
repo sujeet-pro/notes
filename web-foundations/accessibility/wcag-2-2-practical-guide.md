@@ -536,12 +536,15 @@ Accessibility law in the US and EU has moved from guidance to enforcement. This 
 
 ### United States
 
-**ADA Title II (state and local government).** The DOJ's [April 2024 final rule](https://www.ada.gov/resources/2024-03-08-web-rule/) adopts WCAG 2.1 Level AA, with these compliance dates:
+**ADA Title II (state and local government).** The DOJ's [April 2024 final rule](https://www.ada.gov/resources/2024-03-08-web-rule/) adopts WCAG 2.1 Level AA. The compliance dates were extended by an [interim final rule published 20 April 2026](https://www.federalregister.gov/documents/2026/04/20/2026-07663/extension-of-compliance-dates-for-nondiscrimination-on-the-basis-of-disability-accessibility-of-web) (FR Doc. 2026-07663):
 
-| Entity                                              | Compliance date   |
-| --------------------------------------------------- | ----------------- |
-| Public entities with population ≥ 50,000           | **24 April 2026** |
-| Public entities < 50,000 + special district govts. | **26 April 2027** |
+| Entity                                              | Original deadline | New deadline (after April 2026 IFR) |
+| --------------------------------------------------- | ----------------- | ----------------------------------- |
+| Public entities with population ≥ 50,000           | 24 April 2026     | **26 April 2027**                   |
+| Public entities < 50,000 + special district govts. | 26 April 2027     | **26 April 2028**                   |
+
+> [!IMPORTANT]
+> The extension is one year. The April 2026 interim final rule moved the dates; it did not change the technical standard, which is still WCAG 2.1 AA.
 
 **ADA Title III (private sector).** The regulations name no WCAG version. In practice, settlements and remediation plans commonly use WCAG 2.x AA as the yardstick. [Robles v. Domino's Pizza, 913 F.3d 898 (9th Cir. 2019)](https://cdn.ca9.uscourts.gov/datastore/opinions/2019/01/15/17-55504.pdf) held that Title III applies to a business's website and mobile app when they have a *nexus* to a physical place of public accommodation; the Supreme Court [denied cert](https://www.scotusblog.com/cases/case-files/dominos-pizza-llc-v-robles/) on 7 October 2019, leaving the Ninth Circuit's reading in place.
 
@@ -586,5 +589,6 @@ The technical standard is EN 301 549. [Version 3.2.1](https://www.etsi.org/deliv
 ### Legal
 
 - [DOJ ADA Title II web rule fact sheet](https://www.ada.gov/resources/2024-03-08-web-rule/).
+- [DOJ ADA Title II compliance date extension (April 2026)](https://www.federalregister.gov/documents/2026/04/20/2026-07663/extension-of-compliance-dates-for-nondiscrimination-on-the-basis-of-disability-accessibility-of-web).
 - [European Accessibility Act overview](https://commission.europa.eu/strategy-and-policy/policies/justice-and-fundamental-rights/disability/european-accessibility-act-eaa_en).
 - [Robles v. Domino's Pizza, 913 F.3d 898 (9th Cir. 2019)](https://cdn.ca9.uscourts.gov/datastore/opinions/2019/01/15/17-55504.pdf).
