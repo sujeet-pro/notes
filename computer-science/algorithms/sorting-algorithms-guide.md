@@ -482,6 +482,8 @@ On random data it behaves like merge sort; on partly sorted data it approaches O
 
 Since Python 3.11, CPython keeps the run detection and galloping but decides which runs to merge next with **Powersort**[^powersort], which gets close to an optimal merge order with a simpler invariant than Timsort's original stack rules.
 
+V8 made the same switch in version 14.9 (2026), [replacing its Timsort merge policy with Powersort](https://github.com/v8/v8/commit/8899b945f6).
+
 [^powersort]: [Munro and Wild, _Nearly-Optimal Mergesorts_](https://arxiv.org/abs/1805.04154); CPython's [listsort.txt](https://github.com/python/cpython/blob/main/Objects/listsort.txt) describes the adoption.
 
 ### Introsort
@@ -499,7 +501,7 @@ Orson Peters' pattern-defeating quicksort extends introsort: it detects sorted, 
 
 | Language   | Stable sort                  | Unstable sort                      | Notes                                                                                                             |
 | ---------- | ---------------------------- | ---------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| JavaScript | Tim Sort (V8 ≥ 7.0) | —                                  | Stability mandated by ES2019 ([V8 blog](https://v8.dev/features/stable-sort), MDN `Array.prototype.sort`)         |
+| JavaScript | Tim Sort (V8 ≥ 7.0); Powersort merge policy from V8 14.9 | —                                  | Stability mandated by ES2019 ([V8 blog](https://v8.dev/features/stable-sort), MDN `Array.prototype.sort`)         |
 | Python     | Tim Sort + Powersort merge   | —                                  | `list.sort()` / `sorted()`. Powersort merge policy adopted in CPython 3.11; runs and galloping inherited from Timsort |
 | Java       | Tim Sort (`Object[]`)        | Dual-Pivot Quicksort (primitives)  | Yaroslavskiy/Bentley/Bloch DPQS for primitives since JDK 7; Tim Sort for `Object[]`                               |
 | C++        | Merge Sort (`std::stable_sort`) | Introsort (`std::sort`)         | LLVM's libc++ adopted [BlockQuicksort partitioning](https://reviews.llvm.org/D122780) inside `std::sort` for arithmetic types in 2022 to recover branch-prediction performance |
@@ -570,6 +572,7 @@ If none of the special cases applies, call your language's sort. Reach for somet
 - [Engineering a Sort Function (Bentley & McIlroy, 1993)](https://cs.fit.edu/~pkc/classes/writing/samples/bentley93engineering.pdf) — origin of the median-of-three / ninther / 3-way-partition tooling that production sorts inherit
 - [V8: Stable `Array.prototype.sort`](https://v8.dev/features/stable-sort) — ECMAScript 2019 stability mandate
 - [V8: Getting things sorted](https://v8.dev/blog/array-sort) — V8 7.0 / Chrome 70 Tim Sort implementation
+- [V8 commit: TimSort → PowerSort](https://github.com/v8/v8/commit/8899b945f6) — the 2026 merge-policy switch (V8 14.9)
 - [Go 1.19 release notes](https://go.dev/doc/go1.19#sort) and [Go 1.21 `slices` package](https://go.dev/doc/go1.21#slices) — pdqsort adoption timeline
 - [pdqsort reference implementation](https://github.com/orlp/pdqsort)
 - [Rust 1.81 release notes](https://blog.rust-lang.org/2024/09/05/Rust-1.81.0/) and [Voultapher/sort-research-rs `driftsort` write-up](https://github.com/Voultapher/sort-research-rs/blob/main/writeup/driftsort_introduction/text.md) — driftsort + ipnsort replacing Timsort + pdqsort
