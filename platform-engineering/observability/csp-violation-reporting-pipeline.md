@@ -521,7 +521,7 @@ flowchart TD
 | ISP injection (HTTP only)               | `blocked-uri` from unfamiliar ad domains; impossible if the page itself is HTTPS                   | Surface — root cause is HTTP.   |
 
 > [!WARNING]
-> A CSP that allows `'unsafe-inline'` will **silently** miss scripts that an extension fetches in its background worker and inserts as inline elements. The reporting pipeline can only ever surface what CSP actually blocks — keep the policy strict (nonces, hashes, `'strict-dynamic'`) so the report stream is an honest signal.
+> A CSP that allows `'unsafe-inline'` will **silently** miss scripts that an extension fetches in its background worker and inserts as inline elements ([csp-bypass-verifier](https://github.com/patrick204nqh/csp-bypass-verifier) is a reproducible demo). The reporting pipeline can only ever surface what CSP actually blocks — keep the policy strict (nonces, hashes, `'strict-dynamic'`) so the report stream is an honest signal.
 
 ### 6.2 Surface what matters
 
@@ -625,7 +625,7 @@ These are planning estimates, not benchmarks. They assume an average payload of 
 
 ### 8.4 Snowflake ingestion
 
-- **Snowpipe Streaming** is the preferred path for Kafka-driven ingest. It writes rows through long-lived channels, avoiding the S3-stage round trip, with 5–10 seconds end-to-end latency on the high-performance architecture.
+- **Snowpipe Streaming** is the preferred path for Kafka-driven ingest. It writes rows through long-lived channels, avoiding the S3-stage round trip, with 5–10 seconds end-to-end latency on the high-performance architecture (also available off the shelf as the [Snowflake Connector for Kafka v4](https://docs.snowflake.com/en/user-guide/kafka-connector/index)).
   - Snowflake has given [advance notice](https://docs.snowflake.com/en/user-guide/snowpipe-streaming/snowpipe-streaming-classic-deprecation) that the Classic architecture will be deprecated, with an 18-month sunset starting from the formal announcement (which it planned for mid-2026); new pipelines should target the High-Performance architecture.
 - **File-based Snowpipe** still works for bulk replays and back-fills. Stage [100–250 MB compressed files](https://docs.snowflake.com/en/user-guide/data-load-considerations-prepare) — smaller files spend more time on per-file overhead, larger files lose parallelism inside the warehouse.
 - **Direct `COPY INTO`** from a consumer is workable at low volume, but it keeps a warehouse busy with tiny batches. Streaming avoids that.
@@ -717,6 +717,7 @@ The window is one Valkey key per `VIOLATION_HASH` with a 600-second TTL:
 
 - [Troy Hunt — Add-ons, Extensions and CSP Violations](https://www.troyhunt.com/add-ons-extensions-and-csp-violations-playing-nice-with-content-security-policies/).
 - [DebugBear — CSP Error Noise Caused by Chrome Extensions](https://www.debugbear.com/blog/chrome-extension-csp-error-noise).
+- [csp-bypass-verifier](https://github.com/patrick204nqh/csp-bypass-verifier) — demonstrates the `'unsafe-inline'` background-fetch silent bypass.
 - [Google CSP Evaluator](https://csp-evaluator.withgoogle.com/) — static analysis for common policy weaknesses; pair with the report stream.
 
 ### Technology stack
@@ -733,5 +734,6 @@ The window is one Valkey key per `VIOLATION_HASH` with a 600-second TTL:
 
 - [Confluent: How to choose Kafka partition count](https://www.confluent.io/blog/how-choose-number-topics-partitions-kafka-cluster/) — `max(t/p, t/c)` heuristic.
 - [Snowflake: preparing data files](https://docs.snowflake.com/en/user-guide/data-load-considerations-prepare) — 100–250 MB compressed sweet spot.
+- [Snowflake Connector for Kafka (v4)](https://docs.snowflake.com/en/user-guide/kafka-connector/index) — high-performance Snowpipe Streaming.
 - [Snowpipe Streaming Classic deprecation notice](https://docs.snowflake.com/en/user-guide/snowpipe-streaming/snowpipe-streaming-classic-deprecation) — High-Performance architecture is the successor.
 - [JEP 439: Generational ZGC](https://openjdk.org/jeps/439) and [JEP 490: Remove the non-generational mode of ZGC](https://openjdk.org/jeps/490).
