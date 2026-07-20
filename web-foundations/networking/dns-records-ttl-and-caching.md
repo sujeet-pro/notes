@@ -243,7 +243,7 @@ The strings are concatenated to: `v=spf1 include:_spf.google.com include:amazons
 | -------------------- | --------------------------------- | ------------------------------------- |
 | **SPF** (RFC 7208)   | `example.com`                     | Authorized mail senders               |
 | **DKIM** (RFC 6376)  | `selector._domainkey.example.com` | Public key for signature verification |
-| **DMARC** (RFC 7489) | `_dmarc.example.com`              | Policy for SPF/DKIM failures          |
+| **DMARC** (RFC 9989) | `_dmarc.example.com`              | Policy for SPF/DKIM failures          |
 
 **SPF lookup limit:** evaluating a policy may use at most 10 terms that cause DNS lookups (`include`, `a`, `mx`, `ptr`, `exists` and `redirect`), counting those inside included policies ([RFC 7208 §4.6.4](https://www.rfc-editor.org/rfc/rfc7208#section-4.6.4)). Exceeding it is a permanent error (`permerror`), which can get mail rejected. Replacing includes with IP ranges ("flattening") helps, at the cost of having to track the provider's address changes.
 
@@ -664,7 +664,7 @@ Record types carry constraints that exist to keep resolution unambiguous: a CNAM
 - [RFC 9471 - DNS Glue Requirements in Referral Responses](https://datatracker.ietf.org/doc/rfc9471/) - Glue record requirements
 - [RFC 7208 - Sender Policy Framework (SPF)](https://datatracker.ietf.org/doc/html/rfc7208) - SPF TXT record format
 - [RFC 6376 - DomainKeys Identified Mail (DKIM)](https://datatracker.ietf.org/doc/html/rfc6376) - DKIM TXT record format
-- [RFC 7489 - Domain-based Message Authentication, Reporting, and Conformance (DMARC)](https://datatracker.ietf.org/doc/html/rfc7489) - DMARC policy
+- [RFC 9989 - Domain-Based Message Authentication, Reporting, and Conformance (DMARC)](https://www.rfc-editor.org/rfc/rfc9989) - DMARC policy
 - [RFC 9460 - SVCB and HTTPS Resource Records](https://www.rfc-editor.org/rfc/rfc9460) - Service binding records
 - [RFC 8767 - Serving Stale Data to Improve DNS Resiliency](https://datatracker.ietf.org/doc/html/rfc8767) - Stale serving, TTL cap recommendation, max-stale / stale-answer-ttl knobs
 - [RFC 9499 - DNS Terminology](https://datatracker.ietf.org/doc/html/rfc9499) - Current canonical DNS terminology (obsoletes RFC 8499)
