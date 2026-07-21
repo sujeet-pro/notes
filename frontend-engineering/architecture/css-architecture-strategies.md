@@ -323,7 +323,7 @@ const Button = styled.button<{ $primary?: boolean }>`
 `
 ```
 
-**The runtime cost is real.** Rendering a styled component means serialising and hashing its styles, and a new style also has to be injected and invalidates style calculation. Libraries cache aggressively, but build-time strategies skip the work entirely:
+**The runtime cost is real.** Rendering a styled component means serialising and hashing its styles, and a new style also has to be injected and invalidates style calculation. Libraries cache aggressively (styled-components 6.4 skips style resolution on re-renders that don't change styling), but build-time strategies skip the work entirely:
 
 ```mermaid
 %% Diagram: Runtime CSS-in-JS render path vs zero-runtime
@@ -370,7 +370,7 @@ Airbnb ran a similar migration from `react-with-styles` to Linaria and [publishe
 
 React 18 introduced [`useInsertionEffect`](https://react.dev/reference/react/useInsertionEffect) specifically for CSS-in-JS style injection, but mainline styled-components 6.x has not adopted it — Sanity published a drop-in fork, [`@sanity/styled-components`](https://www.sanity.io/blog/cut-styled-components-into-pieces-this-is-our-last-resort), and reported ≈40% faster renders for Linear with it.
 
-**React Server Components (RSC) and the styling boundary.** Server Components in [RSC](https://react.dev/reference/rsc/server-components) cannot use Context, state, effects, or browser APIs. Classic runtime CSS-in-JS leans on them: Context for theming (`<ThemeProvider>`) and an injection step in the browser. Emotion has no first-class RSC story, so its styled UI has to live under `"use client"`, which defeats much of the RSC payload-shrinking benefit. styled-components is the exception since 6.3: its components [render in Server Components](https://styled-components.com/docs/advanced#nextjs) without `"use client"` by emitting inline `<style>` tags, but `ThemeProvider` is a pass-through there, so theming moves to CSS custom properties, and the docs warn about `:nth-child()` collisions with the injected tags. Zero-runtime systems (StyleX, vanilla-extract, CSS Modules, Tailwind) emit static `.css` files at build time and cross the boundary freely.
+**React Server Components (RSC) and the styling boundary.** Server Components in [RSC](https://react.dev/reference/rsc/server-components) cannot use Context, state, effects, or browser APIs. Classic runtime CSS-in-JS leans on them: Context for theming (`<ThemeProvider>`) and an injection step in the browser. Emotion has no first-class RSC story, so its styled UI has to live under `"use client"`, which defeats much of the RSC payload-shrinking benefit. styled-components is the exception since 6.3: its components [render in Server Components](https://styled-components.com/docs/advanced#nextjs) without `"use client"` by emitting inline `<style>` tags, but `ThemeProvider` is a pass-through there, so theming moves to CSS custom properties (`createTheme()` since 6.4), and the docs warn about `:nth-child()` collisions with the injected tags. Zero-runtime systems (StyleX, vanilla-extract, CSS Modules, Tailwind) emit static `.css` files at build time and cross the boundary freely.
 
 ```mermaid
 %% Diagram: React Server Components style boundary
@@ -395,7 +395,7 @@ flowchart TB
 *RSC style boundary: static CSS strategies (Tailwind, CSS Modules, vanilla-extract, StyleX) render server-side and cross the boundary freely, while runtime CSS-in-JS that depends on Context or browser injection belongs inside a `"use client"` subtree (styled-components 6.3+ can also render in Server Components). CSS custom properties set on the layout root bridge both sides as the theming bus.*
 
 > [!IMPORTANT]
-> **The ecosystem is rotating away from runtime CSS-in-JS.** styled-components [entered maintenance mode on March 17, 2025](https://github.com/orgs/styled-components/discussions/5568), although it has kept shipping since, including native RSC support. MUI [previewed Pigment CSS in May 2024](https://mui.com/blog/introducing-pigment-css/) as an [opt-in zero-runtime engine for Material UI v6](https://mui.com/material-ui/migration/migrating-to-pigment-css/), but has since [put it on hold](https://mui.com/blog/2026-and-beyond/#pigment-css), so do not plan around it. For new projects, runtime CSS-in-JS should be a deliberate choice rather than the default.
+> **The ecosystem is rotating away from runtime CSS-in-JS.** styled-components [entered maintenance mode on March 17, 2025](https://github.com/orgs/styled-components/discussions/5568), although it has kept shipping since, including [native RSC support and `createTheme()`](https://styled-components.com/blog/celebrating-a-decade-of-styled-components). MUI [previewed Pigment CSS in May 2024](https://mui.com/blog/introducing-pigment-css/) as an [opt-in zero-runtime engine for Material UI v6](https://mui.com/material-ui/migration/migrating-to-pigment-css/), but has since [put it on hold](https://mui.com/blog/2026-and-beyond/#pigment-css), so do not plan around it. For new projects, runtime CSS-in-JS should be a deliberate choice rather than the default.
 
 ### Zero-Runtime CSS-in-JS: Build-Time Extraction
 
