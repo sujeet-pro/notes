@@ -313,13 +313,15 @@ The ladder is the set of renditions the player can choose from. A bad one shows 
 
 [^nflx-per-title]: [Per-Title Encode Optimization — Netflix Tech Blog (Dec 2015)](http://techblog.netflix.com/2015/12/per-title-encode-optimization.html). Later iterations are summarized by Netflix in [Optimized Shot-Based Encodes (2018)](https://netflixtechblog.com/optimized-shot-based-encodes-now-streaming-4b9464204830).
 
+For codec settings, rate control and quality gates on the encoding side, see the [video transcoding pipeline note](./video-transcoding-pipeline.md).
+
 ## HLS and MPEG-DASH
 
 Both protocols answer the same two questions: what does the manifest look like, and how are segments addressed?
 
 ### HLS (HTTP Live Streaming)
 
-Created by Apple and documented in [RFC 8216](https://datatracker.ietf.org/doc/html/rfc8216), HLS is the most widely deployed streaming protocol. The specification is being revised in [draft-pantos-hls-rfc8216bis](https://datatracker.ietf.org/doc/draft-pantos-hls-rfc8216bis/) (draft-17, February 2025), which describes HLS protocol *version 12* and folds in everything that has been added since 2017 — fMP4, LL-HLS, content steering, interstitials. Much of its reach comes from Apple: HLS is the only adaptive protocol Safari plays natively. Desktop Chrome also added native HLS playback in [version 142](https://caniuse.com/http-live-streaming) (late 2025).
+Created by Apple and documented in [RFC 8216](https://datatracker.ietf.org/doc/html/rfc8216), HLS is the most widely deployed streaming protocol. The specification is being revised in [draft-pantos-hls-rfc8216bis](https://datatracker.ietf.org/doc/draft-pantos-hls-rfc8216bis/) (draft-22, May 2026, in the RFC Editor queue), which describes HLS protocol *version 13* and folds in everything that has been added since 2017 — fMP4, LL-HLS, content steering, interstitials. Much of its reach comes from Apple: HLS is the only adaptive protocol Safari plays natively. Desktop Chrome also added native HLS playback in [version 142](https://caniuse.com/http-live-streaming) (late 2025).
 
 Segments are ordinary files and playlists are text, so any HTTP server or CDN can serve HLS unchanged.
 
@@ -909,7 +911,7 @@ Two things interact with the rest of the pipeline:
 ### Specifications
 
 - [RFC 8216 - HTTP Live Streaming](https://datatracker.ietf.org/doc/html/rfc8216) - HLS protocol specification
-- [draft-pantos-hls-rfc8216bis](https://datatracker.ietf.org/doc/html/draft-pantos-hls-rfc8216bis) - HLS protocol version 12 (in progress)
+- [draft-pantos-hls-rfc8216bis](https://datatracker.ietf.org/doc/html/draft-pantos-hls-rfc8216bis) - HLS protocol version 13 (in progress)
 - [ISO/IEC 23009-1:2022 - MPEG-DASH](https://www.iso.org/standard/83314.html) - DASH specification (5th edition)
 - [ISO/IEC 23000-19:2024 - CMAF](https://www.iso.org/standard/85623.html) - Common Media Application Format
 - [ISO/IEC 23001-7:2023 - CENC](https://www.iso.org/standard/84637.html) - Common Encryption standard
