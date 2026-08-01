@@ -70,7 +70,7 @@ flowchart TB
 ## Mental model in seven rules
 
 - **`Element` is the markup-neutral base.** `querySelector`, `getAttribute`, and `classList` live on `Element` so they work for HTML, SVG, and MathML alike. Markup-specific behavior (text content semantics, editability, accessibility hooks) lives on `HTMLElement`.
-- **A small set of HTML-ish properties are shared with SVG and MathML.** `dataset`, `tabIndex`, `autofocus`, `nonce`, `focus()`, and `blur()` come from the `HTMLOrSVGElement` interface mixin, so they are valid on `<div>`, `<svg>` and `<math>`.[^hosmixin]
+- **A small set of HTML-ish properties are shared with SVG and MathML.** `dataset`, `tabIndex`, `autofocus`, `nonce`, `focus()`, and `blur()` come from the `HTMLOrSVGOrMathMLElement` interface mixin (called `HTMLOrSVGElement` until May 2026), so they are valid on `<div>`, `<svg>` and `<math>`.[^hosmixin]
 - **Collections are live by default.** The DOM Standard states that "a collection can be either live or static. Unless otherwise stated, a collection must be live."[^domcoll] Among the everyday query methods, only `querySelectorAll` opts out.
 - **Mutation methods come in two flavors.** Old DOM-1 methods (`appendChild`, `removeChild`, `insertBefore`) operate from the parent's perspective. Modern methods on the `ParentNode` and `ChildNode` mixins (`append`, `prepend`, `replaceChildren`, `before`, `after`, `replaceWith`, `remove`) accept variadic `Node | string` arguments and are how you should be writing new code.
 - **Every event has three phases — but the target sees both.** Dispatch is a fixed sequence of capture (root → target), target, then bubble (target → root). The "capture" / "bubble" choice for a listener decides which traversal it sees; listeners on the actual target run regardless of that flag.[^dispatchspec]
@@ -89,7 +89,7 @@ flowchart TB
   ET["EventTarget&#10;addEventListener, dispatchEvent"]
   N["Node&#10;parentNode, childNodes, appendChild"]
   E["Element&#10;getAttribute, classList, querySelector"]
-  HOS["HTMLOrSVGElement (mixin)&#10;dataset, tabIndex, autofocus, focus()"]
+  HOS["HTMLOrSVGOrMathMLElement (mixin)&#10;dataset, tabIndex, autofocus, focus()"]
   HE["HTMLElement&#10;contentEditable, innerText, hidden, lang, dir"]
   SE["SVGElement&#10;ownerSVGElement, viewportElement"]
   ME["MathMLElement"]
@@ -103,7 +103,7 @@ flowchart TB
   HOS -.implemented by.-> ME
 ```
 
-*Element is the cross-markup base. The HTMLOrSVGElement mixin (not a class) is shared by HTMLElement, SVGElement and MathMLElement; that is why dataset and tabIndex work on all three.*
+*Element is the cross-markup base. The HTMLOrSVGOrMathMLElement mixin (not a class) is shared by HTMLElement, SVGElement and MathMLElement; that is why dataset and tabIndex work on all three.*
 
 ### What each layer adds
 
@@ -112,7 +112,7 @@ flowchart TB
 - **[`Element`](https://dom.spec.whatwg.org/#interface-element)** — the cross-markup element surface: `getAttribute`/`setAttribute`, `classList`, `id`, `tagName`, namespace-aware variants (`getAttributeNS`), CSS selectors (`querySelector`, `querySelectorAll`, `matches`, `closest`), and box geometry (`getBoundingClientRect`, `getClientRects`, scroll APIs). All work on HTML, SVG, and MathML elements.
 - **[`HTMLElement`](https://html.spec.whatwg.org/multipage/dom.html#htmlelement)** — HTML-specific semantics: `innerText`, `outerText`, `contentEditable`, `isContentEditable`, `accessKey`, `lang`, `dir`, `translate`, `hidden`, `inputMode`, `enterKeyHint`, `popover`, the inline-style `style` setter, the `click()` activation behavior, and (on supporting browsers) `editContext` for custom editable surfaces.[^editcontext]
 - **[`SVGElement`](https://www.w3.org/TR/SVG2/types.html#InterfaceSVGElement)** — SVG-specific surface: `ownerSVGElement`, `viewportElement`, and SVG-specific style and class plumbing.
-- **[`HTMLOrSVGElement`](https://html.spec.whatwg.org/multipage/dom.html#htmlorsvgelement)** — a Web IDL **interface mixin** (not a class) shared by `HTMLElement`, `SVGElement` and `MathMLElement`. It contributes `dataset`, `nonce`, `autofocus`, `tabIndex`, `focus()`, and `blur()`. This is the reason you can write `circle.dataset.userId` on an SVG element.[^hosmixin]
+- **[`HTMLOrSVGOrMathMLElement`](https://html.spec.whatwg.org/multipage/dom.html#htmlorsvgelement)** — a Web IDL **interface mixin** (not a class) shared by `HTMLElement`, `SVGElement` and `MathMLElement`. It contributes `dataset`, `nonce`, `autofocus`, `tabIndex`, `focus()`, and `blur()`. This is the reason you can write `circle.dataset.userId` on an SVG element.[^hosmixin]
 
 ### Why the split matters in practice
 
@@ -714,7 +714,7 @@ A short list of the patterns that consistently show up in profiles:
 - [MutationObserver](https://developer.mozilla.org/en-US/docs/Web/API/MutationObserver), [ResizeObserver](https://developer.mozilla.org/en-US/docs/Web/API/ResizeObserver), [IntersectionObserver](https://developer.mozilla.org/en-US/docs/Web/API/IntersectionObserver), [PerformanceObserver](https://developer.mozilla.org/en-US/docs/Web/API/PerformanceObserver)
 - [CSS Custom Highlight API](https://developer.mozilla.org/en-US/docs/Web/API/CSS_Custom_Highlight_API), [EditContext API](https://developer.mozilla.org/en-US/docs/Web/API/EditContext_API)
 
-[^hosmixin]: WHATWG HTML Standard, [HTMLOrSVGElement interface mixin](https://html.spec.whatwg.org/multipage/dom.html#htmlorsvgelement) — declares `dataset`, `nonce`, `autofocus`, `tabIndex`, `focus()`, `blur()` and is included by `HTMLElement`, `SVGElement` and `MathMLElement`.
+[^hosmixin]: WHATWG HTML Standard, [HTMLOrSVGOrMathMLElement interface mixin](https://html.spec.whatwg.org/multipage/dom.html#htmlorsvgelement) — declares `dataset`, `nonce`, `autofocus`, `tabIndex`, `focus()`, `blur()` and is included by `HTMLElement`, `SVGElement` and `MathMLElement`.
 [^domcoll]: WHATWG DOM Standard §4.2.10, [Old-style collections: NodeList and HTMLCollection](https://dom.spec.whatwg.org/#old-style-collections-nodelist-and-htmlcollection): "A collection can be either live or static. Unless otherwise stated, a collection must be live."
 [^qsastatic]: WHATWG DOM Standard, [`querySelectorAll(selectors)` method steps](https://dom.spec.whatwg.org/#dom-parentnode-queryselectorall): "to return the static result of running scope-match a selectors string …".
 [^genlive]: WHATWG HTML Standard, [`document.getElementsByName(name)`](https://html.spec.whatwg.org/multipage/dom.html#dom-document-getelementsbyname): "must return a live `NodeList` containing all the HTML elements in that document that have a name attribute whose value is equal to the name argument".
