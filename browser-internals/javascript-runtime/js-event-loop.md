@@ -372,7 +372,7 @@ If you don't need either of those, use `queueMicrotask` and your code keeps the 
 
 ### `FinalizationRegistry` is "best effort, sometimes never"
 
-`HostEnqueueFinalizationRegistryCleanupJob` is the only host hook the spec marks as optional ("if possible"). Cloudflare added `FinalizationRegistry` to Workers and, in the same announcement, advised against using it: cleanup may run late or not at all[^cf-finreg]. Treat any logic whose correctness depends on a finalizer running as broken. Use explicit lifetimes instead: `using` declarations (the explicit resource management proposal, at Stage 3), close hooks, or your own reference counting.
+`HostEnqueueFinalizationRegistryCleanupJob` is the only host hook the spec marks as optional ("if possible"). Cloudflare added `FinalizationRegistry` to Workers and, in the same announcement, advised against using it: cleanup may run late or not at all[^cf-finreg]. Treat any logic whose correctness depends on a finalizer running as broken. Use explicit lifetimes instead: `using` declarations (explicit resource management, which reached Stage 4 in 2026), close hooks, or your own reference counting.
 
 ### `Atomics.wait` blocks; on the main thread, use `waitAsync`
 
