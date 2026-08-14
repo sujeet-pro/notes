@@ -92,16 +92,18 @@ If you are forced to measure a closed-loop source, apply **HdrHistogram’s** co
 
 ## Grafana k6: architecture, executors, and CI gating
 
-Examples here use Grafana k6, on its v1 line: [`v1.0.0`](https://grafana.com/docs/k6/latest/release-notes/v1.0.0/) was released in May 2025.
+Examples here use Grafana k6, on its v2 line: [`v2.0.0`](https://grafana.com/docs/k6/latest/release-notes/v2.0.0/) was released in May 2026.
 
 ### Execution architecture
 
 - **Single Go binary + goroutines:** Each Virtual User (VU) runs as a lightweight goroutine rather than a heavyweight OS thread. Grafana’s [`running-large-tests`](https://grafana.com/docs/k6/latest/testing-guides/running-large-tests/) guide cites roughly **30,000–40,000 simultaneous VUs** and up to **100,000–300,000 RPS** (6–18 million requests per minute) on a single tuned machine before fanning out.
 - **Embedded JS runtime (Sobek):** Since `v0.52.0` (2024), k6 embeds **Sobek** (Grafana’s fork of `goja`), not Node.js. Node built-ins (`fs`, `path`, `child_process`) do not exist. TypeScript transpiles natively via esbuild by default (since `v0.57`).
 - **Per-VU isolation:** Each VU owns its own Sobek VM and event loop; there is no shared mutable JS state across VUs. Load read-only datasets once in init context using `open()` + `SharedArray` so fixtures are not duplicated per VU.
-- **Built-in modules:** `k6/http`, `k6/check`, `k6/metrics`, `k6/data`, `k6/net/grpc` (stable since `v0.49.0`), `k6/websockets`, and `k6/browser` (merged into core in `v0.56`; the standalone `xk6-browser` repository is archived).
+- **Built-in modules:** `k6/http`, `k6/check`, `k6/metrics`, `k6/data`, `k6/net/grpc` (stable since `v0.49.0`), `k6/websockets` (stabilized in `v1.6.0`, Feb 2026), and `k6/browser` (merged into core in `v0.56`; the standalone `xk6-browser` repository is archived).
 
-### Seven built-in executors
+### Six built-in executors
+
+> k6 1.x had a seventh executor, `externally-controlled`. [`v2.0.0`](https://grafana.com/docs/k6/latest/release-notes/v2.0.0/) removed it, along with `k6 pause`, `k6 resume`, `k6 scale` and `k6 status`, so scripts that use it fail to start.
 
 | Executor | Model | Pins | Typical use |
 | :--- | :--- | :--- | :--- |
@@ -111,7 +113,6 @@ Examples here use Grafana k6, on its v1 line: [`v1.0.0`](https://grafana.com/doc
 | `ramping-vus` | Closed | Stages → VU targets | Think-time user simulations or manual VU ramps. |
 | `constant-arrival-rate` | **Open** | Fixed iterations / `timeUnit` | Steady-state SLO checks at target req/min or req/s. |
 | `ramping-arrival-rate` | **Open** | Stages → rate targets | Average load, stress, spike, and breakpoint profiles. |
-| `externally-controlled` | Closed | VUs set at run time | Manual control with `k6 pause`, `k6 resume` and `k6 scale`. |
 
 Never put `sleep()` at the end of an iteration inside `constant-arrival-rate` or `ramping-arrival-rate`: the executor already paces iteration starts from `rate` and `timeUnit` (spaced fractionally across the unit).
 
@@ -125,6 +126,7 @@ Exit codes that matter in CI:
 | :--- | :--- | :--- |
 | `0` | Run finished and every configured threshold passed. | Pass stage. |
 | `99` | One or more thresholds failed. | Fail stage; inspect summary before changing limits. |
+| `97` | A Grafana Cloud run [aborted for a reason other than thresholds](https://grafana.com/docs/learning-paths/automate-k6-cicd/handle-exit-code/) (user cancel, timeout, system or script error). k6 v1 returned `0` here. | Fail stage as an execution error, not an SLO pass. |
 
 ```js title="open-slo-gate.js"
 import http from 'k6/http';
@@ -180,7 +182,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: grafana/setup-k6-action@v1
         with:
-          k6-version: "1.0.0" # No "v" prefix: the action adds it. Pin to avoid surprise breaking changes
+          k6-version: "2.0.0" # No "v" prefix: the action adds it. Pin to avoid surprise breaking changes
       - uses: grafana/run-k6-action@v1
         with:
           path: tests/perf/smoke.js
@@ -190,6 +192,8 @@ jobs:
           path: tests/perf/open-slo-gate.js
 ```
 
+When [moving to v2](https://grafana.com/docs/k6/latest/get-started/migrating-to-v2/): use `k6 cloud run script.js` (the positional `k6 cloud script.js` form is gone), pass `K6_CLOUD_STACK_ID` or `stackID` for cloud commands, and pass `--address` if you need k6’s local HTTP API, which is off by default.
+
 ### Distributed runs, outputs, and tool comparison
 
 For loads exceeding one generator or needing clean multi-zone egress, fan out via:
@@ -197,7 +201,7 @@ For loads exceeding one generator or needing clean multi-zone egress, fan out vi
 - **k6 Operator** (`TestRun` CRD, `parallelism: N`) on Kubernetes.
 - **Grafana Cloud k6** (`k6 cloud run`).
 
-Common outputs (`--out`): `experimental-prometheus-rw` (Prometheus remote write), `opentelemetry`, `influxdb=...`, `json=...`, `csv=...` and `cloud`. The bundled `statsd` output was removed in `v0.55.0` (the separate `datadog` output had already been deprecated in `v0.32.0`).
+Common outputs (`--out`): `experimental-prometheus-rw` (Prometheus remote write), `opentelemetry`, `influxdb=...`, `json=...`, `csv=...` and `cloud`. For OTel dashboards: v2.0.0 removed `K6_OTEL_SINGLE_COUNTER_FOR_RATE`, and rate metrics always export as one counter with `condition=zero|nonzero`. The bundled `statsd` output was removed in `v0.55.0` (the separate `datadog` output had already been deprecated in `v0.32.0`).
 
 | Tool | Runtime / concurrency | Script format | Strongest fit |
 | :--- | :--- | :--- | :--- |
@@ -395,7 +399,7 @@ Keep every report on one repeatable six-item structure:
 ## References
 
 ### Standards and unit definitions
-- IEC 80000-13 binary vs SI prefix definitions — [ISO 80000-13 listing](https://www.iso.org/standard/31898.html)
+- IEC 80000-13 binary vs SI prefix definitions — [IEC 80000-13:2025](https://webstore.iec.ch/en/publication/87379)
 - HTTP `429 Too Many Requests` — [RFC 6585](https://www.rfc-editor.org/rfc/rfc6585)
 - Ephemeral port selection considerations (algorithms, not Linux defaults) — [RFC 6056](https://www.rfc-editor.org/rfc/rfc6056) · Linux `ip_local_port_range` default (`32768–60999`) — [Linux kernel `ip-sysctl` docs](https://docs.kernel.org/networking/ip-sysctl.html)
 
@@ -408,13 +412,14 @@ Keep every report on one repeatable six-item structure:
 - Jeffrey Dean & Luiz André Barroso, *The Tail at Scale*, Communications of the ACM 56(2), 2013 — [Google Research](https://research.google/pubs/the-tail-at-scale/)
 - Gil Tene, *HdrHistogram* (`recordValueWithExpectedInterval` / `copyCorrectedForCoordinatedOmission`) — [hdrhistogram.org](http://hdrhistogram.org/)
 
-### Grafana k6 official documentation
+### Grafana k6 v2 official documentation
 - [Open and closed models](https://grafana.com/docs/k6/latest/using-k6/scenarios/concepts/open-vs-closed/)
 - [Executors reference](https://grafana.com/docs/k6/latest/using-k6/scenarios/executors/) · [`constant-arrival-rate`](https://grafana.com/docs/k6/latest/using-k6/scenarios/executors/constant-arrival-rate/) · [`ramping-arrival-rate`](https://grafana.com/docs/k6/latest/using-k6/scenarios/executors/ramping-arrival-rate/) · [`ramping-vus`](https://grafana.com/docs/k6/latest/using-k6/scenarios/executors/ramping-vus/)
 - [Dropped iterations](https://grafana.com/docs/k6/latest/using-k6/scenarios/concepts/dropped-iterations/) · [Arrival-rate VU allocation](https://grafana.com/docs/k6/latest/using-k6/scenarios/concepts/arrival-rate-vu-allocation/)
 - [Thresholds](https://grafana.com/docs/k6/latest/using-k6/thresholds/) · [Handle the k6 exit code (CI/CD learning path)](https://grafana.com/docs/learning-paths/automate-k6-cicd/handle-exit-code/)
 - [Load test types](https://grafana.com/docs/k6/latest/testing-guides/test-types/) · [Running large tests](https://grafana.com/docs/k6/latest/testing-guides/running-large-tests/)
 - [Built-in metrics reference](https://grafana.com/docs/k6/latest/using-k6/metrics/reference/)
+- [Migrate to k6 v2](https://grafana.com/docs/k6/latest/get-started/migrating-to-v2/) · [Release notes v2.0.0](https://grafana.com/docs/k6/latest/release-notes/v2.0.0/)
 
 ### SRE, observability, and architecture guidance
 - Google SRE Book — [Production Environment (`N+2`)](https://sre.google/sre-book/production-environment/) · [Embracing Risk](https://sre.google/sre-book/embracing-risk/)
