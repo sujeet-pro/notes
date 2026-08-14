@@ -6,7 +6,7 @@ tags: [security, "web-security", authentication]
 ---
 # Authentication Foundations: Sessions, Tokens, and Trust
 
-Authentication is mostly a series of trade-offs you cannot postpone: server-side session vs. self-contained token, password vs. passkey, RBAC vs. ABAC, immediate revocation vs. horizontal scale. This article gives a senior engineer the smallest mental model that lets you make those calls deliberately, plus the parameters for the cryptographic and protocol pieces.
+Authentication is mostly a series of trade-offs you cannot postpone: server-side session vs. self-contained token, password vs. passkey, RBAC vs. ABAC, immediate revocation vs. horizontal scale. This article gives a senior engineer the smallest mental model that lets you make those calls deliberately, the parameters for the cryptographic and protocol pieces, and pointers to the deeper sibling articles in the Web Security & Authentication series — [OAuth & OIDC Flow Guide](oauth-oidc-flow-guide.md), [CSRF and CORS Defense](csrf-and-cors-defense.md), [Web App Security Architecture](web-app-security-architecture.md), and the [OWASP Top 10 Guide](owasp-top-10-guide.md) — that cover the broader threat model.
 
 ```mermaid
 %% Diagram: AAA framework (Authentication, Authorization, Accounting)
@@ -102,7 +102,7 @@ flowchart TB
 
 ### How each one actually works
 
-**Session cookies.** The server generates a high-entropy opaque ID, persists `{sid → {userId, roles, expiresAt}}` in a session store (Redis, Postgres, Memcached), and sets the ID in a cookie scoped to the application's origin. Each request carries the cookie; the server reads the store, applies an idle-timeout check, and rolls the expiry. Logout deletes the row, which ends that session immediately. Cookies are managed by the browser and are subject to the [`SameSite`, `Secure` and `HttpOnly` attributes](https://datatracker.ietf.org/doc/draft-ietf-httpbis-rfc6265bis/), plus [`Partitioned`](https://developer.mozilla.org/en-US/docs/Web/Privacy/Guides/Privacy_sandbox/Partitioned_cookies).
+**Session cookies.** The server generates a high-entropy opaque ID, persists `{sid → {userId, roles, expiresAt}}` in a session store (Redis, Postgres, Memcached), and sets the ID in a cookie scoped to the application's origin. Each request carries the cookie; the server reads the store, applies an idle-timeout check, and rolls the expiry. Logout deletes the row, which ends that session immediately. Cookies are managed by the browser and are subject to the [`SameSite`, `Secure` and `HttpOnly` attributes](https://datatracker.ietf.org/doc/draft-ietf-httpbis-rfc6265bis/), plus [`Partitioned`](https://developer.mozilla.org/en-US/docs/Web/Privacy/Guides/Privacy_sandbox/Partitioned_cookies) — see [`csrf-and-cors-defense`](csrf-and-cors-defense.md) for the cross-site attack surface.
 
 **JWT (or any self-contained token).** The authorization server signs a JSON payload containing the user's identity claims and an expiry. Anyone who holds the issuer's verification key (symmetric secret or, more commonly, a public key fetched from a JWKS endpoint) can validate the token without I/O. A signed JWT is not encrypted: anyone who holds it can base64url-decode the claims, so never put secrets in them ([RFC 7519, §12](https://datatracker.ietf.org/doc/html/rfc7519#section-12)).
 
@@ -446,6 +446,8 @@ If you ship sessions or refresh tokens via cookies, the attribute set is doing t
 
 [^samesite]: [PortSwigger — Bypassing SameSite cookie restrictions](https://portswigger.net/web-security/csrf/bypassing-samesite-restrictions) covers default behaviour and the standard bypasses. The attribute itself is being specified in [`draft-ietf-httpbis-rfc6265bis`](https://datatracker.ietf.org/doc/draft-ietf-httpbis-rfc6265bis/), the successor to RFC 6265.
 
+The deeper CSRF / CORS story — how `SameSite` interacts with `OPTIONS` preflights, when you still need a CSRF token, the `Origin`-header strategy — lives in [`csrf-and-cors-defense`](csrf-and-cors-defense.md).
+
 ## Operational guardrails
 
 Authentication is one of the few subsystems where the failure mode is "user account silently taken over weeks ago." Treat the operational pieces as load-bearing.
@@ -457,9 +459,15 @@ Authentication is one of the few subsystems where the failure mode is "user acco
 - **Recovery is the auth surface.** A passkey-protected account whose recovery is "click a link in your email" inherits the security of email. Recovery flows must equal the assurance of the strongest enrolment factor — that usually means a second passkey, a recovery code locked at registration, or a verified-identity step.
 - **Re-tune your hashing cost annually.** Hardware moves; a hash that took 250 ms when you tuned it may take far less on the machines of a few years later. Use `argon2.needsRehash()` (or the bcrypt/scrypt equivalent) on every successful login and lazily migrate to current parameters.
 
-## Where this fits
+## Where this fits in the rest of the series
 
-This article deliberately stops short of OAuth/OIDC mechanics, the full CSRF/CORS attack surface, and the broader application threat model.
+This article deliberately stops short of OAuth/OIDC mechanics, the full CSRF/CORS attack surface, and the broader application threat model. Continue with:
+
+- [`oauth-oidc-flow-guide`](oauth-oidc-flow-guide.md) — Authorization Code with PKCE, OIDC discovery, ID-token vs access-token semantics.
+- [`csrf-and-cors-defense`](csrf-and-cors-defense.md) — `SameSite`, CSRF tokens, the `Origin` header, CORS preflights.
+- [`web-app-security-architecture`](web-app-security-architecture.md) — CSP, security headers, threat-modelling the front end.
+- [`csp-violation-reporting-pipeline`](../../platform-engineering/observability/csp-violation-reporting-pipeline.md) — operationalising CSP at scale.
+- [`owasp-top-10-guide`](owasp-top-10-guide.md) — the broader risk catalogue this article assumes you'll layer on top.
 
 A note on **Zero Trust**: the slogan "never trust, always verify", worked out in [NIST SP 800-207](https://csrc.nist.gov/publications/detail/sp/800-207/final), is an architectural posture for the whole network and identity plane, not an authentication primitive. The pieces in this article — short-lived tokens, sender-constraining, continuous verification via reuse detection and anomaly signals, default-deny ABAC — are how you implement Zero Trust at the application layer. The framework deserves its own deep dive elsewhere.
 
