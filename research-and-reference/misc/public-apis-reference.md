@@ -20,7 +20,7 @@ A shortlist of web APIs that are handy for prototypes, demos and learning projec
 | API | Access | Notes |
 | :--- | :--- | :--- |
 | [JSONPlaceholder](https://jsonplaceholder.typicode.com/) | None | Fake REST resources for prototypes and tutorials |
-| [REST Countries](https://restcountries.com/) | None | Country data |
+| [REST Countries](https://restcountries.com/) | API key | Country data. Use v5; the older keyless versions (such as v3.1) are retired |
 
 ## Weather
 
