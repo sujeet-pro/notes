@@ -66,7 +66,7 @@ The W3C [Design Tokens Format Module 2025.10](https://www.designtokens.org/TR/20
 
 ## Token Taxonomy
 
-Design tokens come out of Salesforce's Lightning Design System work (2014-2015), where [Jina Anne developed design tokens with Jon Levine](https://www.jina.me/work/salesforce-lightning-design-system) to scale design decisions across platforms and partner implementations. The three-tier hierarchy is the shape that practice has since converged on across design systems.
+Design tokens come out of Salesforce's Lightning Design System work (2014-2015), where [Jina Anne coined the term with Jon Levine](https://www.w3.org/community/design-tokens/2026/06/17/thank-you-jina-and-val/) to scale design decisions across platforms and partner implementations. The three-tier hierarchy is the shape that practice has since converged on across design systems.
 
 ### Primitive Tokens (also: Reference / Global)
 
@@ -862,7 +862,7 @@ Enforce conventions programmatically:
 
 ### Salesforce Lightning Design System
 
-SLDS is where design tokens originated — [Jina Anne developed them with Jon Levine at Salesforce](https://www.jina.me/work/salesforce-lightning-design-system) around 2014, and the team shipped them through the [Theo](https://github.com/salesforce-ux/theo) generator (now archived). SLDS 1 began with tokens compiled to build-time values and later added [styling hooks](https://www.lightningdesignsystem.com/2e1ef8501/p/319e5f-styling-hooks): CSS custom properties exposed at runtime so consumers can theme components without overriding internal CSS classes. SLDS 2 is rebuilt around them.
+SLDS is where the term "design token" originated — [Jina Anne coined it with Jon Levine at Salesforce](https://www.w3.org/community/design-tokens/2026/06/17/thank-you-jina-and-val/) around 2014, and the team [shipped the tokens](https://www.jina.me/work/salesforce-lightning-design-system) through the [Theo](https://github.com/salesforce-ux/theo) generator (now archived). SLDS 1 began with tokens compiled to build-time values and later added [styling hooks](https://www.lightningdesignsystem.com/2e1ef8501/p/319e5f-styling-hooks): CSS custom properties exposed at runtime so consumers can theme components without overriding internal CSS classes. SLDS 2 is rebuilt around them.
 
 > [!IMPORTANT]
 > In SLDS 2 only **global** styling hooks (`--slds-g-*`) are available. Component-level hooks (`--slds-c-*`) are supported in SLDS 1 only; Salesforce's [LWC styling-hooks guide](https://developer.salesforce.com/docs/platform/lwc/guide/create-components-css-custom-properties.html) recommends staying on SLDS 1 themes if you depend on component-level overrides.
