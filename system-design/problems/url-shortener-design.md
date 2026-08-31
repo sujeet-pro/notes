@@ -1067,7 +1067,7 @@ class URLScanner {
 ```
 
 > [!NOTE]
-> Google Safe Browsing is for non-commercial use only, both v5 and the deprecated v4. A commercial shortener needs the Google Web Risk API, whose Lookup method defaults to 6 000 requests per minute per project and takes one URL per request, which caps synchronous scanning at about 100 new URLs a second unless the quota is raised[^web-risk]. VirusTotal's public API is likewise [off limits for commercial products](https://docs.virustotal.com/reference/public-vs-premium-api).
+> Google Safe Browsing is for non-commercial use only, both v5 and the deprecated v4 (whose support ends on 31 March 2027, [per Google's notice to API users](https://github.com/brave/brave-browser/issues/56023)). A commercial shortener needs the Google Web Risk API, whose Lookup method defaults to 6 000 requests per minute per project and takes one URL per request, which caps synchronous scanning at about 100 new URLs a second unless the quota is raised[^web-risk]. VirusTotal's public API is likewise [off limits for commercial products](https://docs.virustotal.com/reference/public-vs-premium-api).
 
 ### Analytics pipeline
 
