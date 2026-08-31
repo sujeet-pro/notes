@@ -370,6 +370,8 @@ A pragmatic ladder strategy:
 3. **Encode HEVC for Apple devices**, where hardware decode for it is long established.
 4. **Encode AV1 selectively**: trending content, popular catalog titles, mobile-cellular rungs. The 30%+ bitrate saving pays back the encode cost only after a non-trivial number of plays. YouTube has been progressively expanding AV1 to more videos as decoder availability grows.
 
+AV2, AV1's successor, [was released as a specification in June 2026](https://aomedia.org/press%20releases/Alliance-for-Open-Media-Releases-AV2-Codec/). Treat it as a watch item, not a ladder rung, until decoder support is broad.
+
 ### Bitrate ladder
 
 A reasonable VP9 ladder for general-purpose UGC:
