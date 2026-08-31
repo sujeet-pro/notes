@@ -210,7 +210,7 @@ V8 compiles hot functions in stages, trading compile time for code quality:
 
 The triggers are internal heuristics that change between releases. When a speculative assumption fails, for instance a function that only saw integers receives a string, the optimized code is thrown away and execution returns to the interpreter. Stable types and object shapes are what keep code fast. See [V8 Engine Architecture](v8-engine-architecture.md).
 
-Maglev in Node 22 has a history: enabled from 22.0 to 22.8, then switched off in [22.9.0](https://nodejs.org/en/blog/release/v22.9.0) after crashes. Official 22.x builds from 22.9.0 are compiled without it, so `--maglev` does not bring it back. Node.js 24 enables it again.
+Maglev in Node 22 has a history: enabled from 22.0 to 22.8, then switched off in [22.9.0](https://nodejs.org/en/blog/release/v22.9.0) after crashes. Official 22.x builds from 22.9.0 are compiled without it, so `--maglev` does not bring it back. Node.js 24 and 26 enable it again.
 
 Short-lived processes, such as serverless functions, often finish before the optimizing tiers pay for themselves. There, start-up cost and the amount of code loaded matter more than peak throughput.
 
@@ -231,7 +231,7 @@ V8's collector is generational. New objects go into a small young generation, co
 
 Small buffers are sliced from a shared [pool](https://nodejs.org/api/buffer.html):
 
-- `Buffer.poolSize` is 8 KiB.
+- `Buffer.poolSize` is 8 KiB on Node.js 22. It was raised to 64 KiB in 26.3.0 and 24.18.0.
 - Allocations smaller than half the pool size use it: `allocUnsafe`, `Buffer.from(string)`, `Buffer.from(array)` and `Buffer.concat`.
 - `Buffer.allocUnsafeSlow` never does. Use it when a small buffer will live for a long time, so it does not pin a whole pool slab.
 
@@ -339,7 +339,7 @@ The catch is top-level `await`: a module graph that uses it cannot be loaded syn
 Loading goes resolve, load, parse, link, evaluate, and you can [hook the first two](https://nodejs.org/api/module.html#customization-hooks):
 
 - **`module.registerHooks({ resolve, load })`** (Node.js 22.15.0 and 23.5.0 onwards) runs synchronously on the thread doing the loading, and covers `require` as well as `import`.
-- **`module.register(specifier, parentURL)`** runs hooks asynchronously on a separate loader thread.
+- **`module.register(specifier, parentURL)`** runs hooks asynchronously on a separate loader thread. It is deprecated (DEP0205: documented in 25.9.0, a runtime warning from 26.0.0).
 
 Hooks form a chain, last registered first. Each calls `nextResolve` or `nextLoad` to delegate, or returns `{ shortCircuit: true }` to stop:
 
