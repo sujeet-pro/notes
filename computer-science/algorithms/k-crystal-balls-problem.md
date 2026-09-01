@@ -42,7 +42,7 @@ goal     : minimize the maximum drops to identify f*
 The classic instance — $k=2$ eggs, $N=100$ floors — appears (with 36 floors) in Konhauser, Velleman and Wagon's puzzle collection *Which Way Did the Bicycle Go?* (1996), in the dynamic-programming exercises of Skiena's *The Algorithm Design Manual*, and as LeetCode 887 ("Super Egg Drop") and LeetCode 1884 ("Egg Drop with 2 Eggs and N Floors").
 
 > [!NOTE]
-> The literature calls these **eggs** by convention. "Crystal balls" is the Frontend Masters / interview rebrand of the same model. Treat the two terms as synonyms.
+> The literature calls these **eggs** by convention. "Crystal balls" is the Frontend Masters (now Master.dev) / interview rebrand of the same model. Treat the two terms as synonyms.
 
 ## Why Binary Search Fails
 
@@ -408,4 +408,4 @@ The goal is the largest packet a path accepts without fragmentation. A probe tha
 - MIT OCW 6.S095 — [Please Do Break the Crystal](https://ocw.mit.edu/courses/6-s095-programming-for-the-puzzled-january-iap-2018/pages/puzzle-4-please-do-break-the-crystal/). Programming for the Puzzled (IAP 2018), Puzzle 4.
 - Cao, Chen, Miller (2025) — [*Egg Drop Problems: They Are All They Are Cracked Up To Be!*](https://arxiv.org/abs/2511.18330) Modern proof of $P_1(k) \le \lceil k \cdot N^{1/k} \rceil$ and higher-dimensional generalizations.
 - [RFC 1191 — Path MTU Discovery](https://datatracker.ietf.org/doc/html/rfc1191) and [RFC 4821 — Packetization Layer PMTUD](https://www.rfc-editor.org/rfc/rfc4821). How real PMTUD chooses probe sizes: plateau tables, common MTUs, and smaller increments when failed probes are costly.
-- Frontend Masters — [Two Crystal Balls Problem](https://frontendmasters.com/courses/algorithms/two-crystal-balls-problem/). ThePrimeagen's walkthrough of the $k=2$ case.
+- Master.dev (formerly Frontend Masters) — [Two Crystal Balls Problem](https://master.dev/courses/algorithms/two-crystal-balls-problem/). ThePrimeagen's walkthrough of the $k=2$ case.
