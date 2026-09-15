@@ -119,7 +119,7 @@ npm [reported](https://blog.npmjs.org/post/175824896885/incident-report-npm-inc-
 
 ### What has changed since
 
-The idea was later automated. In 2025 the Shai-Hulud worm used stolen npm tokens to publish infected versions of further packages by itself, reaching [over 500 package versions](https://owasp.org/Top10/2025/A03_2025-Software_Supply_Chain_Failures/). The ecosystem has tightened in response: npm added [trusted publishing](https://github.blog/changelog/2025-07-31-npm-trusted-publishing-with-oidc-is-generally-available/) (short-lived OIDC credentials from CI instead of stored tokens) and [revoked classic tokens](https://github.blog/changelog/2025-12-09-npm-classic-tokens-revoked-session-based-auth-and-cli-token-management-now-available/).
+The idea was later automated. In 2025 the Shai-Hulud worm used stolen npm tokens to publish infected versions of further packages by itself, reaching [over 500 package versions](https://owasp.org/Top10/2025/A03_2025-Software_Supply_Chain_Failures/). The ecosystem has tightened in response: npm added [trusted publishing](https://github.blog/changelog/2025-07-31-npm-trusted-publishing-with-oidc-is-generally-available/) (short-lived OIDC credentials from CI instead of stored tokens), [revoked classic tokens](https://github.blog/changelog/2025-12-09-npm-classic-tokens-revoked-session-based-auth-and-cli-token-management-now-available/), and in npm 12 [stopped running dependency install scripts](https://github.blog/changelog/2026-07-08-npm-install-time-security-and-gat-bypass2fa-deprecation/) unless you approve them.
 
 ## XXE in Eclipse Vert.x
 
