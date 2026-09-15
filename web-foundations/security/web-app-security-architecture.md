@@ -281,6 +281,10 @@ Baseline mitigations:
 }
 ```
 
+npm 12 (July 2026) [stops running dependency install scripts](https://github.blog/changelog/2026-07-08-npm-install-time-security-and-gat-bypass2fa-deprecation/)
+unless you approve them, which removes the easiest way for a bad package to run
+on a developer laptop or CI runner. Keep that default.
+
 For browser-loaded third-party assets,
 [Subresource Integrity (SRI)](https://www.w3.org/TR/sri-2/) gives
 cryptographic proof that the served bytes match what was reviewed:
