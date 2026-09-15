@@ -280,7 +280,7 @@ Chrome limits how many speculations can be live at once. The interaction-driven 
 | :----------------------------- | --------------: | -------------: |
 | `immediate`                    |              50 |             10 |
 | `eager` / `moderate` (desktop) |               2 |              2 |
-| `eager` / `moderate` (mobile)  |               2 |              2 |
+| `eager` / `moderate` (mobile)  | 6 (Chrome 150+) |              2 |
 | `conservative`                 |               2 |              2 |
 
 Chrome skips speculation in Data Saver and energy saver modes and under memory pressure. Cross-origin iframes inside a prerendered page are not loaded until activation.
