@@ -567,6 +567,9 @@ stateDiagram-v2
 > [!TIP]
 > Track FCM's `droppedDeviceInactive` and `droppedTooManyPendingMessages` metrics (Android, from the FCM Data API) to detect token-base rot and pile-ups of non-collapsible messages before they erode delivery rate ([FCM message delivery](https://firebase.google.com/docs/cloud-messaging/understand-delivery)).
 
+> [!NOTE]
+> FCM is moving from registration tokens to Firebase Installation IDs (FIDs) for targeting app instances. The [Android SDK 25.1.0](https://firebase.google.com/support/release-notes/android) (June 2026) added FID registration and deprecated `getToken`/`onNewToken`, and the [Node Admin SDK 14.1.0](https://firebase.google.com/support/release-notes/admin/node) deprecated the `token` message property. Both identifiers work during the transition, so keep the registry's identifier field provider-agnostic ([FCM: manage registrations](https://firebase.google.com/docs/cloud-messaging/manage-tokens)).
+
 ### Router service
 
 The orchestration layer that turns a "ready-to-send" notification into one or more provider calls.
@@ -1326,6 +1329,7 @@ class PushProcessor {
 
   private async deliverFcm(notification: Notification, device: DeviceToken): Promise<PushDeliveryResult> {
     const message = {
+      // Admin Node 14.1.0+ deprecates `token`; use `fid` once clients register FIDs
       token: device.token,
       notification: {
         title: notification.content.title,
