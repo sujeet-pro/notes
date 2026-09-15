@@ -112,16 +112,16 @@ An **asset** is an uploaded original. A **derived asset** (or variant) is one tr
 
 ### Sharp
 
-This design uses **[Sharp 0.34](https://sharp.pixelplumbing.com/changelog/v0.34.5/)** (libvips 8.17, Node.js 18.17, 20.3 or 21 and later).
+This design uses **[Sharp 0.35](https://sharp.pixelplumbing.com/changelog/v0.35.0/)** (released June 2026, libvips 8.18, Node.js >= 20.9.0).
 
 **Why Sharp** (numbers from [Sharp's published benchmark](https://sharp.pixelplumbing.com/performance/), 2725×2225 → 720×588 JPEG, libvips caching disabled):
 
-- **Throughput**: 64.42 ops/sec on AMD64, 49.20 ops/sec on ARM64 (buffer I/O) — about 27× and 22× jimp, and roughly 5-7× ImageMagick on the same hardware. Production throughput is typically higher because libvips caching is enabled by default.
+- **Throughput**: 89.63 ops/sec on AMD64, 53.83 ops/sec on ARM64 (buffer I/O) — about 26× and 24× jimp, and roughly 5-9× ImageMagick on the same hardware. Production throughput is typically higher because libvips caching is enabled by default.
 - **Memory efficiency**: Streaming + memory-mapped I/O. Sharp's install docs recommend setting `MALLOC_ARENA_MAX="2"` on Linux/glibc to keep RSS bounded under heavy concurrency.
 - **Modern format support**: JPEG (mozjpeg), PNG, WebP, AVIF, GIF, and TIFF in the prebuilt binaries. HEIC and JPEG XL need a custom libvips build.
 
 > [!NOTE]
-> [libvips 8.18](https://www.libvips.org/2025/12/04/What's-new-in-8.18.html) (December 2025) added UltraHDR support (via Google's libultrahdr), camera RAW loading via LibRaw, and an Oklab colorspace. Sharp 0.34 still ships the 8.17 line, so these need a custom libvips build.
+> [libvips 8.18](https://www.libvips.org/2025/12/04/What's-new-in-8.18.html) (December 2025) added UltraHDR support (via Google's libultrahdr), camera RAW loading via LibRaw, and an Oklab colorspace. [Sharp 0.35.0](https://sharp.pixelplumbing.com/changelog/v0.35.0/) moved to the 8.18 line and added `keepGainMap`/`withGainMap` for HDR JPEGs. It also changed lossy AVIF tuning and removed some deprecated options, so compare output quality and size before upgrading from 0.34.
 
 ### Redlock: an efficiency lock, not a safety lock
 
@@ -1868,8 +1868,8 @@ Not covered: video transcoding (see [Video transcoding pipeline design](./video-
 ### Core Library Documentation
 
 - [Sharp Documentation](https://sharp.pixelplumbing.com/) - High-performance Node.js image processing
-- [Sharp Performance Benchmarks](https://sharp.pixelplumbing.com/performance/) - 64.42 ops/sec AMD64 JPEG, ~27× faster than jimp
-- [Sharp Changelog v0.34.5](https://sharp.pixelplumbing.com/changelog/v0.34.5/) - 0.34 release line (libvips 8.17)
+- [Sharp Performance Benchmarks](https://sharp.pixelplumbing.com/performance/) - 89.63 ops/sec AMD64 JPEG, ~26× faster than jimp
+- [Sharp Changelog v0.35.0](https://sharp.pixelplumbing.com/changelog/v0.35.0/) - 10 June 2026 release notes (libvips 8.18, Node.js >= 20.9.0)
 - [libvips 8.18 release notes](https://www.libvips.org/2025/12/04/What's-new-in-8.18.html) - UltraHDR, camera RAW, Oklab
 - [Redis Distributed Locks](https://redis.io/docs/latest/develop/clients/patterns/distributed-locks/) - Official Redlock documentation
 
