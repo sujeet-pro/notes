@@ -1620,9 +1620,9 @@ export const getRegistryByPageType = async (pageType: string): Promise<WidgetReg
 ### ESLint Configuration
 
 > [!NOTE]
-> **Version context (ESLint 9 / 10 + `eslint-plugin-boundaries` 6.x)**
+> **Version context (ESLint 9 / 10 + `eslint-plugin-boundaries` 7.x)**
 >
-> This configuration uses ESLint's flat config format (`eslint.config.js`), the default since [ESLint v9.0.0 (released 2024-04-05)](https://eslint.org/blog/2024/04/eslint-v9.0.0-released/). [ESLint v10](https://eslint.org/docs/latest/use/migrate-to-10.0.0) (February 2026) removed legacy `.eslintrc.*` support entirely. `eslint-plugin-boundaries` added flat-config support in v5.0, renamed `element-types` to `dependencies` in v6, the current major ([migration guide](https://www.jsboundaries.dev/docs/releases/migration-guides/v5-to-v6/)). It also needs `eslint-import-resolver-typescript` to follow path aliases.
+> This configuration uses ESLint's flat config format (`eslint.config.js`), the default since [ESLint v9.0.0 (released 2024-04-05)](https://eslint.org/blog/2024/04/eslint-v9.0.0-released/). [ESLint v10](https://eslint.org/docs/latest/use/migrate-to-10.0.0) (February 2026) removed legacy `.eslintrc.*` support entirely. `eslint-plugin-boundaries` added flat-config support in v5.0, renamed `element-types` to `dependencies` in v6, and renamed its `rules` option to `policies` in v7, the current major ([migration guide](https://www.jsboundaries.dev/docs/releases/migration-guides/v6-to-v7/)). It also needs `eslint-import-resolver-typescript` to follow path aliases.
 
 ```javascript title="eslint.config.js"
 // eslint.config.js
@@ -1654,8 +1654,8 @@ const upwardImports = [
 const restrict = (...patterns) => ({ "no-restricted-imports": ["error", { patterns }] })
 
 const from = (type, allowed) => ({
-  from: { type },
-  allow: { to: { type: allowed } },
+  from: { element: { type } },
+  allow: { to: { element: { type: allowed } } },
 })
 
 export default defineConfig([
@@ -1686,7 +1686,7 @@ export default defineConfig([
         "error",
         {
           default: "disallow",
-          rules: [
+          policies: [
             from("blocks", ["sdk", "blocks", "shared"]),
             // widget-to-widget is allowed here and flagged as a warning below
             from("widgets", ["sdk", "blocks", "shared", "widget-types", "widgets"]),
@@ -2141,6 +2141,6 @@ Maintainer and primary-source practitioner content:
 
 Tools and libraries:
 
-- [`eslint-plugin-boundaries` — github.com/javierbrea/eslint-plugin-boundaries](https://github.com/javierbrea/eslint-plugin-boundaries) — boundary plugin used in the lint config above (v5.0+ for flat config; v6.x current major).
+- [`eslint-plugin-boundaries` — github.com/javierbrea/eslint-plugin-boundaries](https://github.com/javierbrea/eslint-plugin-boundaries) — boundary plugin used in the lint config above (v5.0+ for flat config; v7.x current major).
 - [`server-only` — Next.js docs](https://nextjs.org/docs/app/getting-started/server-and-client-components#preventing-environment-poisoning) and [`client-only` — npm](https://www.npmjs.com/package/client-only) — RSC environment-poisoning guards.
 - [Vitest — vitest.dev](https://vitest.dev/) — Vite-native testing framework used in the test examples.
