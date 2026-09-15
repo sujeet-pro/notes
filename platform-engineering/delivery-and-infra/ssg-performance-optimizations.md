@@ -63,7 +63,7 @@ Three architectural decisions compound to determine an SSG site's TTFB, blast ra
 
 ## SSG vs SSR vs ISR vs CSR
 
-Few products need one rendering mode everywhere: modern frameworks (Next.js 16, Astro 5, SvelteKit) let you mix per route. Pick the mode by data freshness and personalization cost, not by ideology.
+Few products need one rendering mode everywhere: modern frameworks (Next.js 16, Astro 7, SvelteKit) let you mix per route. Pick the mode by data freshness and personalization cost, not by ideology.
 
 | Property                        | SSG                                | SSR                            | ISR (revalidate)                                | CSR                                              |
 | ------------------------------- | ---------------------------------- | ------------------------------ | ----------------------------------------------- | ------------------------------------------------ |
