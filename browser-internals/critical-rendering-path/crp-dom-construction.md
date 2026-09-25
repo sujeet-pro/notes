@@ -74,7 +74,7 @@ The HTML parser transforms raw bytes into a DOM tree. At a high level this follo
 
 ### Stage 1: Tokenization
 
-The tokenizer is a state machine with **80 distinct states** in the current Living Standard ([§13.2.5 — Tokenization](https://html.spec.whatwg.org/multipage/parsing.html#tokenization)) that processes the input character stream and emits tokens. Key state categories:
+The tokenizer is a state machine with **84 distinct states** in the current Living Standard (the processing-instruction states were added in 2026) ([§13.2.5 — Tokenization](https://html.spec.whatwg.org/multipage/parsing.html#tokenization)) that processes the input character stream and emits tokens. Key state categories:
 
 | State Category           | Purpose                      | Example Transitions                      |
 | ------------------------ | ---------------------------- | ---------------------------------------- |
@@ -85,7 +85,7 @@ The tokenizer is a state machine with **80 distinct states** in the current Livi
 | **RCDATA / RAWTEXT**     | Title, textarea, style, xmp  | Tags treated as text until matching end  |
 | **Character references** | Entity decoding              | `&amp;` → `&`                            |
 
-The tokenizer emits **six token types**: DOCTYPE, start tag, end tag, comment, character, and end-of-file ([§13.2.5 — Tokenization](https://html.spec.whatwg.org/multipage/parsing.html#tokenization)). Tokens are passed one-by-one to tree construction; tree construction may switch the tokenizer back into a different state (for example, the tree builder flips the tokenizer into `script data` when it sees a `<script>` start tag), which is why HTML tokenization is **not** a context-free state machine ([§13.2.6.2 — Parsing elements that contain only text](https://html.spec.whatwg.org/multipage/parsing.html#parsing-elements-that-contain-only-text)).
+The tokenizer emits **six classic token types**: DOCTYPE, start tag, end tag, comment, character, and end-of-file, plus the processing-instruction token added in 2026 ([§13.2.5 — Tokenization](https://html.spec.whatwg.org/multipage/parsing.html#tokenization)). Tokens are passed one-by-one to tree construction; tree construction may switch the tokenizer back into a different state (for example, the tree builder flips the tokenizer into `script data` when it sees a `<script>` start tag), which is why HTML tokenization is **not** a context-free state machine ([§13.2.6.2 — Parsing elements that contain only text](https://html.spec.whatwg.org/multipage/parsing.html#parsing-elements-that-contain-only-text)).
 
 ### Stage 2: Tree Construction
 
