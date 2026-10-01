@@ -265,6 +265,8 @@ CPU graphs are a poor early warning: one stuck loop on a 16-core box is about 6%
 
 **[`monitorEventLoopDelay`](https://nodejs.org/api/perf_hooks.html#perf_hooksmonitoreventloopdelayoptions)** records a histogram, in nanoseconds, from a timer that fires every `resolution` ms (default 10). The values include that interval, so subtract it before judging. As a rule of thumb, a p99 that stays above about 100 ms means callbacks are running too long. It does not show thread pool saturation, which leaves the loop free.
 
+Node.js 26.5.0 and 24.19.0 added a `samplePerIteration` option that samples once per loop iteration instead. The two modes produce different numbers, so do not compare them.
+
 **[`performance.eventLoopUtilization`](https://nodejs.org/api/perf_hooks.html#performanceeventlooputilizationutilization1-utilization2)** returns `idle`, `active` and `utilization`, the fraction of time the loop was not waiting in the kernel. It approaches 1 when the loop has no spare capacity. Sustained values above roughly 0.8 are a reasonable cue to move work off the loop, shed load or scale out.
 
 ```js title="loop-health.js"
