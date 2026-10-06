@@ -62,7 +62,7 @@ Routing chooses the PoP. Inside it, stateless layer-4 load balancers hash each p
 ### Transport and compression
 
 - **HTTP/3 over QUIC** ([RFC 9114](https://www.rfc-editor.org/rfc/rfc9114), [RFC 9000](https://www.rfc-editor.org/rfc/rfc9000)): no transport-level head-of-line blocking, TLS 1.3 built into the handshake, and connections that survive a client's change of IP address. A CDN can speak HTTP/3 to clients while the origin still speaks HTTP/1.1 or HTTP/2.
-- **TLS 1.3** ([RFC 8446](https://www.rfc-editor.org/rfc/rfc8446)): a full handshake takes one round trip, and resumption can send 0-RTT data, which is replayable, so keep it to safe requests.
+- **TLS 1.3** ([RFC 9846](https://www.rfc-editor.org/rfc/rfc9846)): a full handshake takes one round trip, and resumption can send 0-RTT data, which is replayable, so keep it to safe requests.
 
 | Coding | Specification | Strength | Typical edge role |
 | --- | --- | --- | --- |
@@ -420,7 +420,7 @@ These alert bands are illustrative starting points; tune them to your own baseli
 - [RFC 8246: HTTP Immutable Responses](https://www.rfc-editor.org/rfc/rfc8246)
 - [RFC 9213: Targeted HTTP Cache Control](https://www.rfc-editor.org/rfc/rfc9213)
 - [RFC 9114: HTTP/3](https://www.rfc-editor.org/rfc/rfc9114) and [RFC 9000: QUIC](https://www.rfc-editor.org/rfc/rfc9000)
-- [RFC 8446: TLS 1.3](https://www.rfc-editor.org/rfc/rfc8446)
+- [RFC 9846: TLS 1.3](https://www.rfc-editor.org/rfc/rfc9846)
 - [RFC 7932: Brotli](https://www.rfc-editor.org/rfc/rfc7932) and [RFC 8878: Zstandard](https://www.rfc-editor.org/rfc/rfc8878)
 - [W3C Edge Architecture Specification 1.0](https://www.w3.org/TR/edge-arch/)
 
