@@ -201,7 +201,7 @@ Chrome 138 disabled Manifest V2 (MV2) extensions for all users in July 2025, and
 
 - **Firefox** — Mozilla has stated it has no plans to deprecate MV2 and will give at least 12 months' notice if that ever changes; the original uBlock Origin still ships there[^firefox-mv2].
 - **Brave** — since v1.81, Brave hosts MV2 builds of uBlock Origin, AdGuard, NoScript, and uMatrix on its own backend, installable from `brave://settings/extensions/v2`[^brave-mv2]. Brave Shields (the built-in Rust ad blocker) also runs independently of any extension API.
-- **Opera** — said in September 2025 that existing MV2 extensions would keep working "for the foreseeable future"[^opera-mv2]. Treat this as a vendor commitment, not a guarantee, now that upstream Chromium has removed the MV2 code. Vivaldi also still supported them.
+- **Opera** — said in September 2025 that existing MV2 extensions would keep working "for the foreseeable future"[^opera-mv2]. Treat this as a vendor commitment, not a guarantee, now that upstream Chromium has removed the MV2 code. Vivaldi, by contrast, signalled in mid-2026 that it was ending MV2 support[^vivaldi-mv2].
 
 > [!CAUTION]
 > "MV3 is fine for me" is a defensible position for casual browsing, but if your work depends on cosmetic filtering, scriptlet injection, or large custom rule sets (mainstream ad blockers ship lists in the hundreds of thousands), uBlock Origin Lite is structurally weaker. Plan for a second browser if you actually rely on those features.
@@ -279,3 +279,5 @@ The split eliminates tool-switching: quick lookups in the desktop app, coding in
 [^claude-chrome-models]: [Get started with Claude in Chrome](https://support.claude.com/en/articles/12012173-get-started-with-claude-in-chrome) — Anthropic help centre; availability, capabilities, and model selection.
 
 [^opera-mv2]: [Yes, you can still use MV2 extensions on Opera](https://blogs.opera.com/news/2025/09/mv2-extensions-opera/) — Opera, September 10, 2025.
+
+[^vivaldi-mv2]: [Vivaldi clarifies what's happening to uBlock Origin and other MV2 extensions](https://piunikaweb.com/2026/07/13/vivaldi-ublock-origin-mv2-extensions-clarification) — PiunikaWeb, July 13, 2026 (reporting a Vivaldi team member's statement).
