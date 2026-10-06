@@ -1622,7 +1622,7 @@ export const getRegistryByPageType = async (pageType: string): Promise<WidgetReg
 > [!NOTE]
 > **Version context (ESLint 9 / 10 + `eslint-plugin-boundaries` 7.x)**
 >
-> This configuration uses ESLint's flat config format (`eslint.config.js`), the default since [ESLint v9.0.0 (released 2024-04-05)](https://eslint.org/blog/2024/04/eslint-v9.0.0-released/). [ESLint v10](https://eslint.org/docs/latest/use/migrate-to-10.0.0) (February 2026) removed legacy `.eslintrc.*` support entirely. `eslint-plugin-boundaries` added flat-config support in v5.0, renamed `element-types` to `dependencies` in v6, and renamed its `rules` option to `policies` in v7, the current major ([migration guide](https://www.jsboundaries.dev/docs/releases/migration-guides/v6-to-v7/)). It also needs `eslint-import-resolver-typescript` to follow path aliases.
+> This configuration uses ESLint's flat config format (`eslint.config.js`), the default since [ESLint v9.0.0 (released 2024-04-05)](https://eslint.org/blog/2024/04/eslint-v9.0.0-released/). [ESLint v10](https://eslint.org/docs/latest/use/migrate-to-10.0.0) (February 2026) removed legacy `.eslintrc.*` support entirely. `eslint-plugin-boundaries` added flat-config support in v5.0, renamed `element-types` to `dependencies` in v6, and renamed its `rules` option to `policies` in v7, the current major ([migration guide](https://www.jsboundaries.dev/docs/releases/migration-guides/v6-to-v7/)). It also needs `eslint-import-resolver-typescript` to follow path aliases. `typescript-eslint` does not yet support TypeScript 7, so the lint toolchain has to stay on TypeScript 6.x.
 
 ```javascript title="eslint.config.js"
 // eslint.config.js
@@ -1989,7 +1989,7 @@ describe('AddToCartButton', () => {
 > [!NOTE]
 > **Version context (TypeScript 6.0 makes strict the default)**
 >
-> All strict flags shown were the recommended baseline through the TypeScript 5.x line. As of [TypeScript 6.0 (released 2026-03-23)](https://devblogs.microsoft.com/typescript/announcing-typescript-6-0/), `"strict": true` is the default — explicitly setting it remains valid and is recommended for clarity. TypeScript 7.0, the Go-based compiler, will turn the 6.0 deprecations (`baseUrl`, `outFile`, `alwaysStrict: false`, …) into hard errors, which is why the config below uses relative `paths` without `baseUrl`.
+> All strict flags shown were the recommended baseline through the TypeScript 5.x line. As of [TypeScript 6.0 (released 2026-03-23)](https://devblogs.microsoft.com/typescript/announcing-typescript-6-0/), `"strict": true` is the default — explicitly setting it remains valid and is recommended for clarity. [TypeScript 7.0](https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/), the Go-based compiler, shipped in July 2026 and turns the 6.0 deprecations (`baseUrl`, `outFile`, `alwaysStrict: false`, …) into hard errors, which is why the config below uses relative `paths` without `baseUrl`. Tools that embed the compiler API, including `typescript-eslint`, still run on TypeScript 6.0.
 
 ```jsonc
 // tsconfig.json
