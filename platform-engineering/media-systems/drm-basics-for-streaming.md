@@ -651,6 +651,17 @@ packager \
 
 For production workflows, keys come from a DRM service via [CPIX (DASH-IF Content Protection Information Exchange)](https://dashif.org/guidelines/) rather than command-line arguments. A CPIX document carries keys, key IDs, PSSH data and any track-specific filtering rules.
 
+Shaka Packager reads CPIX input directly from [version 3.9.0](https://github.com/shaka-project/shaka-packager/blob/main/CHANGELOG.md) (July 2026), though not yet together with key rotation (`--crypto_period_duration`):
+
+```bash
+packager \
+  'in=video.mp4,stream=video,output=video.mp4' \
+  'in=video.mp4,stream=audio,output=audio.mp4' \
+  --protection_scheme cbcs \
+  --enable_cpix_encryption \
+  --cpix keys.cpix
+```
+
 ### Output Structure
 
 A packaged CMAF asset typically contains:
