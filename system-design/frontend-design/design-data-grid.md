@@ -80,7 +80,7 @@ Every grid is some version of these three. What differs is **which layers the li
 
 ### Headless: TanStack Table
 
-TanStack Table (v8, the rewrite of what was formerly React Table) ships table logic — state, row models, sorting, filtering, grouping, pagination — without any rendering. The core (`@tanstack/table-core`) is framework-agnostic; thin adapters wrap it for React, Vue, Solid, Svelte, Angular, Lit, Qwik and others ([Migrating to v8](https://tanstack.com/table/v8/docs/guide/migrating)).
+TanStack Table (v9, stable since August 2026; v8 was the rewrite of what was formerly React Table) ships table logic — state, row models, sorting, filtering, grouping, pagination — without any rendering. The core (`@tanstack/table-core`) is framework-agnostic; thin adapters wrap it for React, Vue, Solid, Svelte, Angular, Lit and others (the Qwik adapter is still on v8) ([Migrating to v9](https://tanstack.com/table/latest/docs/framework/react/guide/migrating)).
 
 ```mermaid
 %%{init: {'htmlLabels': false}}%%
@@ -111,26 +111,36 @@ flowchart TB
 
 **How it works.**
 
-The React adapter exposes `useReactTable`, which returns a table instance. You call methods like `getHeaderGroups()`, `getRowModel()`, and `getVisibleCells()` to build your own markup. Sorting, filtering, and pagination are opt-in: you pass the matching row model (`getSortedRowModel()` and friends) alongside `getCoreRowModel()`.
+The React adapter exposes `useTable` (v8's `useReactTable`), which returns a table instance. You call methods like `getHeaderGroups()`, `getRowModel()`, and `getVisibleCells()` to build your own markup. Sorting, filtering, and pagination are opt-in features and row models that you register with `tableFeatures()`.
 
-```tsx title="TanStack Table v8 setup" collapse={1-8}
+```tsx title="TanStack Table v9 setup" collapse={1-10}
 import {
-  useReactTable,
-  getCoreRowModel,
-  getSortedRowModel,
+  useTable,
+  tableFeatures,
+  rowSortingFeature,
+  columnVisibilityFeature,
+  createSortedRowModel,
+  sortFns,
   flexRender,
 } from "@tanstack/react-table"
 import { useState } from "react"
 
+// v9: register only the features and row models you use
+const features = tableFeatures({
+  rowSortingFeature,
+  columnVisibilityFeature, // provides row.getVisibleCells()
+  sortedRowModel: createSortedRowModel(),
+  sortFns,
+})
+
 function Grid({ data, columns }) {
   const [sorting, setSorting] = useState([])
-  const table = useReactTable({
+  const table = useTable({
+    features,
     data,
     columns,
     state: { sorting },
     onSortingChange: setSorting,
-    getCoreRowModel: getCoreRowModel(),
-    getSortedRowModel: getSortedRowModel(),
   })
 
   return (
@@ -153,7 +163,7 @@ function Grid({ data, columns }) {
 
 - Teams wanting full control over markup and styling.
 - Design systems with non-negotiable HTML structure.
-- Apps where bundle size is a hard constraint — the library ships no UI, so it is far smaller than the full-featured grids ([@tanstack/react-table](https://bundlephobia.com/package/@tanstack/react-table)).
+- Apps where bundle size is a hard constraint — `@tanstack/react-table` 9 is about 12 KB minified + gzipped with sorting only, and about 29 KB with every feature (`stockFeatures`), measured with esbuild with React excluded ([@tanstack/react-table](https://bundlephobia.com/package/@tanstack/react-table)).
 - Projects already using a virtualization library (`react-window`, `@tanstack/react-virtual`).
 
 **Implementation complexity:**
@@ -395,7 +405,7 @@ const dataGridProps = {
 
 | Factor             | Headless (TanStack)       | Full-Featured (AG Grid)   | Canvas-Based   | React-Integrated (MUI X)            |
 | ------------------ | ------------------------- | ------------------------- | -------------- | ----------------------------------- |
-| Bundle size        | Small; ships no UI  | Several hundred KB gz with all modules | Custom | ~140 KB gz, excluding Material UI core and Emotion |
+| Bundle size        | ~12-29 KB gz by features  | Several hundred KB gz with all modules | Custom | ~140 KB gz, excluding Material UI core and Emotion |
 | Max rows (client)  | Depends on virtualization | 100K+ (client-side model) | Limited by memory | Paginated ≤100/page (MIT); virtual scroll in Pro |
 | Rendering control  | Full                      | Limited                   | Full           | Limited                             |
 | Virtualization     | DIY                       | Built in                  | Native         | Built in                            |
@@ -1058,6 +1068,7 @@ Dozens of continuously updating columns stay manageable because only visible cel
 
 - [WAI-ARIA Grid Pattern](https://www.w3.org/WAI/ARIA/apg/patterns/grid/) — definitive accessibility specification for data grids.
 - [WAI-ARIA Grid and Table Properties](https://www.w3.org/WAI/ARIA/apg/practices/grid-and-table-properties/) — `aria-rowcount`, `aria-rowindex`, virtualization rules.
+- [TanStack Table — Migrating to v9](https://tanstack.com/table/latest/docs/framework/react/guide/migrating) — `useTable`, `tableFeatures`, tree-shaking.
 - [TanStack Table v8 — Migrating to v8](https://tanstack.com/table/v8/docs/guide/migrating) — headless rewrite rationale and API.
 - [TanStack Virtual — `Virtualizer` API](https://tanstack.com/virtual/latest/docs/api/virtualizer) — `measureElement`, `ResizeObserver`-driven dynamic sizing, transform positioning.
 - [AG Grid Row Models](https://www.ag-grid.com/javascript-data-grid/row-models/) — client-side, infinite, server-side, and viewport row models.
