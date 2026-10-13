@@ -576,7 +576,7 @@ homebrew_formulae:
 homebrew_casks:
   - cursor
   - visual-studio-code
-  - chatgpt-atlas
+  # chatgpt-atlas removed: discontinued by OpenAI, Homebrew cask disabled
   - claude
   - claude-code
   - zoom
@@ -623,7 +623,7 @@ Symlinks point from `~/.zshrc` → `~/dot-files/.zshrc`. Changes in either locat
 | `aichat`             | CLI interface to multiple LLMs, aliased to `ai`  |
 | Claude (desktop app) | Conversational AI assistant                      |
 | Claude Code          | AI coding agent for terminal                     |
-| ChatGPT Atlas        | Browser with ChatGPT integration                 |
+| ChatGPT Atlas        | Discontinued; stopped working on 9 August 2026   |
 
 ## Takeaways
 
