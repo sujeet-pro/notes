@@ -195,7 +195,7 @@ A key can fail both ways. Too narrow, and different representations collide: a F
 2. **Normalised headers:** map raw locales to `en`, `fr`, `de` or a fallback, or devices to `mobile`, `tablet` and `desktop`, at the edge, before the lookup.
 3. **A custom low-cardinality header**, with a hard cap on values.
 
-Not every CDN honours `Vary`. Cloudflare ignores most of it, apart from `Accept-Encoding` and its image-format option.
+Not every CDN honours `Vary` by default. Cloudflare ignored most of it for years, and now [Cache Rules can honour it](https://developers.cloudflare.com/changelog/post/2026-07-02-vary-for-cache-rules/) on all plans.
 
 Changing a cache-key policy effectively empties the affected part of the cache, so roll it out when traffic is low.
 
