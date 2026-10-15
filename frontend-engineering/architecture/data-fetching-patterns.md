@@ -811,10 +811,10 @@ es.addEventListener('order', (e) => updateOrder(JSON.parse(e.data)))
 
 ### WebTransport
 
-[WebTransport][w3c-webtransport] is the new option, layered on HTTP/3 over QUIC. It is still a W3C Working Draft[^webtransport-cr] but already ships in Chrome (since 97), Firefox (since 114), and Safari (from 26.4). The API exposes both **reliable bidirectional streams** (similar to WebSocket but multiple in parallel, with no shared head-of-line blocking) and **unreliable datagrams** (similar to UDP, ideal for input streams in games or low-latency telemetry). Use it when packet loss is realistic and one stalled stream cannot be allowed to freeze the channel.
+[WebTransport][w3c-webtransport] is the new option, layered on HTTP/3 over QUIC. It reached W3C Candidate Recommendation in July 2026[^webtransport-cr] and ships in Chrome (since 97), Firefox (since 114), and Safari (from 26.4). The API exposes both **reliable bidirectional streams** (similar to WebSocket but multiple in parallel, with no shared head-of-line blocking) and **unreliable datagrams** (similar to UDP, ideal for input streams in games or low-latency telemetry). Use it when packet loss is realistic and one stalled stream cannot be allowed to freeze the channel.
 
 [w3c-webtransport]: https://www.w3.org/TR/webtransport/
-[^webtransport-cr]: [W3C WebTransport publication history](https://www.w3.org/standards/history/webtransport/).
+[^webtransport-cr]: [W3C WebTransport publication history](https://www.w3.org/standards/history/webtransport/). Candidate Recommendation Snapshot dated 2026-07-30.
 
 ### Selection matrix
 
