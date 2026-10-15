@@ -28,7 +28,7 @@ flowchart TB
         direction TB
         SrvApp[Application servers]
         SrvSDK["Server Core SDK<br/>(@statsig/statsig-node-core, etc.)"]
-        Adapter[(Optional DataAdapter<br/>Redis / Edge Config)]
+        Adapter[(Optional DataAdapter<br/>Redis / Global Config)]
     end
 
     subgraph Client["Browser / mobile"]
@@ -59,7 +59,7 @@ flowchart TB
 - **Two evaluation models, one assignment algorithm.** Server SDKs download the full ruleset and evaluate locally; client SDKs receive pre-computed values for the current user from `/initialize`. Both produce the same bucket because both feed `SHA-256(salt + unitID)` into a `mod 10000` (experiments) or `mod 1000` (layers) bucket assignment ([How Evaluation Works](https://docs.statsig.com/sdks/how-evaluation-works)).
 - **Deterministic, stateless.** SDKs do not persist `user → bucket` mappings. The hash is recomputed every check; the same user gets the same bucket as long as the rule's salt is unchanged ([How Evaluation Works](https://docs.statsig.com/sdks/how-evaluation-works)).
 - **Bootstrap is the recommended pattern for SSR.** A server-side `getClientInitializeResponse(user)` produces a JSON payload you can inline into the page; the browser SDK then calls `initializeSync` with no network request, eliminating UI flicker ([Server Core docs](https://docs.statsig.com/server-core/node-core), [Client SDK docs](https://docs.statsig.com/client/javascript-sdk)).
-- **Failure mode is "serve last known good."** Server SDKs keep evaluating from in-memory specs when the API is unreachable; new instances coming up during an outage need a `DataAdapter` (Redis, Vercel Edge Config, your own table) to recover state ([DataAdapter docs](https://docs.statsig.com/server/concepts/data_store)).
+- **Failure mode is "serve last known good."** Server SDKs keep evaluating from in-memory specs when the API is unreachable; new instances coming up during an outage need a `DataAdapter` (Redis, Vercel Global Config, your own table) to recover state ([DataAdapter docs](https://docs.statsig.com/server/concepts/data_store)).
 - **Two deployment models.** Statsig Cloud is fully managed; Statsig Warehouse Native runs the Stats Engine inside your BigQuery / Snowflake / Redshift / Databricks. Pick by where your metric source-of-truth already lives, not by raw price ([WHN vs. Cloud](https://docs.statsig.com/statsig-warehouse-native/native-vs-cloud)).
 
 ## Mental model
@@ -426,7 +426,7 @@ flowchart TB
         W[Writer SDK instance<br/>implements get + set]
     end
 
-    Store[(Shared store<br/>Redis / Edge Config / DB)]
+    Store[(Shared store<br/>Redis / Global Config / DB)]
 
     subgraph Readers["Webserver fleet (read-only DataAdapter)"]
         direction TB
@@ -477,16 +477,16 @@ The recommended topology:
 
 Polling for ongoing updates via the `DataAdapter` is currently supported in the Node.js, Ruby, Go, Java, and .NET SDKs ([DataAdapter docs](https://docs.statsig.com/server/concepts/data_store)). Other languages still need to fall back to the Statsig CDN once after cold start.
 
-### Vercel Edge Config (the canonical hosted DataAdapter)
+### Vercel Global Config, formerly Edge Config (the canonical hosted DataAdapter)
 
-The Vercel adapter ships in `statsig-node-vercel` (note: not `@statsig/vercel-server`) and exposes `EdgeConfigDataAdapter` ([Vercel guide](https://vercel.com/docs/edge-config/edge-config-integrations/statsig-edge-config), [GitHub source](https://github.com/statsig-io/vercel-data-adapter-node)). It targets the **legacy** `statsig-node` SDK today:
+The Vercel adapter ships in `statsig-node-vercel` (note: not `@statsig/vercel-server`) and exposes `EdgeConfigDataAdapter` ([Vercel guide](https://vercel.com/docs/global-config/global-config-integrations/statsig-global-config), [GitHub source](https://github.com/statsig-io/vercel-data-adapter-node)). It targets the **legacy** `statsig-node` SDK today:
 
 ```ts title="vercel-edge-bootstrap.ts" wrap
 import Statsig from "statsig-node"
-import { createClient } from "@vercel/edge-config"
+import { createClient } from "@vercel/global-config"
 import { EdgeConfigDataAdapter } from "statsig-node-vercel"
 
-const edgeConfigClient = createClient(process.env.EDGE_CONFIG!)
+const edgeConfigClient = createClient(process.env.GLOBAL_CONFIG!)
 const dataAdapter = new EdgeConfigDataAdapter({
   edgeConfigClient,
   edgeConfigItemKey: process.env.EDGE_CONFIG_ITEM_KEY!,
@@ -495,7 +495,7 @@ const dataAdapter = new EdgeConfigDataAdapter({
 await Statsig.initialize("statsig-server-api-key-here", { dataAdapter })
 ```
 
-The Statsig Vercel native integration pushes config updates into your Edge Config item automatically, so the adapter's read-only `get` is enough for most setups.
+The Statsig Vercel native integration pushes config updates into your Global Config item automatically, so the adapter's read-only `get` is enough for most setups.
 
 ### Redis (write-it-yourself)
 
@@ -564,7 +564,7 @@ A short list of opinionated defaults from running this in production:
 - [JavaScript Client SDK (Web)](https://docs.statsig.com/client/javascript-sdk) — modern `@statsig/js-client` init, `details.reason`, `dataAdapter`.
 - [Server Data Stores / Data Adapter](https://docs.statsig.com/server/concepts/data_store) — interface, cache key format, recommended single-writer topology.
 - [CDN Edge Testing](https://docs.statsig.com/guides/cdn-edge-testing) — the `download_config_specs` URL form.
-- [Using Edge Config with Statsig (Vercel)](https://vercel.com/docs/edge-config/edge-config-integrations/statsig-edge-config) — the canonical hosted `DataAdapter` example.
+- [Using Global Config with Statsig (Vercel)](https://vercel.com/docs/global-config/global-config-integrations/statsig-global-config) — the canonical hosted `DataAdapter` example.
 - [`statsig-io/node-js-server-sdk` Evaluator.ts](https://github.com/statsig-io/node-js-server-sdk/blob/main/src/Evaluator.ts) — open-source evaluation reference; the source of truth for byte-exact bucket reproduction.
 - [Statsig Warehouse Native vs. Cloud](https://docs.statsig.com/statsig-warehouse-native/native-vs-cloud) — the deployment-model trade-off matrix.
 - [WHN Pipeline Overview](https://docs.statsig.com/statsig-warehouse-native/analysis-tools/pipeline-overview) — what the warehouse-native pipeline actually computes.
