@@ -562,7 +562,7 @@ Champion program operating norms:
 
 ### 5.3 Measure usage, coverage, and detachment
 
-Adoption metrics are the only feedback loop that proves the system is landing. The [Omlet primer on measuring adoption](https://www.omlet.dev/blog/how-leaders-measure-design-system-adoption/) and [Productboard's write-up using `react-scanner`](https://www.productboard.com/blog/how-we-measure-adoption-of-a-design-system-at-productboard/) describe the same pattern from different angles: scan the codebase, count component instances, classify them as system / deprecated / custom, and trend over time.
+Adoption metrics are the only feedback loop that proves the system is landing. The [Omlet primer on measuring adoption](https://www.omlet.dev/blog/how-leaders-measure-design-system-adoption/) and [Productboard's write-up using `react-scanner`](http://web.archive.org/web/20260717172528/https://www.productboard.com/blog/how-we-measure-adoption-of-a-design-system-at-productboard/) describe the same pattern from different angles: scan the codebase, count component instances, classify them as system / deprecated / custom, and trend over time.
 
 | Metric                       | Definition                                                                                       | What it tells you                                                                                |
 | :--------------------------- | :----------------------------------------------------------------------------------------------- | :----------------------------------------------------------------------------------------------- |
@@ -691,7 +691,7 @@ The engineering behind this is covered in [Design System Implementation and Scal
 - [Smashing Magazine — One Formula To Rule Them All: The ROI Of A Design System](https://www.smashingmagazine.com/2022/09/formula-roi-design-system/) — accessible derivation of the standard ROI form, including the dip-then-break-even efficiency curve.
 - [Design Systems Collective — Design System ROI Formula](https://www.designsystemscollective.com/design-system-roi-formula-c7a9e9292728) — practitioner write-up of the same algebra with worked examples.
 - [Omlet — How design system leaders define and measure adoption](https://www.omlet.dev/blog/how-leaders-measure-design-system-adoption/) — adoption metrics and codebase scanning.
-- [Productboard Engineering — How we measure adoption of a design system](https://www.productboard.com/blog/how-we-measure-adoption-of-a-design-system-at-productboard/) — `react-scanner` based instrumentation.
+- [Productboard Engineering — How we measure adoption of a design system](http://web.archive.org/web/20260717172528/https://www.productboard.com/blog/how-we-measure-adoption-of-a-design-system-at-productboard/) (archived) — `react-scanner` based instrumentation.
 - [Atlassian — Turning Handoffs into Handshakes](https://www.atlassian.com/blog/how-we-build/turning-handoffs-into-handshakes-integrating-design-systems-for-ai-prototyping-at-scale) — champion program structure and training.
 
 **Tools and libraries**
