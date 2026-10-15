@@ -416,7 +416,7 @@ Operational patterns that scale:
 - **Pin or lock** consistently in applications, and automate upgrades with tools like Renovate or similar dependency bots so security work is continuous rather than heroic.
 - Maintain an **allowlist** (or carefully scoped denylist) for high-risk dependency classes: postinstall scripts, native addons, packages with frequent ownership churn.
 - Run [`npm audit`](https://docs.npmjs.com/cli/commands/npm-audit) as signal, not as gospel: triage by exploitability and reachability, not raw counts alone.
-- For regulated or high-assurance environments, align with a **software bill of materials** practice; the U.S. NTIA publishes widely referenced [minimum elements for an SBOM](https://www.ntia.gov/report/2021/minimum-elements-software-bill-materials-sbom) that many enterprises map their programs to.
+- For regulated or high-assurance environments, align with a **software bill of materials** practice; CISA and international partners publish the [2026 Minimum Elements for an SBOM](https://www.cisa.gov/resources-tools/resources/2026-minimum-elements-software-bill-materials-sbom), which replaces the 2021 NTIA list many programmes were built on.
 
 The goal is not zero dependencies. The goal is **knowable** dependencies with **bounded** upgrade work.
 
