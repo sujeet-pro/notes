@@ -197,7 +197,7 @@ sequenceDiagram
 - Tables with no foreign-key dependencies (parent or child).
 
 > [!NOTE]
-> Spirit ([block/spirit](https://github.com/block/spirit)) is gh-ost's modern reimplementation by Block (Cash App) — MySQL 8.0+ only, with multi-threaded row copy **and** multi-threaded binlog application, dynamic chunking (chunks sized to a time target, instead of a fixed row count), a checksum before cut-over, and resume-from-checkpoint. The trade-off, called out by Spirit's own README, is that it is unsuitable when read replicas must stay within ~10 s of the writer; the optimisations behind its stated goal of migrating a 10 TiB table in under five days assume the migration may push replicas farther behind than gh-ost would.
+> Spirit ([block/spirit](https://github.com/block/spirit)) is gh-ost's modern reimplementation by Block (Cash App) — MySQL 8.0+ only, with multi-threaded row copy **and** multi-threaded binlog application, dynamic chunking (copy chunks sized to a byte budget and checksum chunks to a time target, instead of a fixed row count), a checksum before cut-over, and resume-from-checkpoint. The trade-off, called out by Spirit's own README, is that it is unsuitable when read replicas must stay within ~10 s of the writer; the optimisations behind its stated goal of migrating a 10 TiB table in under five days assume the migration may push replicas farther behind than gh-ost would.
 
 ### Path 3: Native instant DDL — MySQL 8.0+ and PostgreSQL 11+
 
