@@ -339,6 +339,8 @@ Supply-chain hygiene per the OWASP A03 prevention list:[^a03]
 3. **Lockfile discipline** — pin versions; review transitive bumps deliberately rather than letting `^` ranges float in production.
 4. **Private proxy registry** — proxy public packages, scan before allowing, and block direct internet pulls from build runners.
 
+Since npm 12 (July 2026), dependency install scripts [no longer run unless you approve them](https://github.blog/changelog/2026-07-08-npm-install-time-security-and-gat-bypass2fa-deprecation/). Keep that default: install scripts are how Shai-Hulud got its first foothold.
+
 5. **Subresource Integrity (SRI)** for any third-party browser asset:
 
 ```html
@@ -605,7 +607,7 @@ function processInput(untrusted: string) {
 
 ## A09: Security Logging & Alerting Failures
 
-A09 keeps #9 with the deliberate rename from "Security Logging and Monitoring Failures": **alerting** is the verb that matters. The category has only 5 mapped CWEs and 723 CVEs because it is hard to detect via static testing — it returned through the community survey for the third time.[^a09] As a calibration point, the IBM *Cost of a Data Breach 2025* report puts the global mean time to identify and contain a breach at **241 days**, the lowest in nine years and still measured in hundreds of days.[^ibm]
+A09 keeps #9 with the deliberate rename from "Security Logging and Monitoring Failures": **alerting** is the verb that matters. The category has only 5 mapped CWEs and 723 CVEs because it is hard to detect via static testing — it returned through the community survey for the third time.[^a09] As a calibration point, the IBM *Cost of a Data Breach 2026* report puts the global mean time to identify and contain a breach at **247 days**, up from 241 the year before.[^ibm]
 
 ### What to log
 
@@ -713,7 +715,7 @@ Use the Top 10 as a baseline for threat modeling, code-review checklists, and se
 - [NIST SP 800-63B-4 Digital Identity Guidelines](https://pages.nist.gov/800-63-4/sp800-63b.html) — authentication requirements.
 - [NIST SP 800-61r3 Incident Response Recommendations](https://csrc.nist.gov/pubs/sp/800/61/r3/final) — incident response.
 - [RFC 6749 OAuth 2.0](https://datatracker.ietf.org/doc/html/rfc6749) and [OAuth 2.1 draft](https://datatracker.ietf.org/doc/html/draft-ietf-oauth-v2-1) — authorization framework.
-- [RFC 8446 TLS 1.3](https://datatracker.ietf.org/doc/html/rfc8446) — transport security.
+- [RFC 9846 TLS 1.3](https://www.rfc-editor.org/rfc/rfc9846.html) — transport security; obsoletes RFC 8446.
 - [SLSA — Supply-chain Levels for Software Artifacts](https://slsa.dev/) — build-integrity framework.
 
 [^owasp-intro]: OWASP, [Introduction — OWASP Top 10:2025](https://owasp.org/Top10/2025/0x00_2025-Introduction/). Methodology, dataset (2.8M+ applications), 589 CWEs analyzed, 248 CWEs across the 10 categories, eight categories from data and two from the community survey.
@@ -727,4 +729,4 @@ Use the Top 10 as a baseline for threat modeling, code-review checklists, and se
 [^a08]: OWASP, [A08:2025 Software or Data Integrity Failures](https://owasp.org/Top10/2025/A08_2025-Software_or_Data_Integrity_Failures/). 14 CWEs; ~501k occurrences; 3,331 CVEs; clarifying rename from "Software and Data Integrity Failures".
 [^a09]: OWASP, [A09:2025 Security Logging & Alerting Failures](https://owasp.org/Top10/2025/A09_2025-Security_Logging_and_Alerting_Failures/). 5 CWEs; ~260k occurrences; 723 CVEs; renamed from "Security Logging and Monitoring Failures".
 [^a10]: OWASP, [A10:2025 Mishandling of Exceptional Conditions](https://owasp.org/Top10/2025/A10_2025-Mishandling_of_Exceptional_Conditions/). New category in 2025; 24 CWEs; ~770k occurrences; 3,416 CVEs.
-[^ibm]: IBM, [2025 Cost of a Data Breach Report](https://www.ibm.com/think/x-force/2025-cost-of-a-data-breach-navigating-ai). Mean time to identify and contain a breach = 241 days, the lowest in nine years.
+[^ibm]: IBM, [Cost of a Data Breach Report 2026](https://www.ibm.com/reports/data-breach). Mean time to identify and contain a breach = 247 days (241 in the 2025 report).
