@@ -387,7 +387,7 @@ For live streams, `EXT-X-ENDLIST` is absent. The player periodically re-fetches 
 
 ### MPEG-DASH
 
-Dynamic Adaptive Streaming over HTTP (DASH) is ISO/IEC 23009-1 (5th edition: 2022), developed through ISO rather than by one vendor. It is codec-agnostic: the standard defines the manifest and segment addressing and leaves the media format open. Its XML manifest is verbose but expressive, describing multiple periods, ad insertion, audio languages and accessibility tracks precisely.
+Dynamic Adaptive Streaming over HTTP (DASH) is ISO/IEC 23009-1 (6th edition: 2026), developed through ISO rather than by one vendor. It is codec-agnostic: the standard defines the manifest and segment addressing and leaves the media format open. Its XML manifest is verbose but expressive, describing multiple periods, ad insertion, audio languages and accessibility tracks precisely.
 
 #### MPD structure
 
@@ -619,6 +619,10 @@ LL-DASH reaches similar latency differently:
 ```
 
 3. **CMSD (Common Media Server Data, CTA-5006)**: optional response headers through which origins and CDNs pass hints to the player, such as estimated throughput (`etp`) and a maximum suggested bitrate (`mb`). It is not specific to DASH.
+
+The [6th edition of ISO/IEC 23009-1](https://www.iso.org/standard/89027.html), published in July 2026, significantly overhauls segment sequences for low-latency and low-delay applications, and adds List MPDs and Media Presentation Insertion events.[^dash-6th]
+
+[^dash-6th]: [ISO/IEC 23009-1:2026 — Information technology — Dynamic adaptive streaming over HTTP (DASH) — Part 1](https://www.iso.org/standard/89027.html).
 
 ### WebRTC
 
@@ -912,7 +916,7 @@ Two things interact with the rest of the pipeline:
 
 - [RFC 8216 - HTTP Live Streaming](https://datatracker.ietf.org/doc/html/rfc8216) - HLS protocol specification
 - [draft-pantos-hls-rfc8216bis](https://datatracker.ietf.org/doc/html/draft-pantos-hls-rfc8216bis) - HLS protocol version 13 (in progress)
-- [ISO/IEC 23009-1:2022 - MPEG-DASH](https://www.iso.org/standard/83314.html) - DASH specification (5th edition)
+- [ISO/IEC 23009-1:2026 - MPEG-DASH](https://www.iso.org/standard/89027.html) - DASH specification (6th edition)
 - [ISO/IEC 23000-19:2024 - CMAF](https://www.iso.org/standard/85623.html) - Common Media Application Format
 - [ISO/IEC 23001-7:2023 - CENC](https://www.iso.org/standard/84637.html) - Common Encryption standard
 - [ITU-T H.264](https://www.itu.int/rec/T-REC-H.264) - Advanced Video Coding specification
