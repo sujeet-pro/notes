@@ -164,7 +164,7 @@ TCP is also hard to change. Middleboxes drop unfamiliar options, which is why [T
 
 ### The TLS 1.3 handshake
 
-TLS 1.3 is specified in [RFC 8446](https://www.rfc-editor.org/rfc/rfc8446).
+TLS 1.3 is specified in [RFC 9846](https://www.rfc-editor.org/rfc/rfc9846), which replaced RFC 8446 in 2026; the section links below point at the original.
 
 TLS 1.2 needs two round trips. TLS 1.3 needs one, because the client guesses the key exchange group and sends its key share in the first message (usually X25519 or P-256; a wrong guess costs an extra `HelloRetryRequest` round trip).
 
