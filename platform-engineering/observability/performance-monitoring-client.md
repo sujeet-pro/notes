@@ -247,7 +247,23 @@ Google's guides go deeper on [LCP](https://web.dev/articles/optimize-lcp), [INP]
 
 ## Soft navigations
 
-A single-page app changes routes without loading a new document, so a whole session collapses into one set of vitals, attributed to the landing URL. Chrome has been experimenting with soft navigation detection behind origin trials. Until it ships, record route changes yourself if you need per-route numbers.
+A single-page app changes routes without loading a new document, so for years a whole session collapsed into one set of vitals, attributed to the landing URL. Chrome [enables soft navigation detection by default from version 151](https://developer.chrome.com/docs/web-platform/soft-navigations). A soft navigation is a user-initiated change that updates the visible URL and results in a paint. The browser emits a `soft-navigation` entry for it, plus `interaction-contentful-paint` entries from which the new route's LCP can be measured.
+
+`web-vitals` 6 supports this behind an option:
+
+```typescript title="soft-navigations.ts"
+import { onCLS, onINP, onLCP } from "web-vitals"
+
+onLCP(send, { reportSoftNavs: true })
+onINP(send, { reportSoftNavs: true })
+onCLS(send, { reportSoftNavs: true })
+```
+
+Three things to plan for:
+
+- Use the metric's `navigationURL`, not `location.href`: a metric can be reported after the URL has moved on.
+- The option changes what the first page reports, because its CLS and INP are finalized at the first soft navigation.
+- Other browsers, and older Chrome, keep reporting per document. Store `navigationType` and do not mix the two populations in one percentile without looking.
 
 ## Performance APIs
 
