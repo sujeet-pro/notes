@@ -8,7 +8,7 @@ tags: [foundations, "distributed-systems", reliability, resilience, "circuit-bre
 
 Distributed outages rarely end at the first broken node. They become incidents because callers keep waiting on slow dependencies, retry policies multiply load across call chains, shared pools drain unrelated traffic, and fallback paths share fate with the dependency they were meant to replace.
 
-Every resilience pattern fixes one specific failure mechanism and introduces a new failure mode of its own. This note covers both sides: the ways systems fail, then the controls (timeouts, retries, breakers, bulkheads, fallbacks) and how each of them goes wrong.
+Every resilience pattern fixes one specific failure mechanism and introduces a new failure mode of its own. This note covers both sides: the ways systems fail, then the controls (timeouts, retries, breakers, bulkheads, fallbacks) and how each of them goes wrong. For deciding *what the product gives up* while those controls are active, see [Graceful degradation](graceful-degradation.md).
 
 ## The short version
 
@@ -128,7 +128,7 @@ sequenceDiagram
 
 ### Precondition: idempotency before retries
 
-Retries convert transient failures into duplicate requests. Repeating `GET`, `HEAD`, `PUT` or `DELETE` is normally safe under HTTP semantics, whereas `POST` writes (charge a card, send an SMS, create an order) need an explicit idempotency key so the server can deduplicate replays. The IETF has a draft for an [`Idempotency-Key` header](https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/).
+Retries convert transient failures into duplicate requests. Repeating `GET`, `HEAD`, `PUT` or `DELETE` is normally safe under HTTP semantics, whereas `POST` writes (charge a card, send an SMS, create an order) need an explicit idempotency key so the server can deduplicate replays. The IETF has a draft for an [`Idempotency-Key` header](https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/); the server-side design is covered in [Idempotency and exactly-once effects](idempotency-and-exactly-once.md).
 
 ### What to retry (and what to fail fast)
 
