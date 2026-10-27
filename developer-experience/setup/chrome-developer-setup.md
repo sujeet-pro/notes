@@ -194,6 +194,7 @@ Chrome 138 disabled Manifest V2 (MV2) extensions for all users in July 2025, and
 | October 2024             | Gradual MV2 disabling begins in Chrome stable                                        |
 | Chrome 138 (June 2025)   | Last version that can run MV2, and from July 2025 only under the enterprise policy   |
 | Chrome 139 (August 2025) | Enterprise policy removed; MV2 extensions stop working for all users                 |
+| August 31, 2026          | Remaining MV2 extensions removed from the Chrome Web Store                           |
 
 **Why MV3 limits ad blockers.** MV2's [`webRequest`](https://developer.chrome.com/docs/extensions/reference/api/webRequest) API let extensions intercept and modify network requests dynamically — that's how the original uBlock Origin made context-aware blocking decisions. MV3's [`declarativeNetRequest`](https://developer.chrome.com/docs/extensions/reference/api/declarativeNetRequest) requires extensions to declare static filtering rules in advance: each extension is guaranteed 30,000 enabled static rules (`GUARANTEED_MINIMUM_STATIC_RULES`), with anything beyond that drawn from a shared global pool whose remaining capacity depends on what other installed extensions have already enabled. The result is that uBlock Origin Lite is, in the words of the uBlock Origin wiki, "a pared-down version of uBO with a best effort at converting filter lists" to an MV3-compliant approach[^ubo-lite-limits].
 
