@@ -137,6 +137,8 @@ Choose **self-contained tokens** when:
 
 The de facto pattern for modern web SPAs is the **hybrid**: a short-lived JWT access token kept in JavaScript memory, plus a refresh token in an `HttpOnly; Secure; SameSite=Strict` cookie. An in-memory token is not sitting in storage for any later script to read, although XSS on the live page can still use or intercept it; `HttpOnly` keeps the refresh token out of JavaScript's reach. Backed by refresh-token rotation, this gives you JWT scalability with most of the revocation properties of a session.
 
+Stronger still is a **backend-for-frontend** (BFF): a small server component holds all the tokens and the browser only gets a session cookie. [RFC 10017](https://www.rfc-editor.org/rfc/rfc10017.html), OAuth 2.0 for Browser-Based Applications, strongly recommends it for business applications, sensitive applications and anything handling personal data.
+
 > [!WARNING]
 > "Just store the JWT in `localStorage`" is a recurring footgun. Any XSS on your origin lifts every token from `localStorage` — there is no equivalent of `HttpOnly` for it. Treat `localStorage` as world-readable from your own origin.
 
@@ -294,7 +296,7 @@ The mechanism: on `navigator.credentials.create()` or `.get()`, the browser writ
 
 **Where things stand:**
 
-- [WebAuthn Level 3](https://www.w3.org/TR/webauthn-3/) is still moving through the W3C process; Level 2 is the current Recommendation.
+- [WebAuthn Level 3](https://www.w3.org/TR/webauthn-3/) became a W3C Recommendation in August 2026. Additions over Level 2 include client capability discovery, credential creation in cross-origin iframes, conditional mediation (autofill-style passkey prompts), related origins, signal methods for keeping credential managers in step, and backup-state flags.
 - **Synced passkeys** (Apple iCloud Keychain, Google Password Manager, Microsoft account, plus third-party managers like 1Password and Bitwarden) roam credentials across the user's devices; the credential is the same key material everywhere.
 - **Moving passkeys between providers** is arriving in pieces. The [FIDO Alliance Credential Exchange Format (CXF)](https://fidoalliance.org/specifications-credential-exchange-specifications/), a Proposed Standard since August 2025, defines *what* gets moved; the Credential Exchange Protocol (CXP), still a working draft, defines *how*. Apple's iOS and macOS 26 let participating credential managers transfer passkeys directly between apps on the device.[^cxf]
 
@@ -488,8 +490,9 @@ A note on **Zero Trust**: the slogan "never trust, always verify", worked out in
 - [RFC 9449](https://datatracker.ietf.org/doc/html/rfc9449) — DPoP.
 - [RFC 9700](https://datatracker.ietf.org/doc/html/rfc9700) — OAuth 2.0 Security BCP (January 2025).
 - [RFC 9864](https://www.rfc-editor.org/rfc/rfc9864.html) — fully specified JOSE and COSE algorithm identifiers.
+- [RFC 10017](https://www.rfc-editor.org/rfc/rfc10017.html) — OAuth 2.0 for Browser-Based Applications.
 - [OAuth 2.1](https://datatracker.ietf.org/doc/draft-ietf-oauth-v2-1/) — Internet-Draft, not yet an RFC.
-- [WebAuthn Level 3](https://www.w3.org/TR/webauthn-3/) — in progress at the W3C.
+- [WebAuthn Level 3](https://www.w3.org/TR/webauthn-3/) — W3C Recommendation, August 2026.
 - [OpenID Connect Core 1.0](https://openid.net/specs/openid-connect-core-1_0.html).
 
 **NIST**
