@@ -819,7 +819,7 @@ The view counter must be near real-time, deduplicated, fraud-resistant, and shou
 %%{init: {'htmlLabels': false}}%%
 flowchart TB
     PLAYER[Video player] -->|playback heartbeat| INGEST[Event ingestion<br/>Kafka topic]
-    INGEST --> VALIDATE[Validate<br/>min watch time, replay window]
+    INGEST --> VALIDATE[Validate and classify<br/>view vs engaged view, replay window]
     VALIDATE --> DEDUP[Dedup<br/>Bloom filter on hash<br/>video + user + IP + UA]
     DEDUP --> AGG[Stream aggregator<br/>Flink / Spark<br/>per-video counters]
     AGG --> WRITE[Counter store<br/>Cassandra / Bigtable]
@@ -832,7 +832,7 @@ flowchart TB
 
 Counting rules in production:
 
-- A long-form view counts only after a minimum watch time (30 s is the figure usually quoted; YouTube does not publish its rule). Shorts are different: since 31 March 2025, [every start and replay counts, with no minimum](https://support.google.com/youtube/answer/10059070).
+- What counts as a view is a product decision, and it moves. Since [24 August 2026](https://blog.youtube/inside-youtube/engaged-views-youtube-explained) YouTube counts a public view from the first frame in every format; the stricter measure lives on as an *engaged view*, which still drives earnings. Keep the raw playback events and derive each published counter from them under a versioned definition.
 - Per-video bloom filter on `hash(video_id, user_id, ip, ua)` over a rolling window suppresses replays — accept ~1% false-positive rate (slight under-count) in exchange for a small, fixed memory budget.
 - Same-IP / same-cookie bursts are rate-limited and cross-checked against ML fraud signals before being added to the public count.
 - Public counts are computed at lower precision than internal counters (rounded for high-traffic videos) to disincentivize gaming.
