@@ -585,8 +585,8 @@ Cross-Origin-Embedder-Policy: require-corp
 
 ### WebAuthn (passkeys)
 
-[WebAuthn Level 3](https://www.w3.org/TR/webauthn-3/) reached W3C Candidate
-Recommendation Snapshot status on 2026-01-13.[^webauthn3] The model is public-key cryptography
+[WebAuthn Level 3](https://www.w3.org/TR/webauthn-3/) became a W3C
+Recommendation in August 2026.[^webauthn3] The model is public-key cryptography
 per site: the authenticator (TPM, Secure Enclave, hardware key, or password
 manager) generates a keypair scoped to the relying party ID, and the server
 only ever sees the public key. Synced passkeys do copy the private key between
@@ -958,7 +958,7 @@ session/auth surface of the SSR backend.
 [^csp3]: [W3C Content Security Policy Level 3, Working Draft](https://www.w3.org/TR/CSP3/).
 [^trusted-types-caniuse]: [caniuse — Trusted Types for DOM manipulation](https://caniuse.com/trusted-types) and [Web Platform Status — Trusted Types](https://webstatus.dev/features/trusted-types), Baseline since 2026-02-24.
 [^trusted-types-google]: Google, [Trusted Types — mid-2021 report](https://storage.googleapis.com/gweb-research2023-media/pubtools/6259.pdf) — analysis of DOM XSS reports to Google's VRP.
-[^webauthn3]: [W3C WebAuthn Level 3, Candidate Recommendation Snapshot 2026-01-13](https://www.w3.org/TR/webauthn-3/).
+[^webauthn3]: [W3C WebAuthn Level 3, Recommendation, August 2026](https://www.w3.org/TR/webauthn-3/).
 [^samesite-default]: [draft-ietf-httpbis-rfc6265bis](https://datatracker.ietf.org/doc/draft-ietf-httpbis-rfc6265bis/) — default `Lax`-like enforcement; Chromium shipped this default in Chrome 80, see [Chromium SameSite FAQ](https://www.chromium.org/updates/same-site/faq/).
 [^argon2-phc]: [Password Hashing Competition](https://www.password-hashing.net/) — Argon2 selected as winner on 2015-07-20; [`P-H-C/phc-winner-argon2`](https://github.com/P-H-C/phc-winner-argon2).
 [^sri-spec]: [W3C Subresource Integrity Level 2, Working Draft](https://www.w3.org/TR/sri-2/) — `sha256`, `sha384`, `sha512` digests; `crossorigin` required.
