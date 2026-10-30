@@ -549,7 +549,7 @@ The client **MUST** respect the `interval` and **MUST** back off when it receive
 | `expired_token`         | `device_code` lifetime exceeded `expires_in`.                 | Stop polling; restart from step 1 if needed.        |
 
 > [!WARNING]
-> The Device Code flow is phishable: an attacker can initiate a device flow against a target and trick the victim into approving the attacker's `user_code` (consent phishing). See [RFC 8628 §5.4](https://datatracker.ietf.org/doc/html/rfc8628#section-5.4) and the [cross-device flows security draft](https://datatracker.ietf.org/doc/draft-ietf-oauth-cross-device-security/). In practice: tell the user on the verification page which device and client is asking and for what, keep codes short-lived, rate-limit attempts, and treat unsolicited approvals as a signal in account-takeover detection.
+> The Device Code flow is phishable: an attacker can initiate a device flow against a target and trick the victim into approving the attacker's `user_code` (consent phishing). See [RFC 8628 §5.4](https://datatracker.ietf.org/doc/html/rfc8628#section-5.4) and the cross-device security BCP, [RFC 10027](https://www.rfc-editor.org/rfc/rfc10027.html). In practice: tell the user on the verification page which device and client is asking and for what, keep codes short-lived, rate-limit attempts, and treat unsolicited approvals as a signal in account-takeover detection.
 
 ---
 
@@ -870,7 +870,7 @@ flowchart TB
 - BFF maintains server-side session
 - Session ID in `HttpOnly`, `Secure`, `SameSite=Strict` cookie
 - BFF proxies API requests with access token
-- [OAuth 2.0 for Browser-Based Applications](https://datatracker.ietf.org/doc/draft-ietf-oauth-browser-based-apps/) (IETF draft) strongly recommends this architecture for business and sensitive applications
+- [RFC 10017](https://www.rfc-editor.org/rfc/rfc10017.html) (OAuth 2.0 for Browser-Based Applications) strongly recommends this architecture for business and sensitive applications
 
 ### Mobile Applications
 
@@ -1189,8 +1189,8 @@ The complexity exists because the threat model is real. Authorization code inter
 - [RFC 9700: OAuth 2.0 Security Best Current Practice](https://datatracker.ietf.org/doc/html/rfc9700) — January 2025; updates 6749 / 6750 / 6819.
 - [RFC 9207: Authorization Server Issuer Identification](https://datatracker.ietf.org/doc/html/rfc9207) — `iss` in authorization response (mix-up defence).
 - [RFC 9449: DPoP](https://datatracker.ietf.org/doc/html/rfc9449) — sender-constrained tokens via proof-of-possession JWTs.
-- [OAuth 2.0 for Browser-Based Applications](https://datatracker.ietf.org/doc/draft-ietf-oauth-browser-based-apps/) (draft) — BFF, token-mediating backend and browser-only patterns.
-- [Cross-Device Flows Security BCP](https://datatracker.ietf.org/doc/draft-ietf-oauth-cross-device-security/) (draft) — device and QR-code flow threats.
+- [RFC 10017: OAuth 2.0 for Browser-Based Applications](https://www.rfc-editor.org/rfc/rfc10017.html) — BFF, token-mediating backend and browser-only patterns.
+- [RFC 10027: Cross-Device Flows Security BCP](https://www.rfc-editor.org/rfc/rfc10027.html) — device and QR-code flow threats.
 - [RFC 8705: Mutual-TLS Client Authentication and Certificate-Bound Tokens](https://datatracker.ietf.org/doc/html/rfc8705) — mTLS sender-constraint.
 - [RFC 9126: Pushed Authorization Requests (PAR)](https://datatracker.ietf.org/doc/html/rfc9126) — push request parameters via back channel.
 - [RFC 9101: JWT-Secured Authorization Request (JAR)](https://datatracker.ietf.org/doc/html/rfc9101) — sign authorization requests.
