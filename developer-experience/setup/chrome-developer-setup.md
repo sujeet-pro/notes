@@ -211,18 +211,18 @@ Chrome 138 disabled Manifest V2 (MV2) extensions for all users in July 2025, and
 
 [Claude in Chrome](https://claude.com/chrome) puts browser automation in a side panel: Claude can navigate, click, type, fill forms, read the DOM and console, and manage tabs.
 
-It launched as a research preview for about 1,000 Max subscribers on August 25, 2025 ("[Piloting Claude for Chrome](https://claude.com/blog/claude-for-chrome)") and reached all paid plans in mid-December 2025. As of January 2026 it supports[^claude-chrome-models]:
+It launched as a research preview for about 1,000 Max subscribers on August 25, 2025 ("[Piloting Claude for Chrome](https://claude.com/blog/claude-for-chrome)"), reached all paid plans in mid-December 2025, and became [generally available](https://claude.com/resources/articles/claude-in-chrome-generally-available) on August 26, 2026. As of late 2026 it supports[^claude-chrome-models]:
 
 - **Multi-tab workflows:** group tabs so Claude can work across several pages.
-- **Scheduled tasks:** configure shortcuts to run automatically on a schedule.
-- **Workflow recording:** record manual actions to teach a repeatable workflow.
-- **Planning mode:** "Ask before acting" has Claude propose a plan for approval, then work within the approved boundaries.
+- **Scheduled tasks:** browser tasks are now set up in Claude Desktop and need the computer awake with the app open.
+- **Workflow recording:** record manual actions to teach a repeatable workflow (classic side panel only).
+- **Permission modes:** "Manually approve" (formerly "Ask before acting"), "Automatically approve" (the default in the Cowork side panel, with a safety classifier checking each action) and "Skip all approvals"[^claude-chrome-permissions].
 - **Claude Code integration:** Claude Code drives the same Chrome instance through Native Messaging, so you can build in the terminal and have Claude check the result in the browser. It needs extension version 1.0.36 or later[^claude-code-chrome].
 
-It is included with every paid plan (Pro, Max, Team and Enterprise) and not with Free. Pro plans get Haiku 4.5 in the side panel; Max, Team and Enterprise can also pick larger models[^claude-chrome-models].
+It is included with every paid plan (Pro, Max, Team and Enterprise) and not with Free, and it works with all public models[^claude-chrome-models].
 
 > [!IMPORTANT]
-> Claude in Chrome runs with your live browser session. Limit it to trusted sites, and leave "Ask before acting" enabled until you have a sense of how a given site behaves. Prompt injection from page content is a real risk for any agent that controls a browser.
+> Claude in Chrome runs with your live browser session. Limit it to trusted sites, and switch to "Manually approve" until you have a sense of how a given site behaves. Prompt injection from page content is a real risk for any agent that controls a browser.
 
 **My Claude workflow:**
 
@@ -278,6 +278,8 @@ The split eliminates tool-switching: quick lookups in the desktop app, coding in
 [^claude-code-chrome]: [Use Claude Code with Chrome (beta)](https://code.claude.com/docs/en/chrome) — Claude Code docs; Native Messaging integration with version requirements.
 
 [^claude-chrome-models]: [Get started with Claude in Chrome](https://support.claude.com/en/articles/12012173-get-started-with-claude-in-chrome) — Anthropic help centre; availability, capabilities, and model selection.
+
+[^claude-chrome-permissions]: [Claude in Chrome permissions guide](https://support.claude.com/en/articles/12902446-claude-in-chrome-permissions-guide) — Anthropic help centre.
 
 [^opera-mv2]: [Yes, you can still use MV2 extensions on Opera](https://blogs.opera.com/news/2025/09/mv2-extensions-opera/) — Opera, September 10, 2025.
 
