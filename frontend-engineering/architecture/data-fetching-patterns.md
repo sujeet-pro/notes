@@ -840,15 +840,15 @@ A `<link rel="preload">` tag tells the browser to fetch a resource needed *for t
 
 ### Library-level prefetching
 
-TanStack Query's `queryClient.prefetchQuery({ queryKey, queryFn })` fills the cache without subscribing a component to it; SWR has `preload(key, fetcher)`. Pair with router events to prefetch the next page's queries on link hover or focus:
+TanStack Query's `queryClient.query({ queryKey, queryFn })` fills the cache without subscribing a component to it (recent v5 releases deprecate `prefetchQuery`, `fetchQuery`, and `ensureQueryData` in its favour); SWR has `preload(key, fetcher)`. Pair with router events to prefetch the next page's queries on link hover or focus:
 
 ```ts title="hover-prefetch.tsx"
-import { useQueryClient } from '@tanstack/react-query'
+import { noop, useQueryClient } from '@tanstack/react-query'
 
 function NavLink({ to, queryKey, queryFn }: Props) {
   const qc = useQueryClient()
-  // prefetchQuery swallows errors, so a failed prefetch stays silent
-  const prefetch = () => void qc.prefetchQuery({ queryKey, queryFn, staleTime: 30_000 })
+  // a failed prefetch should stay silent
+  const prefetch = () => void qc.query({ queryKey, queryFn, staleTime: 30_000 }).catch(noop)
   return <Link to={to} onMouseEnter={prefetch} onFocus={prefetch} />
 }
 ```
