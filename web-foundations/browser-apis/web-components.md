@@ -221,7 +221,7 @@ This works in Chromium, Firefox 119+ and Safari 16.4+ ([WebKit: ElementInternals
 `<label for>`, `aria-labelledby` and friends look up IDs only within their own tree, so a page label cannot point at an input inside your shadow root. Two features help:
 
 - **Element reflection.** Properties such as `ariaLabelledByElements` take element objects instead of IDs, so an element inside a shadow root can point _out_ at elements in an enclosing tree. Chrome 135+, Firefox 136+, Safari 16.4+.
-- **[Reference Target](https://github.com/WICG/webcomponents/issues/1111).** The other direction: the shadow root names an internal element (`root.referenceTarget = "field"`, or `shadowrootreferencetarget` on the template), and references to the host are forwarded to it. It is still experimental: Chromium has been trialling it, and it is not a cross-browser standard.
+- **[Reference Target](https://github.com/WICG/webcomponents/issues/1111).** The other direction: the shadow root names an internal element (`root.referenceTarget = "field"`, or `shadowrootreferencetarget` on the template), and references to the host are forwarded to it. It [shipped in Chrome 152](https://developer.chrome.com/release-notes/152); Firefox and Safari still have it behind flags.
 
 Web Components do not remove the need for accessibility testing. Test the component as assembled on a page, not just its shadow tree.
 
