@@ -491,7 +491,7 @@ jobs:
 
 ## Web Components and Shadow DOM
 
-Shadow DOM is a real accessibility constraint. ARIA IDREF attributes (`aria-labelledby`, `aria-describedby`, `aria-controls`, `for`) resolve only within their own tree, so an ID in the page cannot point at an element inside a shadow root. The platform answer, [Reference Target](https://github.com/WICG/webcomponents/issues/1111), would let a shadow host forward those references to an internal element. Chromium has been [trialling it](https://groups.google.com/a/chromium.org/g/blink-dev/c/C3pELgMqzCY/m/Lpb6DkueAQAJ), but it is not yet a cross-browser standard. In the other direction, element-reflection properties such as `ariaLabelledByElements` already let a shadow element point at elements outside.
+Shadow DOM is a real accessibility constraint. ARIA IDREF attributes (`aria-labelledby`, `aria-describedby`, `aria-controls`, `for`) resolve only within their own tree, so an ID in the page cannot point at an element inside a shadow root. The platform answer, [Reference Target](https://github.com/WICG/webcomponents/issues/1111), lets a shadow host forward those references to an internal element. It [shipped in Chrome 152](https://developer.chrome.com/release-notes/152); Firefox and Safari still have it behind flags. In the other direction, element-reflection properties such as `ariaLabelledByElements` already let a shadow element point at elements outside.
 
 Practical patterns that work today:
 
