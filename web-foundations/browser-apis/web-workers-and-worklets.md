@@ -659,7 +659,7 @@ gainNode.connect(ctx.destination)
 source.start()
 ```
 
-**Render quantum:** 128 sample-frames by default, which at 48 kHz is about 2.67 ms per callback ([spec](https://www.w3.org/TR/webaudio/#render-quantum-size), [MDN](https://developer.mozilla.org/en-US/docs/Web/API/AudioWorkletProcessor/process)). The [Web Audio 1.1](https://www.w3.org/TR/webaudio-1.1/#AudioContextOptions) draft adds a `renderSizeHint` option for requesting other sizes, which no browser ships yet. Read the block length from the buffers instead of hard-coding 128.
+**Render quantum:** 128 sample-frames by default, which at 48 kHz is about 2.67 ms per callback ([spec](https://www.w3.org/TR/webaudio/#render-quantum-size), [MDN](https://developer.mozilla.org/en-US/docs/Web/API/AudioWorkletProcessor/process)). Chrome 153 (September 2026) added `renderSizeHint` on the `AudioContext` constructor to ask for another size, from [Web Audio 1.1](https://www.w3.org/TR/webaudio-1.1/#AudioContextOptions). Firefox and Safari do not support it, so read the block length from the buffers instead of hard-coding 128.
 
 **Communication.** Use a [`MessagePort`](https://developer.mozilla.org/en-US/docs/Web/API/AudioWorkletNode/port) (accessed via `node.port` / `this.port`) for control messages. Allocations and I/O inside `process()` are unsafe — the audio thread cannot tolerate a GC pause or an OS scheduling hiccup. Pre-allocate every buffer and parameter array in the constructor.
 
