@@ -484,7 +484,7 @@ flowchart LR
 
 Two rules do most of the work. Ship the codemod _with_ the deprecation, not later. State the sunset window in versions or dates, not "eventually".
 
-Public examples to borrow from: [Polaris React's deprecation guidelines](https://github.com/Shopify/polaris-react/blob/main/documentation/Deprecation%20guidelines.md) (deprecate now, remove in the next major), [Primer's component status](https://primer.style/product/getting-started/component-status/), and the [USWDS component lifecycle](https://designsystem.digital.gov/components/lifecycle/), with its four phases: Proposal, Development, Released and Deprecated.
+Public examples to borrow from: [Polaris React's deprecation guidelines](https://github.com/Shopify/polaris-react-archive/blob/main/documentation/Deprecation%20guidelines.md) (deprecate now, remove in the next major; the repository is now archived), [Primer's component status](https://primer.style/product/getting-started/component-status/), and the [USWDS component lifecycle](https://designsystem.digital.gov/components/lifecycle/), with its four phases: Proposal, Development, Released and Deprecated.
 
 ### Visual refreshes without breaking changes
 
