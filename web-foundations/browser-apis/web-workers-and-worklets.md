@@ -318,7 +318,7 @@ Transferable types, as [MDN lists them](https://developer.mozilla.org/en-US/docs
 | WebRTC / WebMIDI   | `RTCDataChannel`, `MIDIAccess`                                                                                                         |
 | WebTransport       | `WebTransportReceiveStream`, `WebTransportSendStream`                                                                                  |
 
-Support differs by type, so check the ones outside the first four rows. Safari, for example, cannot transfer a `ReadableStream`.
+Support differs by type, so check the ones outside the first four rows. Safari, for example, could not transfer a `ReadableStream` until Safari 27 (September 2026).
 
 > [!CAUTION]
 > Typed arrays (`Uint8Array`, `Float32Array`, …) are **serializable but not transferable**. Pass `arr.buffer` in the transfer list, not `arr`. The receiving side gets a fresh typed array view over the moved buffer.
