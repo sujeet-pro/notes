@@ -837,7 +837,7 @@ For UIs that **must** insert above the user's reading position (live ops dashboa
 }
 ```
 
-`overflow-anchor` is on by default in Chromium and Firefox; setting `auto` is just the explicit form. Safari support arrives with version 27, still in beta ([WebKit](https://webkit.org/blog/17967/news-from-wwdc26-webkit-in-safari-27-beta/)). Until that ships, and for older iOS, you need an explicit anchor — when `CSS.supports("overflow-anchor", "auto")` is false, capture `scrollHeight` before insert and set `scrollTop += scrollHeight_after - scrollHeight_before`. Set `overflow-anchor: none` selectively on elements (banners, sticky headers) you do not want chosen as anchors.
+`overflow-anchor` is on by default in Chromium and Firefox; setting `auto` is just the explicit form. Safari added it in version 27 (September 2026, [caniuse](https://caniuse.com/css-overflow-anchor)). For older Safari and iOS you still need an explicit anchor — when `CSS.supports("overflow-anchor", "auto")` is false, capture `scrollHeight` before insert and set `scrollTop += scrollHeight_after - scrollHeight_before`. Set `overflow-anchor: none` selectively on elements (banners, sticky headers) you do not want chosen as anchors.
 
 ### Pull-to-refresh
 
