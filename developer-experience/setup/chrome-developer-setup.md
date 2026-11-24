@@ -157,8 +157,10 @@ Browser-agnostic tools matter for anyone who tests across Chrome, Firefox, Arc, 
 - **Components tab** — browse the component tree, inspect props/state, edit values in real time.
 - **Profiler tab** — record render sessions, view flamegraphs showing which components rendered and how long each took.
 - **Element sync** — selecting an element in the Elements panel highlights the corresponding React component.
-- **Suspense / Server Components** — a "suspended by" view (added in 7.0) and the experimental Suspense tab make Next.js / RSC suspension causes legible[^react-devtools-changelog].
+- **Suspense / Server Components** — a "suspended by" view (added in 7.0) and the Suspense tab (on by default since 8.0) make Next.js / RSC suspension causes legible[^react-devtools-changelog].
 - **React 19 hooks** — inspection support for `useOptimistic` and `useFormStatus` arrived in the 5.x line (2024)[^react-devtools-changelog].
+
+The legacy Timeline profiler tab was removed in 8.0; use the browser's Performance panel, which includes React tracks[^react-devtools-changelog].
 
 ### Ad blocking under Manifest V3
 
@@ -267,7 +269,7 @@ The split eliminates tool-switching: quick lookups in the desktop app, coding in
 
 [^bw-passkey-unlock]: [You can now unlock your vault with a passkey](https://community.bitwarden.com/t/you-can-now-unlock-your-vault-with-a-passkey/93556) — Bitwarden community announcement, February 5, 2026.
 
-[^react-devtools-changelog]: [react-devtools CHANGELOG](https://github.com/facebook/react/blob/main/packages/react-devtools/CHANGELOG.md) — `useOptimistic` (5.0.1) and `useFormStatus` (5.2.0) support; "suspended by" (7.0.0, October 2025); experimental Suspense tab fixes (7.0.1, October 2025).
+[^react-devtools-changelog]: [react-devtools CHANGELOG](https://github.com/facebook/react/blob/main/packages/react-devtools/CHANGELOG.md) — `useOptimistic` (5.0.1) and `useFormStatus` (5.2.0) support; "suspended by" (7.0.0, October 2025); Suspense tab on by default and Timeline tab removed (8.0.0, September 2026).
 
 [^ubo-lite-limits]: [About Google Chrome's "This extension may soon no longer be supported"](https://github.com/gorhill/uBlock/wiki/About-Google-Chrome's-%22This-extension-may-soon-no-longer-be-supported%22) — uBlock Origin wiki.
 
