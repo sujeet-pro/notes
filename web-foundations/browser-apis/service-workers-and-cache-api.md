@@ -575,7 +575,7 @@ self.addEventListener("install", (event) => {
 })
 ```
 
-Sources include `"network"`, `"cache"`, `"fetch-event"` and `"race-network-and-fetch-handler"`. It ships in [Chrome 123+](https://developer.chrome.com/blog/service-worker-static-routing), but not in Firefox or Safari, so keep the `fetch` handler correct on its own. See [MDN](https://developer.mozilla.org/en-US/docs/Web/API/InstallEvent/addRoutes) for the condition syntax.
+Sources include `"network"`, `"cache"`, `"fetch-event"` and `"race-network-and-fetch-handler"`. It ships in [Chrome 123+](https://developer.chrome.com/blog/service-worker-static-routing) and [Safari 27+](https://webkit.org/blog/18325/webkit-features-for-safari-27-0/), but not Firefox, so keep the `fetch` handler correct on its own. See [MDN](https://developer.mozilla.org/en-US/docs/Web/API/InstallEvent/addRoutes) for the condition syntax.
 
 ## Update Flows and Client Coordination
 
