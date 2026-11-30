@@ -6,7 +6,7 @@ tags: [javascript, runtime, v8, nodejs, "event-loop", libuv]
 ---
 # libuv Internals: Event Loop and Async I/O
 
-libuv is the C library that does the waiting in Node.js. It also sits under Luvit, Julia, uvloop and Neovim. Its job is to offer one callback-based API over operating systems that disagree about how asynchronous I/O should work. The current stable release is [v1.50.0 (January 2025)](https://github.com/libuv/libuv/releases/tag/v1.50.0).
+libuv is the C library that does the waiting in Node.js. It also sits under Luvit, Julia, uvloop and Neovim. Its job is to offer one callback-based API over operating systems that disagree about how asynchronous I/O should work. The current stable release is [v1.53.0 (September 2026)](https://github.com/libuv/libuv/releases/tag/v1.53.0).
 
 This note is the C-level view: handles and requests, the `uv_run` loop, the platform backends, the thread pool and io_uring. For the JavaScript side of the same loop (`process.nextTick`, microtasks, `setImmediate` versus timers, process exit), see [Node.js Event Loop](nodejs-event-loop.md). For the HTML specification's model, see [Browser Event Loop](browser-event-loop.md).
 
@@ -251,7 +251,7 @@ Each loop creates one epoll instance with `epoll_create1`, manages its interest 
 
 Registration is lazy. Starting to read or write only puts the watcher on a queue in the loop; the queued `epoll_ctl` changes are applied just before the next poll. One `epoll_pwait` collects at most 1,024 events, and when a call comes back full the loop polls again without blocking, up to 48 rounds, before moving on so that timers and close callbacks are not starved.
 
-Streams, TCP and UDP use **level-triggered** mode ([issue #1177](https://github.com/libuv/libuv/issues/1177)): the kernel keeps reporting the descriptor while data remains, so libuv does not have to drain it completely in one go.
+Streams, TCP and UDP use **level-triggered** mode ([issue #1177](https://github.com/libuv/libuv/issues/1177)): the kernel keeps reporting the descriptor while data remains, so libuv does not have to drain it completely in one go. Since v1.53.0 the internal wake-up `eventfd` is the exception. It is registered edge-triggered, so libuv no longer has to read it on every wake-up.
 
 ### kqueue (macOS and BSD)
 
@@ -487,7 +487,7 @@ sequenceDiagram
 
 `uv_cancel` removes a pool request only while it is still queued. It returns 0 and the callback later runs with `UV_ECANCELED` (for `uv_fs_t`, in `req->result`), or it returns `UV_EBUSY` because a worker already has the task, and nothing can interrupt it. Do not free the request until its callback has run.
 
-It accepts `uv_work_t`, `uv_fs_t`, `uv_getaddrinfo_t`, `uv_getnameinfo_t` and `uv_random_t` ([request API](https://docs.libuv.org/en/v1.x/request.html)).
+It accepts `uv_work_t`, `uv_fs_t`, `uv_getaddrinfo_t`, `uv_getnameinfo_t` and `uv_random_t`. Since v1.53.0 it also accepts `uv_write_t`, where a write already under way may finish partially; `uv_write_nwritten` says how far it got ([request API](https://docs.libuv.org/en/v1.x/request.html)).
 
 ## Files, DNS and file watching
 
