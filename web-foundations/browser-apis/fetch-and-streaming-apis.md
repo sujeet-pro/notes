@@ -304,7 +304,7 @@ for await (const chunk of stream.values({ preventCancel: true })) {
 await stream.pipeTo(writableStream, { signal })
 ```
 
-`for await...of` is the WHATWG-spec'd async iterator on `ReadableStream` and accepts `{ preventCancel: true }` via `stream.values()`.[^async-iter] Browser support arrived late: Chrome 124, Firefox 110, Safari 26.4.[^async-iter-support]
+`for await...of` is the WHATWG-spec'd async iterator on `ReadableStream` and accepts `{ preventCancel: true }` via `stream.values()`.[^async-iter] Browser support arrived late: Chrome 124, Firefox 110, Safari 27.[^async-iter-support]
 
 ### Single-reader lock and `tee()`
 
@@ -867,11 +867,11 @@ Versions come from [MDN browser-compat-data](https://github.com/mdn/browser-comp
 | `AbortController`                    |    66+ |     57+ |  12.1+ |
 | `AbortSignal.timeout()` (full)       |   124+ |    100+ |  16.0+ |
 | `AbortSignal.any()`                  |   116+ |    124+ |  17.4+ |
-| `for await...of` on `ReadableStream` |   124+ |    110+ |  26.4+ |
+| `for await...of` on `ReadableStream` |   124+ |    110+ |    27+ |
 | Request body `ReadableStream`        |   105+ |       — |      — |
 
 > [!NOTE]
-> Do not read `ReadableStream` support as support for async iteration on it. The iterator protocol reached the last major engine with **Safari 26.4**.
+> Do not read `ReadableStream` support as support for async iteration on it. The iterator protocol reached the last major engine with **Safari 27**.
 
 ### Feature detection
 
@@ -965,7 +965,7 @@ const supportsAsyncIteration =
 [^desired-size]: [`ReadableStreamDefaultController.desiredSize` — Streams Standard](https://streams.spec.whatwg.org/#dom-readablestreamdefaultcontroller-desiredsize): defined as `highWaterMark - chunk-size sum`.
 [^pipe-chains]: [Streams Standard §pipe chains](https://streams.spec.whatwg.org/#pipe-chains) and [MDN Streams concepts](https://developer.mozilla.org/en-US/docs/Web/API/Streams_API/Concepts).
 [^async-iter]: [Streams Standard §async iteration](https://streams.spec.whatwg.org/#rs-asynciterator) — `stream.values({ preventCancel })`.
-[^async-iter-support]: Versions from MDN browser-compat-data.
+[^async-iter-support]: [WebKit Features for Safari 27.0](https://webkit.org/blog/18325/webkit-features-for-safari-27-0/); other versions from MDN browser-compat-data.
 [^writer-ready]: [`WritableStreamDefaultWriter.ready` — MDN](https://developer.mozilla.org/en-US/docs/Web/API/WritableStreamDefaultWriter/ready).
 [^text-decode]: [`TextDecoderStream` — MDN](https://developer.mozilla.org/en-US/docs/Web/API/TextDecoderStream) — handles UTF-8 sequences split across chunk boundaries.
 [^compress]: [Compression Standard](https://compression.spec.whatwg.org/) defines `gzip`, `deflate`, `deflate-raw` and `brotli`.
