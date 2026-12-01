@@ -207,7 +207,7 @@ The isolation has edges, and they matter:
 - The serialisation keys above make hydration fragile.
 - No published benchmarks against the libraries it imitates.
 
-The code is strict TypeScript in a pnpm and Turborepo monorepo, built with tsup to ESM and CommonJS, tested with Vitest and released with Changesets. The documentation site is built with VitePress.
+The code is strict TypeScript in a pnpm and Turborepo monorepo, built with tsup to ESM and CommonJS, tested with Vitest and released with Changesets. The documentation site is built with Pagesmith.
 
 ## References
 
