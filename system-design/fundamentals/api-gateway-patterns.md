@@ -400,7 +400,7 @@ In practice you want **stateless with caches**: configuration is external, hot d
 | Open-source gateway | Strengths | Trade-offs |
 | ------------------- | --------- | ---------- |
 | Kong            | [Plugin ecosystem](https://docs.konghq.com/), Lua and Go plugins      | Operational complexity at scale |
-| Envoy           | High-performance L7 proxy, dynamic config via xDS, used by Istio and Consul (AWS App Mesh, also Envoy-based, is due to be discontinued on 2026-09-30) | Configuration is verbose; needs a control plane |
+| Envoy           | High-performance L7 proxy, dynamic config via xDS, used by Istio and Consul (AWS App Mesh, also Envoy-based, was discontinued on 2026-09-30) | Configuration is verbose; needs a control plane |
 | NGINX (open source) | Mature, predictable, ubiquitous                                    | Limited gateway features without NGINX Plus or Kong on top |
 | Apache APISIX   | Modern, good dashboard, [extensible plugin model](https://apisix.apache.org/) | Smaller community than Kong/Envoy |
 
@@ -531,7 +531,7 @@ The `local` / `cluster` / `redis` policies described under [Rate limiting and qu
 
 What you can rely on:
 
-- **Native xDS dynamic configuration**: control plane (Istio, Consul Connect, Envoy Gateway; [AWS App Mesh](https://docs.aws.amazon.com/app-mesh/latest/userguide/what-is-app-mesh.html) reaches end of support on 2026-09-30) pushes routing/cluster/listener config without restarts.
+- **Native xDS dynamic configuration**: control plane (Istio, Consul Connect, Envoy Gateway; [AWS App Mesh](https://docs.aws.amazon.com/app-mesh/latest/userguide/what-is-app-mesh.html) reached end of support on 2026-09-30) pushes routing/cluster/listener config without restarts.
 - **L7 policy primitives**: retries, timeouts, [circuit breaking via concurrency thresholds](https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/upstream/circuit_breaking) (max connections, max pending requests, max requests, max active retries — per upstream cluster).
 - **Observability**: native OpenTelemetry tracing, Prometheus stats, structured access logs.
 - **Load balancing**: round robin, least request, ring hash, Maglev consistent hash.
