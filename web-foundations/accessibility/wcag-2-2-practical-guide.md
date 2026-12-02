@@ -444,15 +444,15 @@ test("home is WCAG 2.2 AA clean", async ({ page }) => {
 
 ### Screen reader smoke tests
 
-The [WebAIM Screen Reader User Survey #10](https://webaim.org/projects/screenreadersurvey10/) (1,539 responses, December 2023 – January 2024) gives a realistic distribution. Match your test matrix to your audience, not to your team's hardware:
+The [WebAIM Screen Reader User Survey #11](https://webaim.org/projects/screenreadersurvey11/) (1,780 responses, July–August 2026) gives a realistic distribution. Match your test matrix to your audience, not to your team's hardware:
 
 | Platform | Screen reader |               Share | Notes                                  |
 | -------- | ------------- | ------------------: | -------------------------------------- |
-| Windows  | JAWS          |       40.5% primary | Commercial; the enterprise standard.   |
-| Windows  | NVDA          |       37.7% primary | Free and open source; common in tests. |
-| macOS    | VoiceOver     |        9.7% primary | Built in.                              |
-| Mobile   | VoiceOver     | 70.6% commonly used | iOS.                                   |
-| Mobile   | TalkBack      | 34.7% commonly used | Android.                               |
+| Windows  | JAWS          |       55.0% primary | Commercial; the enterprise standard.   |
+| Windows  | NVDA          |       32.9% primary | Free and open source; common in tests. |
+| macOS    | VoiceOver     |        6.5% primary | Built in.                              |
+| Mobile   | VoiceOver     | 72.2% commonly used | iOS.                                   |
+| Mobile   | TalkBack      | 29.5% commonly used | Android.                               |
 
 NVDA + Firefox and VoiceOver + Safari are the most efficient first two combinations; together they cover the majority of likely AT contexts. Test (a) navigation flow with the screen reader's heading and landmark commands, (b) form completion end to end, (c) live region announcements after a deliberate state change, and (d) error recovery after a deliberately invalid submission.
 
@@ -554,7 +554,7 @@ Accessibility law in the US and EU has moved from guidance to enforcement. This 
 
 **European Accessibility Act (Directive (EU) 2019/882).** [Applies from 28 June 2025](https://commission.europa.eu/strategy-and-policy/policies/justice-and-fundamental-rights/disability/european-accessibility-act-eaa_en) to covered products and services on the EU market, including those sold into the EU from elsewhere. Under Article 32, service providers may keep using products they already lawfully used for similar services until 28 June 2030, and service contracts agreed before 28 June 2025 may run unchanged until they expire, for at most five years.
 
-The technical standard is EN 301 549. [Version 3.2.1](https://www.etsi.org/deliver/etsi_en/301500_301599/301549/03.02.01_60/en_301549v030201p.pdf), which incorporates WCAG 2.1 AA, is the working reference. An update that references WCAG 2.2 is in progress.
+The technical standard is EN 301 549. [Version 3.2.1](https://www.etsi.org/deliver/etsi_en/301500_301599/301549/03.02.01_60/en_301549v030201p.pdf), which incorporates WCAG 2.1 AA, has been the working reference. [Version 4.1.1](https://www.etsi.org/deliver/etsi_en/301500_301599/301549/04.01.01_60/en_301549v040101p.pdf), published in September 2026, moves to WCAG 2.2 and adds an annex mapping to the EAA. It gives a legal presumption of conformity with the EAA only once it is cited in the Official Journal, so check whether that has happened.
 
 **Web Accessibility Directive (Directive (EU) 2016/2102).** Applies to public-sector bodies, which have had to meet [EN 301 549](https://digital-strategy.ec.europa.eu/en/policies/web-accessibility-directive-standards-and-harmonisation) with WCAG 2.1 AA since its deadlines of 2019–2021.
 
@@ -577,13 +577,13 @@ The technical standard is EN 301 549. [Version 3.2.1](https://www.etsi.org/deliv
 - [What's New in WCAG 2.2](https://www.w3.org/WAI/standards-guidelines/wcag/new-in-22/) — W3C summary of changes.
 - [WAI-ARIA 1.2](https://www.w3.org/TR/wai-aria-1.2/) — ARIA specification.
 - [ARIA Authoring Practices Guide](https://www.w3.org/WAI/ARIA/apg/) — component patterns and keyboard interaction.
-- [EN 301 549 v3.2.1](https://www.etsi.org/deliver/etsi_en/301500_301599/301549/03.02.01_60/en_301549v030201p.pdf) — EU ICT accessibility standard.
+- [EN 301 549 v4.1.1](https://www.etsi.org/deliver/etsi_en/301500_301599/301549/04.01.01_60/en_301549v040101p.pdf) — EU ICT accessibility standard.
 
 ### Testing tools and research
 
 - [axe-core on GitHub](https://github.com/dequelabs/axe-core) — accessibility testing engine.
 - [Deque automated coverage report](https://www.deque.com/automated-accessibility-coverage-report/) — research on automation limits.
-- [WebAIM Screen Reader User Survey #10](https://webaim.org/projects/screenreadersurvey10/) — screen reader usage.
+- [WebAIM Screen Reader User Survey #11](https://webaim.org/projects/screenreadersurvey11/) — screen reader usage.
 - [MDN Accessibility](https://developer.mozilla.org/en-US/docs/Web/Accessibility) — browser implementation details.
 
 ### Legal
