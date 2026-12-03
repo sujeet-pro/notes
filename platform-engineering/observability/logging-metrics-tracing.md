@@ -460,11 +460,11 @@ The Collector is assembled from [pluggable components](https://opentelemetry.io/
 
 | Component      | Role                                                       | Common examples                                                                       |
 | :------------- | :--------------------------------------------------------- | :------------------------------------------------------------------------------------ |
-| **Receivers**  | Accept incoming telemetry over a wire format.              | `otlp` (gRPC + HTTP), `prometheus` (scrape), `jaeger`, `zipkin`, `kafka`, `filelog`. |
-| **Processors** | Transform, filter, batch, sample, or enforce limits.              | `batch`, `memory_limiter`, `tail_sampling`, `attributes`, `resourcedetection`, `k8sattributes`. |
-| **Exporters**  | Push telemetry out to one or more backends.                | `otlp`, `otlphttp` (also for Loki), `prometheusremotewrite`, vendor exporters (e.g. `datadog`). |
+| **Receivers**  | Accept incoming telemetry over a wire format.              | `otlp` (gRPC + HTTP), `prometheus` (scrape), `jaeger`, `zipkin`, `kafka`, `file_log`. |
+| **Processors** | Transform, filter, sample, or enforce limits.              | `memory_limiter`, `tail_sampling`, `attributes`, `resource_detection`, `k8s_attributes`. |
+| **Exporters**  | Push telemetry out to one or more backends.                | `otlp_grpc`, `otlp_http` (also for Loki), `prometheus_remote_write`, vendor exporters (e.g. `datadog`). |
 
-The `loki` exporter is deprecated: Loki ingests OTLP natively.
+Component names here are current as of January 2027. Older configurations use `filelog`, `resourcedetection`, `k8sattributes`, `otlp` (exporter), `otlphttp` and `prometheusremotewrite`, now deprecated aliases. The `loki` exporter is gone (Loki ingests OTLP natively), and the long-standard `batch` processor is [deprecated](https://opentelemetry.io/blog/2026/collector-batching-migration/) in favor of exporter-level batching.
 
 Why not export straight from the SDK to the backend:
 
