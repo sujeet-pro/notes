@@ -189,7 +189,7 @@ By the time a listener runs in the receiving tab, `localStorage.getItem(event.ke
 
 ### Edge cases and failure modes
 
-**`QuotaExceededError`**: thrown when `setItem` would push a Storage area past its limit. Newer Chromium builds throw a dedicated `QuotaExceededError` subclass of `DOMException` with `quota` and `requested` properties ([Chrome 138+](https://developer.mozilla.org/en-US/docs/Web/API/QuotaExceededError)). Checking `e.name` works with both:
+**`QuotaExceededError`**: thrown when `setItem` would push a Storage area past its limit. Newer engines throw a dedicated `QuotaExceededError` subclass of `DOMException` with `quota` and `requested` properties ([Chrome 138+](https://developer.mozilla.org/en-US/docs/Web/API/QuotaExceededError), [Safari 27.3+](https://webkit.org/blog/18661/webkit-features-for-safari-27-3/)). Checking `e.name` works with both:
 
 ```typescript
 try {
@@ -515,7 +515,7 @@ cursorRequest.onsuccess = () => {
 }
 ```
 
-For batched reads without a cursor, [`getAllRecords()`](https://developer.mozilla.org/en-US/docs/Web/API/IDBObjectStore/getAllRecords) returns keys and values together and takes a `direction`, so you can ask for the newest records first. It is available in Chrome 141+; feature-detect and keep the cursor path.
+For batched reads without a cursor, [`getAllRecords()`](https://developer.mozilla.org/en-US/docs/Web/API/IDBObjectStore/getAllRecords) returns keys and values together and takes a `direction`, so you can ask for the newest records first. It is available in Chrome 141+, Firefox 153+ and Safari 27.3+; feature-detect and keep the cursor path.
 
 ### Edge cases and failure modes
 
