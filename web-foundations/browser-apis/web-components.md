@@ -280,11 +280,11 @@ root.innerHTML = `<x-dropdown>...</x-dropdown>`;
 
 Support and limits:
 
-- **Safari 26.0** and **Chrome and Edge 146** ([announcement](https://developer.chrome.com/blog/scoped-registries)) ship scoped registries; Firefox does not yet.
+- **Safari 26.0**, **Chrome and Edge 146** ([announcement](https://developer.chrome.com/blog/scoped-registries)) and **[Firefox 159](https://developer.mozilla.org/en-US/docs/Mozilla/Firefox/Releases/159)** ship scoped registries.
 - The `extends` option is **not supported** on scoped registries — if you rely on customized built-ins, stay on the global `customElements`.
 - Declarative shadow DOM has a matching `shadowrootcustomelementregistry` attribute on `<template>` for SSR-built scoped trees ([MDN: `CustomElementRegistry`](https://developer.mozilla.org/en-US/docs/Web/API/CustomElementRegistry)).
 
-For now, treat scoped registries as the answer to **"what if two design systems land on the same page"**, but do not depend on them as the *only* mechanism for embedding. Keep your library installable into the global registry as a fallback while support spreads.
+For now, treat scoped registries as the answer to **"what if two design systems land on the same page"**, but do not depend on them as the *only* mechanism for embedding. Firefox support arrived late in 2026, so keep your library installable into the global registry as a fallback.
 
 ## When Web Components are a strong fit — and when they are not
 
