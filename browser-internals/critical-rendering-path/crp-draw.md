@@ -228,7 +228,7 @@ Ganesh accumulated technical debt:
 **Rollout status (Chromium source defaults in [`gpu_finch_features.cc`](https://chromium.googlesource.com/chromium/src/+/HEAD/gpu/config/gpu_finch_features.cc)):**
 
 - macOS: Enabled by default (launched first on Apple Silicon in mid-2025)
-- Windows: Off by default
+- Windows: Enabled by default since October 2026 ([change](https://chromium.googlesource.com/chromium/src/+/6afda68e8ce971ca3717de7bfd6591b0169174ef)), using Dawn over Direct3D; Intel and Qualcomm GPUs are gated by separate flags that are off by default
 - Linux and Android: Off by default
 
 ---
@@ -368,7 +368,7 @@ At 60 Hz a frame lasts 16.67 ms; at 120 Hz, 8.33 ms. Draw and swap share that bu
 | Platform    | VSync source                 | Notes                                                     |
 | ----------- | ---------------------------- | --------------------------------------------------------- |
 | **Windows** | DWM / DXGI                   | Timebase and interval from `DwmGetCompositionTimingInfo`; a VSync thread waits on `IDXGIOutput::WaitForVBlank` or the DirectComposition compositor clock |
-| **macOS**   | `CVDisplayLink`              | Callback-driven; a `CADisplayLink` path exists behind a flag (Apple has deprecated `CVDisplayLink` in newer macOS releases) |
+| **macOS**   | `CVDisplayLink`              | Callback-driven; a `CADisplayLink` path for macOS 15+ exists behind a flag (Apple deprecated `CVDisplayLink` there) |
 | **Linux / ChromeOS** | DRM/KMS or presentation feedback | DRM page-flip events on ChromeOS; on desktop Linux timing comes from the window system (e.g. Wayland presentation feedback) |
 | **Android** | `Choreographer`              | VSync callbacks via NDK; used for BeginFrame coordination |
 
