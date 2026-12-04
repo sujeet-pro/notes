@@ -478,7 +478,7 @@ The partitioning work from Phase 3 turned what would have been a single high-ris
 
 ## After the upgrade
 
-MySQL 8.0 itself reached end of life in April 2026.
+MySQL 8.0 itself reached end of life in April 2026. During 2026 GitHub also moved most of github.com to Azure (46 of 51 production MySQL primaries by early December) and continued splitting `mysql1`, which still existed: a 24-table authentication cohort moved off it ([availability report, September 2026](https://github.blog/news-insights/company-news/github-availability-report-september-2026/); [November 2026](https://github.blog/news-insights/company-news/github-availability-report-november-2026/)).
 
 ## Paths not taken
 
