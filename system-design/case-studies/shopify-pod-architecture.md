@@ -1,6 +1,6 @@
 ---
 title: "Shopify: Pod Architecture for Multi-Tenant Isolation at Scale"
-description: "How Shopify evolved from a sharded Rails monolith to pod-based isolation — containing blast radius per failure domain, failing a pod over in about a minute, and handling 489 million edge requests per minute at the Black Friday 2025 peak."
+description: "How Shopify evolved from a sharded Rails monolith to pod-based isolation — containing blast radius per failure domain, failing a pod over in about a minute, and handling 13.1 million edge requests per second at the Black Friday 2026 peak."
 date: 2026-11-04
 tags: ["case-study", architecture, "system-design", "distributed-systems", "reliability-engineering", databases, migrations]
 ---
@@ -58,11 +58,11 @@ Sharding MySQL solved write throughput but left shared services, Redis above all
 
 Shopify is a multi-tenant e-commerce platform built on Ruby on Rails. The monolith has been in continuous operation since 2006 — never rewritten, only restructured ([Shopify Engineering, 2020](https://shopify.engineering/shopify-monolith)).
 
-| Metric                            | Value (2018)        | Value (2024–2025)               |
+| Metric                            | Value (2018)        | Value (2024–2026)               |
 | --------------------------------- | ------------------- | ------------------------------- |
 | Merchants                         | 600,000+            | Millions                        |
 | Database pods                     | 100+                | Not published (100+ shards as of 2021) |
-| Peak edge requests per minute     | —                   | 489 million (BFCM 2025)         |
+| Peak edge requests                | —                   | 13.1 million/second (BFCM 2026) |
 | Peak app-server requests per minute | ~4.8 million (80K req/s) | 117 million+ (BFCM 2025) |
 | Ruby codebase                     | 2.8 million+ lines (2019–2020) | Larger (continuous growth) |
 | Developers                        | 1,000+              | Not published                   |
@@ -460,19 +460,19 @@ The componentisation story illustrates an important lesson: **infrastructure iso
 
 Black Friday/Cyber Monday (BFCM) is Shopify's annual stress test.
 
-| Metric                                | BFCM 2018    | BFCM 2024             | BFCM 2025             |
-| ------------------------------------- | ------------ | --------------------- | --------------------- |
-| Total sales                           | \$1.5 billion | \$11.5 billion         | \$14.6 billion         |
-| Peak sales rate                       | —            | \$4.6 million/minute   | \$5.1 million/minute   |
-| Edge requests per minute (peak)       | —            | 284 million           | 489 million           |
-| App-server requests per minute (peak) | —            | 80 million            | 117 million+          |
-| Edge requests (total)                 | —            | 1.19 trillion         | 2.2 trillion          |
-| Database queries (total)              | —            | 10.5 trillion         | 14.8 trillion         |
-| Database writes (total)               | —            | 1.17 trillion         | 1.75 trillion         |
-| Data processed                        | —            | 57.3 petabytes        | 90 petabytes          |
-| Shoppers served                       | —            | 76+ million           | 81+ million           |
+| Metric                                | BFCM 2018    | BFCM 2024             | BFCM 2025             | BFCM 2026             |
+| ------------------------------------- | ------------ | --------------------- | --------------------- | --------------------- |
+| Total sales                           | \$1.5 billion | \$11.5 billion         | \$14.6 billion         | \$18.1 billion         |
+| Peak sales rate                       | —            | \$4.6 million/minute   | \$5.1 million/minute   | \$6.8 million/minute   |
+| Edge requests (peak)                  | —            | 284 million/minute    | 489 million/minute    | 13.1 million/second   |
+| App-server requests per minute (peak) | —            | 80 million            | 117 million+          | Not published         |
+| Edge requests (total)                 | —            | 1.19 trillion         | 2.2 trillion          | 3.6 trillion          |
+| Database queries (total)              | —            | 10.5 trillion         | 14.8 trillion         | 20.8 trillion         |
+| Database writes (total)               | —            | 1.17 trillion         | 1.75 trillion         | 3.5 trillion          |
+| Data processed                        | —            | 57.3 petabytes        | 90 petabytes          | 117 petabytes         |
+| Shoppers served                       | —            | 76+ million           | 81+ million           | 94+ million           |
 
-Sources: [Preparing Shopify for BFCM (2018)](https://shopify.engineering/preparing-shopify-for-black-friday-cyber-monday); [Shopify BFCM 2024 results](https://www.shopify.com/news/bfcm-data-2024); [Shopify BFCM 2025 press release](https://www.shopify.com/investors/press-releases/shopify-merchants-achieve-record-breaking-14-6-billion-in-black-friday-cyber-monday-sales); [How we prepare Shopify for BFCM (2025)](https://shopify.engineering/bfcm-readiness-2025).
+Sources: [Preparing Shopify for BFCM (2018)](https://shopify.engineering/preparing-shopify-for-black-friday-cyber-monday); [Shopify BFCM 2024 results](https://www.shopify.com/news/bfcm-data-2024); [Shopify BFCM 2025 press release](https://www.shopify.com/investors/press-releases/shopify-merchants-achieve-record-breaking-14-6-billion-in-black-friday-cyber-monday-sales); [How we prepare Shopify for BFCM (2025)](https://shopify.engineering/bfcm-readiness-2025); [Shopify BFCM 2026 results](https://www.shopify.com/news/bfcm-data-2026).
 
 ### Operational improvements
 
@@ -627,3 +627,4 @@ To try it:
 - [Semian](https://github.com/Shopify/semian) — open-source circuit-breaker and bulkheading library for Ruby.
 - [Toxiproxy](https://github.com/Shopify/toxiproxy) — open-source network fault-injection proxy.
 - [Packwerk](https://github.com/Shopify/packwerk) — open-source static-dependency analysis for Rails applications.
+- [Shopify BFCM 2026 results](https://www.shopify.com/news/bfcm-data-2026) — Official Shopify BFCM 2026 results and infrastructure totals.
