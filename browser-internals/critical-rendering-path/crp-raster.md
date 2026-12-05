@@ -64,7 +64,7 @@ Rasterization is shaped by four interlocking decisions:
 - **Priority binning** — every tile is classified `NOW` / `SOON` / `EVENTUALLY` based on viewport distance and scroll velocity, and the GPU memory budget is spent in that order. ([`cc/tiles/tile_priority.cc`][bins])
 - **Out-of-Process Rasterization (OOP-R)** — the renderer never touches the GPU directly; it serializes Skia commands over IPC to the Viz process, which holds all GPU resources. ([RenderingNG][rng])
 
-The current modernization story sits on top of this: Skia's GPU backend is migrating from **Ganesh** (OpenGL-shaped, single-threaded, no depth buffer) to **Graphite** (Vulkan/Metal/D3D12-shaped, multi-threaded, depth-tested). Chrome announced Graphite as the default on Apple Silicon Macs in July 2025 ([Chromium Blog][graphite]); current Chromium enables it by default on Apple platforms, while Windows, Linux, Android, and ChromeOS remain Ganesh-by-default in source. ([`gpu_finch_features.cc`][finch])
+The current modernization story sits on top of this: Skia's GPU backend is migrating from **Ganesh** (OpenGL-shaped, single-threaded, no depth buffer) to **Graphite** (Vulkan/Metal/D3D12-shaped, multi-threaded, depth-tested). Chrome announced Graphite as the default on Apple Silicon Macs in July 2025 ([Chromium Blog][graphite]); current Chromium also enables it by default on Windows, while Linux, Android, and ChromeOS remain Ganesh-by-default in source. ([`gpu_finch_features.cc`][finch])
 
 [hcw]: https://chromium.googlesource.com/chromium/src/+/lkgr/docs/how_cc_works.md
 [bins]: https://chromium.googlesource.com/chromium/src/+/refs/heads/main/cc/tiles/tile_priority.cc
@@ -252,10 +252,10 @@ Inside Viz, Skia is the actual rasterizer. Skia's GPU backend has been moving fo
 
 - **Multi-threaded by default** — independent `Recorder` objects produce `Recording` instances on multiple threads. Submission to the GPU still happens on the GPU main thread, but the expensive preparation work moves off it.
 - **Depth testing for 2D** — every draw is assigned a z-value matching its painter's-algorithm position, so opaque draws can be reordered freely while the depth buffer keeps the result correct. The net effect is much less overdraw than Ganesh.
-- **Pipeline pre-compilation** — Graphite consolidates rendering pipelines so Chrome can compile them at startup, so animations don't pay the lazy-compile cost. Source also has [`SkiaGraphitePrecompilation`](https://chromium.googlesource.com/chromium/src/+/refs/heads/main/gpu/config/gpu_finch_features.cc) (off by default).
+- **Pipeline pre-compilation** — Graphite consolidates rendering pipelines so Chrome can compile them at startup, so animations don't pay the lazy-compile cost. Source also has [`SkiaGraphitePrecompilation`](https://chromium.googlesource.com/chromium/src/+/refs/heads/main/gpu/config/gpu_finch_features.cc) (off by default) and persistent pipeline cache features.
 
 > [!NOTE]
-> Chrome 138 enabled Graphite by default on Apple Silicon Macs (announced 2025-07-08). As of Chrome 149, the source enables it by default only on Apple platforms; other platforms need `--enable-features=SkiaGraphite`. Server-side experiment configuration can override these defaults. ([Chromium Blog][graphite], [`gpu_finch_features.cc`][finch])
+> Chrome 138 enabled Graphite by default on Apple Silicon Macs (announced 2025-07-08). As of Chrome 159, the source also enables it by default across Apple platforms and on Windows (Intel GPUs on Windows are gated by a separate feature that is off by default), while other platforms need `--enable-features=SkiaGraphite`. Server-side experiment configuration can override these defaults. ([Chromium Blog][graphite], [`gpu_finch_features.cc`][finch])
 
 The Chromium team reports an almost **15% MotionMark 1.3 improvement on a MacBook Pro M3** with Graphite, alongside measurable wins in INP (Interaction to Next Paint), LCP (Largest Contentful Paint), graphics smoothness (percentage of dropped frames), and GPU process memory usage. ([Chromium Blog][graphite])
 
