@@ -60,7 +60,7 @@ The header cannot protect a visitor who has never been to your site, or whose st
 
 Treat preloading as close to irreversible. Removal takes months to reach users, and `includeSubDomains` covers that forgotten internal tool which only ever spoke HTTP. Roll out in stages: a `max-age` of five minutes, then a week, then a month, checking for breakage at each step, and only then consider preload.
 
-Browsers are also moving towards HTTPS without being asked. That helps visitors, but it is no reason to drop the header: HSTS is a promise about your site specifically, and it forbids the fallback.
+Since [Chrome 154](https://developer.chrome.com/release-notes/154) (late 2026), Chrome also asks the user before connecting to a public site over plain HTTP. That helps visitors, but it is no reason to drop the header: HSTS is a promise about your site specifically, and it forbids the fallback.
 
 ## Content Security Policy
 
