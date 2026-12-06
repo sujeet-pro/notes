@@ -507,13 +507,13 @@ This pattern doesn't fit cleanly when:
 
 ## IETF standardisation
 
-The pattern Stripe popularised is on its way to becoming a formal HTTP header. [`draft-ietf-httpapi-idempotency-key-header-08`](https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/) (last revised 2026-10-22, expires 2027-04-25)[^15] specifies an `Idempotency-Key` request header with structured-field syntax, prescribed semantics for retries vs. concurrent requests, and recommended error responses (`409` for in-flight, `422` for fingerprint mismatch). The draft's "Implementation Status" section lists who has adopted the idea[^15]:
+The pattern Stripe popularised is on its way to becoming a formal HTTP header. [`draft-ietf-httpapi-idempotency-key-header-09`](https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/) (last revised 2026-11-21, expires 2027-05-25)[^15] specifies an `Idempotency-Key` request header with structured-field syntax, prescribed semantics for retries vs. concurrent requests, and recommended error responses (`409` for in-flight, `422` for fingerprint mismatch). The draft's "Implementation Status" section lists who has adopted the idea[^15]:
 
 - **`Idempotency-Key` header (matches Stripe's spelling):** Stripe, Adyen, Dwolla, Interledger, WorldPay, Yandex Cloud, Finastra, Datatrans, http4s.
 - **Different header name, same concept:** PayPal (`PayPal-Request-Id`; retention varies by API, e.g. up to 45 days for refunds)[^16], Razorpay (`X-Payout-Idempotency`), Twilio (`I-Twilio-Idempotency-Token` for webhooks), Chargebee (`chargebee-idempotency-key`), Open Banking UK (`x-idempotency-key`), BBVA (`X-Unique-Transaction-ID`).
 - **Body field instead of header:** Square (`idempotency_key` in body), Google Standard Payments (`requestId` in body).
 
-As of early November 2026 it is an active HTTPAPI working-group draft that has not yet gone to the IESG, and it has lapsed and been revived between revisions before[^15]. Until it ships as an RFC, Stripe's `Idempotency-Key` is the de facto standard most adopters mirror.
+As of January 2027 it is an active HTTPAPI working-group draft that has not yet gone to the IESG, and it has lapsed and been revived between revisions before[^15]. Until it ships as an RFC, Stripe's `Idempotency-Key` is the de facto standard most adopters mirror.
 
 ## Applying this to your own system
 
@@ -543,5 +543,5 @@ The reference implementation lives at [`brandur/rocket-rides-atomic`](https://gi
 [^12]: Stripe-Go GitHub issue [#804](https://github.com/stripe/stripe-go/issues/804) (2019) records the old default of `0`. Current defaults of `2`: stripe-ruby [`stripe_configuration.rb`](https://github.com/stripe/stripe-ruby/blob/master/lib/stripe/stripe_configuration.rb) and stripe-go [`stripe.go`](https://github.com/stripe/stripe-go/blob/master/stripe.go).
 [^13]: Stripe, "[Rate limits](https://docs.stripe.com/rate-limits)" — global limits, the `Stripe-Rate-Limited-Reason` header values, and lock-timeout semantics.
 [^14]: Stripe, "[Webhooks](https://docs.stripe.com/webhooks)" — three-day retry window, signature verification with HMAC-SHA256, 5-minute tolerance default, duplicate-event guidance.
-[^15]: J. Jena, S. Dalal & D. Tishkin, "[The Idempotency-Key HTTP Header Field](https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/)" — IETF draft, currently `-08`, last revised 2026-10-22. Adopter list in §4 ("Implementation Status").
+[^15]: J. Jena, S. Dalal & D. Tishkin, "[The Idempotency-Key HTTP Header Field](https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/)" — IETF draft, currently `-09`, last revised 2026-11-21. Adopter list in §4 ("Implementation Status").
 [^16]: PayPal Developer, "[Idempotency](https://developer.paypal.com/api/rest/reference/idempotency/)" — `PayPal-Request-Id` header semantics. The 45-day retention window is documented on the [API requests](https://developer.paypal.com/api/rest/requests/) page.
