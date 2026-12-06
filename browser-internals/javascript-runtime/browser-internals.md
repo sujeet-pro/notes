@@ -283,7 +283,7 @@ Chrome limits how many speculations can be live at once. The interaction-driven 
 | `eager` / `moderate` (mobile)  | 6 (Chrome 150+) |              2 |
 | `conservative`                 |               2 |              2 |
 
-Chrome skips speculation in Data Saver and energy saver modes and under memory pressure. Cross-origin iframes inside a prerendered page are not loaded until activation.
+Chrome skips speculation in Data Saver and energy saver modes and under memory pressure. Cross-origin iframes inside a prerendered page are not loaded until activation by default; from Chrome 159 the embedding page can opt in with `Supports-Loading-Mode: prerender-cross-origin-frames`.
 
 Every unused prerender is CPU, memory and bandwidth spent for nothing, so prerender only likely destinations. A rough budget of no more than 30 % wasted prerenders is a sensible starting point; it is a rule of thumb, not a Chrome limit.
 
