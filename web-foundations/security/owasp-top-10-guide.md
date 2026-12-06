@@ -410,7 +410,7 @@ export async function verifyPassword(password: string, stored: string): Promise<
 Injection fell from #3 to #5 but is still hugely consequential: 37 mapped CWEs, 1.4M occurrences, and **62,445 CVEs — the most CVEs of any 2025 category**. The CVE volume is dominated by Cross-Site Scripting (CWE-79, >30k CVEs) and SQL Injection (>14k CVEs).[^a05] **XSS stays consolidated here — it is HTML/JavaScript injection.**
 
 > [!NOTE]
-> The web-app A05 does not cover prompt injection against LLMs; OWASP points to the separate [Top 10 for LLM Applications](https://genai.owasp.org/llm-top-10/) for that.[^a05] There it is `LLM01:2025 Prompt Injection`.
+> The web-app A05 does not cover prompt injection against LLMs; OWASP points to the separate [Top 10 for LLM Applications](https://genai.owasp.org/top-10-for-llm-applications-2026/) for that.[^a05] In the 2026 edition it is still `LLM01`.
 
 ### Attack surface
 
