@@ -689,7 +689,7 @@ const sessionOptions = {
 ```
 
 The `__Host-` prefix is enforced by the browser per
-[RFC 6265bis](https://datatracker.ietf.org/doc/draft-ietf-httpbis-rfc6265bis/):
+[RFC 10025](https://www.rfc-editor.org/rfc/rfc10025.html):
 the cookie *must* be `Secure`, must have `Path=/`, and must **not** carry a
 `Domain` attribute, so a sibling subdomain cannot plant or overwrite it.
 
@@ -702,7 +702,7 @@ the cookie *must* be `Secure`, must have `Path=/`, and must **not** carry a
 | `None`   | All contexts (requires `Secure`)                       | Legitimate cross-site embeds     |
 
 > [!NOTE]
-> RFC 6265bis gives cookies *without* an explicit `SameSite` attribute a
+> RFC 10025 gives cookies *without* an explicit `SameSite` attribute a
 > `Lax`-like default. Chromium browsers implement it (since Chrome 80, 2020);
 > Firefox and Safari do not.[^samesite-default] If you need cross-site
 > cookies, set `SameSite=None; Secure` explicitly; without `Secure`, the
@@ -945,7 +945,7 @@ session/auth surface of the SSR backend.
 - [W3C WebAuthn Level 3](https://www.w3.org/TR/webauthn-3/)
 - [W3C Subresource Integrity 2](https://www.w3.org/TR/sri-2/)
 - [RFC 6797 — HSTS](https://www.rfc-editor.org/rfc/rfc6797)
-- [RFC 6265bis — Cookies](https://datatracker.ietf.org/doc/draft-ietf-httpbis-rfc6265bis/)
+- [RFC 10025 — Cookies](https://www.rfc-editor.org/rfc/rfc10025.html)
 - [NIST SP 800-38D — AES-GCM](https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-38d.pdf)
 - [Password Hashing Competition](https://www.password-hashing.net/)
 - [Mozilla HTTP Observatory](https://developer.mozilla.org/en-US/observatory)
@@ -959,6 +959,6 @@ session/auth surface of the SSR backend.
 [^trusted-types-caniuse]: [caniuse — Trusted Types for DOM manipulation](https://caniuse.com/trusted-types) and [Web Platform Status — Trusted Types](https://webstatus.dev/features/trusted-types), Baseline since 2026-02-24.
 [^trusted-types-google]: Google, [Trusted Types — mid-2021 report](https://storage.googleapis.com/gweb-research2023-media/pubtools/6259.pdf) — analysis of DOM XSS reports to Google's VRP.
 [^webauthn3]: [W3C WebAuthn Level 3, Recommendation, August 2026](https://www.w3.org/TR/webauthn-3/).
-[^samesite-default]: [draft-ietf-httpbis-rfc6265bis](https://datatracker.ietf.org/doc/draft-ietf-httpbis-rfc6265bis/) — default `Lax`-like enforcement; Chromium shipped this default in Chrome 80, see [Chromium SameSite FAQ](https://www.chromium.org/updates/same-site/faq/).
+[^samesite-default]: [RFC 10025 §5.6.7](https://www.rfc-editor.org/rfc/rfc10025.html#section-5.6.7) — default `Lax`-like enforcement; Chromium shipped this default in Chrome 80, see [Chromium SameSite FAQ](https://www.chromium.org/updates/same-site/faq/).
 [^argon2-phc]: [Password Hashing Competition](https://www.password-hashing.net/) — Argon2 selected as winner on 2015-07-20; [`P-H-C/phc-winner-argon2`](https://github.com/P-H-C/phc-winner-argon2).
 [^sri-spec]: [W3C Subresource Integrity Level 2, Working Draft](https://www.w3.org/TR/sri-2/) — `sha256`, `sha384`, `sha512` digests; `crossorigin` required.
