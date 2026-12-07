@@ -72,7 +72,7 @@ Every database already maintains a durable write-ahead or binary log for crash r
 | **Trigger-based** | `AFTER INSERT/UPDATE/DELETE` writes shadow table | Yes | Synchronous latency + hot-table locks | Captured | Shadow-table contention; trigger drift on DDL |
 | **Log-based CDC** | Decodes WAL / binlog / oplog via replication stream | **Yes** (with tombstones) | No app-path write overhead | **Captured** in commit order | Pinned replication slot fills disk; schema/TOAST hazards |
 
-Dual writes have no atomic boundary: the database and the broker commit independently, and no retry logic closes the gap without a coordinator. XA/2PC exists, adds blocking latency, and Kafka does not take part in it. [KIP-939](https://issues.apache.org/jira/browse/KAFKA-15370), which would let Kafka join an externally coordinated 2PC, is accepted but not yet released.
+Dual writes have no atomic boundary: the database and the broker commit independently, and no retry logic closes the gap without a coordinator. XA/2PC exists, adds blocking latency, and Kafka does not take part in it. [KIP-939](https://issues.apache.org/jira/browse/KAFKA-15370), which would let Kafka join an externally coordinated 2PC, is accepted but had not shipped as of Kafka 4.4.
 
 ## Log-based CDC internals
 
@@ -118,6 +118,8 @@ max_slot_wal_keep_size = '20GB'    # PG 13+; default is -1 (unlimited!)
 CREATE PUBLICATION dbz_catalog FOR TABLE public.catalog_variants, public.outbox;
 SELECT pg_create_logical_replication_slot('debezium_catalog', 'pgoutput');
 ```
+
+From PostgreSQL 19, a server left at `wal_level = replica` switches logical decoding on by itself when the first logical slot is created, with [no restart](https://www.postgresql.org/docs/19/logicaldecoding-explanation.html), and `effective_wal_level` shows what is in force. Dropping or invalidating the last logical slot switches it off again, which also invalidates slots on standbys. On PostgreSQL 18 and earlier, `wal_level = logical` is required and changing it means a restart.
 
 - **Output plugins:** `pgoutput` is PostgreSQL's built-in binary logical replication plugin, so no third-party extension installation is required. It is not Debezium's default: `plugin.name` defaults to `decoderbufs`, so set `plugin.name=pgoutput` explicitly. `wal2json` emits JSON for external tools; `test_decoding` emits human-readable text for debugging.
 - **Failover slots (PostgreSQL 17+):** [PostgreSQL 17](https://www.postgresql.org/docs/17/logical-replication-failover.html) added logical replication failover slot synchronization. Creating a slot with `failover = true` lets physical standbys with `sync_replication_slots = on` synchronize its position via the `slotsync` worker, so a promoted standby can resume CDC without a full re-snapshot (in Debezium, set `slot.failover=true`). Older releases required external tooling or re-snapshotting after primary failover.
@@ -265,7 +267,7 @@ Raw CDC payloads change shape whenever DDL runs on the source database. Pairing 
 4. **Switch readers:** deploy downstream sinks/consumers reading `display_title` with fallback to `title`.
 5. **Contract:** stop writing `title`, verify zero readers remain, then `ALTER TABLE ... DROP COLUMN title;`.
 
-**Engine difference:** PostgreSQL logical decoding (`pgoutput`) emits relation metadata inline with WAL messages, so Debezium does not require a separate schema-history topic. MySQL/MariaDB connectors by default keep an internal schema history topic (`schema.history.internal.kafka.topic`) to replay DDL history across restarts. It must have a single partition, `cleanup.policy=delete` with effectively infinite retention, and must **never be compacted**; losing it forces a schema-history recovery before the connector can stream again.
+**Engine difference:** PostgreSQL logical decoding (`pgoutput`) emits relation metadata inline with WAL messages, so Debezium does not require a separate schema-history topic. MySQL/MariaDB connectors by default keep an internal schema history topic (`schema.history.internal.kafka.topic`) to replay DDL history across restarts. It must have a single partition, `cleanup.policy=delete` with effectively infinite retention, and must **never be compacted**; losing it forces a schema-history recovery before the connector can stream again. Debezium 3.8 added an opt-in mode that derives the schema from the binlog instead ([`binlog.metadata.based.schema=true`](https://debezium.io/documentation/reference/stable/connectors/mysql.html), which requires `binlog_row_metadata=FULL`).
 
 ## Ordering and consumer idempotency
 
@@ -408,6 +410,7 @@ WHERE slot_type = 'logical';
 - [Debezium Cassandra Connector](https://debezium.io/documentation/reference/stable/connectors/cassandra.html) — standalone per-node commit-log agent
 - [PostgreSQL Logical Replication](https://www.postgresql.org/docs/current/logical-replication.html) and [Logical Decoding](https://www.postgresql.org/docs/current/logicaldecoding.html)
 - [PostgreSQL Runtime Replication Config](https://www.postgresql.org/docs/current/runtime-config-replication.html) — `wal_level`, `max_replication_slots`, `max_wal_senders`, `max_slot_wal_keep_size`
+- [PostgreSQL 19 logical decoding](https://www.postgresql.org/docs/19/logicaldecoding-explanation.html): `effective_wal_level` and on-demand activation
 - [Maxwell producers](https://maxwells-daemon.io/producers/): keys and partitioning
 - [PostgreSQL 17 Logical Replication Failover](https://www.postgresql.org/docs/17/logical-replication-failover.html) — `failover = true` and `slotsync` worker
 - [MySQL 8.0 Binary Log](https://dev.mysql.com/doc/refman/8.0/en/binary-log.html) and [MySQL 8.4 GTID Concepts](https://dev.mysql.com/doc/refman/8.4/en/replication-gtids-concepts.html)
