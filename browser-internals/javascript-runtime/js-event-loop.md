@@ -257,7 +257,7 @@ Node implements the same hooks against V8's microtask queue but adds a non-spec 
 
 - `HostEnqueuePromiseJob` lands on V8's microtask queue, drained by Node after each callback.
 - `HostEnqueueTimeoutJob` is bridged to libuv's timer phase. Since libuv 1.45 (Node.js 20), timers run after the poll phase rather than before it, which can change how timers and `setImmediate` callbacks interleave[^libuv-timers].
-- `process.nextTick` is **not** a Job. It uses Node's own queue, drained _before_ the V8 microtask queue, so `process.nextTick(f)` runs before `Promise.resolve().then(g)`. The exception is code that is already running inside a microtask, such as anything after an `await`. The top level of an ES module is such a case too, so there promise reactions run first[^node-microtasks].
+- `process.nextTick` is **not** a Job. It uses Node's own queue, drained _before_ the V8 microtask queue, so `process.nextTick(f)` runs before `Promise.resolve().then(g)`. The exception is code that is already running inside a microtask, such as anything after an `await`. ES modules used to be such a case at top level; since Node.js 26.14, most module graphs without top-level `await` load synchronously and behave like CommonJS[^node-esm-sync]. Node 22 and 24 still run ESM top-level microtasks first.
 - `HostMakeJobCallback` uses the spec default — non-browser hosts are required to.
 - `process.nextTick` is **Stability 3 — Legacy** as of Node.js 22.7 / 20.18; the docs explicitly recommend `queueMicrotask()` instead[^node-microtasks].
 
@@ -270,7 +270,7 @@ Node implements the same hooks against V8's microtask queue but adds a non-spec 
 | Promise reactions before next timer | No (host policy) | Yes | Yes | Yes (de facto) |
 | `await x` schedules a microtask, even for primitives | Yes | Yes | Yes | Yes |
 | Microtask queue drains to empty between tasks | No (host policy) | Yes | Yes (between every callback) | Yes (de facto) |
-| Top-level `process.nextTick` before microtasks | No | n/a | Yes in CJS; no in ESM | No |
+| Top-level `process.nextTick` before microtasks | No | n/a | Yes in CJS and in ESM on 26.14+; no in ESM on 22 and 24 | No |
 | `setTimeout(fn, 0)` floor | No | None in HTML (4 ms after 5 nesting levels; WebKit: 10 for one-shot) | 1 ms | No |
 | `setImmediate` exists | No | No | Yes | No |
 | Render opportunity after microtask checkpoint | No | Yes | n/a | n/a |
@@ -301,8 +301,8 @@ log("H");
 | Where it runs                                        | Output            |
 | :--------------------------------------------------- | :---------------- |
 | Browser (no `process`)                               | `A F H C D G B`   |
-| Node CommonJS                                        | `A F H E C D G B` |
-| Node ESM                                             | `A F H C D G E B` |
+| Node CommonJS; Node ESM on 26.14+                    | `A F H E C D G B` |
+| Node ESM on 22 or 24                                 | `A F H C D G E B` |
 
 Synchronous code (`A`, `F`, `H`) always goes first, including the part of an async function before its first `await`. Microtasks keep their queuing order (`C`, `D`, `G`). The timer comes last. Only `E` moves around, which is a good argument for not depending on it.
 
@@ -366,7 +366,7 @@ Each `postMessage` queues a task on the message task source, bypassing the timer
 `process.nextTick` is faster and higher-priority than the microtask queue, but it is not a Job and not portable to any non-Node host. Node 22.7 / 20.18 marked it **Stability 3 — Legacy** and the docs recommend `queueMicrotask()` for almost every case[^node-microtasks]. Two real reasons remain:
 
 - **Existing ordering contracts.** Node's own APIs and many libraries defer events with `nextTick`, so code that has to emit before already-pending promise reactions still needs it. (Merely letting callers attach `.on('error')` after a constructor returns does not: a microtask also runs after the caller's synchronous code.)
-- **Ordering depends on where you call it.** At top level `nextTick` beats promise callbacks in CommonJS, but not in ES modules or anywhere after an `await`. Code that relies on the difference is fragile[^node-microtasks].
+- **Ordering depends on where you call it.** At top level `nextTick` beats promise callbacks in CommonJS, but not in ES modules on Node 22 and 24, or anywhere after an `await`. Code that relies on the difference is fragile[^node-microtasks][^node-esm-sync].
 
 If you don't need either of those, use `queueMicrotask` and your code keeps the same meaning under Workers, Deno, Bun, and the browser.
 
@@ -423,6 +423,7 @@ The host-specific detail this overview deliberately omits lives in the sibling a
 [^node-event-loop]: [Node.js — The Node.js Event Loop, Timers, and process.nextTick()](https://nodejs.org/en/learn/asynchronous-work/event-loop-timers-and-nexttick).
 [^node-microtasks]: [Node.js — `process.nextTick()` and "When to use queueMicrotask vs process.nextTick"](https://nodejs.org/docs/latest/api/process.html#when-to-use-queuemicrotask-vs-processnexttick); `process.nextTick` is Stability 3 (Legacy) since Node.js 22.7 / 20.18.
 [^libuv-timers]: [libuv PR #3927](https://github.com/libuv/libuv/pull/3927) (libuv 1.45.0) and the note on it in the [Node.js event loop guide](https://nodejs.org/en/learn/asynchronous-work/event-loop-timers-and-nexttick).
+[^node-esm-sync]: [Node.js 26 changelog](https://github.com/nodejs/node/blob/main/doc/changelogs/CHANGELOG_V26.md#26.14.0), "module: synchronously load most ES modules" ([#66786](https://github.com/nodejs/node/pull/66786)). The ordering table above was checked by running the snippet on Node 22, 24, 26.13 and 26.15; the [process docs](https://nodejs.org/docs/latest/api/process.html#when-to-use-queuemicrotask-vs-processnexttick) still described the older ESM behaviour.
 [^mdn-microtasks]: [MDN — Using microtasks in JavaScript with `queueMicrotask()`](https://developer.mozilla.org/en-US/docs/Web/API/HTML_DOM_API/Microtask_guide) and [MDN — `Window.queueMicrotask()`](https://developer.mozilla.org/en-US/docs/Web/API/Window/queueMicrotask).
 [^macarthur]: [Alex MacArthur — Picking the Right Tool for Maneuvering JavaScript's Event Loop](https://macarthur.me/posts/navigating-the-event-loop) (cross-validates the `MessageChannel` macrotask pattern documented by the WHATWG and used in React's scheduler).
 [^waitasync]: [MDN — `Atomics.waitAsync()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Atomics/waitAsync); standardized in ECMAScript 2024.
