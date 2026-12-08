@@ -10,7 +10,7 @@ tags: [javascript, runtime, v8, nodejs, "event-loop"]
 
 For the C-level machinery (handles, requests, kernel polling, io_uring) see [libuv Internals](libuv-event-loop-internals.md). For the HTML specification's model see [Browser Event Loop](browser-event-loop.md); for a cross-runtime primer see [JS Event Loop](js-event-loop.md).
 
-Version statements use Node.js 22 LTS as the baseline. Its releases ship libuv 1.48 to 1.51, starting the LTS line at [v22.11.0](https://nodejs.org/en/blog/release/v22.11.0).
+Version statements use Node.js 22 LTS as the baseline. Its releases ship libuv 1.48 to 1.51, starting the LTS line at [v22.11.0](https://nodejs.org/en/blog/release/v22.11.0). Since October 2026, Node.js 26 has been the Active LTS line, with 22 and 24 in Maintenance.
 
 ## Two schedulers
 
