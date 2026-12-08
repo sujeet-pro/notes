@@ -438,6 +438,7 @@ Git evaluates `gitdir:` against the repository's `.git` directory path. Any repo
 | `gitdir/i:`               | Git 2.13 | Case-insensitive (Windows)  |
 | `onbranch:`               | Git 2.23 | Match by current branch     |
 | `hasconfig:remote.*.url:` | Git 2.36 | Match by remote URL pattern |
+| `worktree:`, `worktree/i:` | Git 2.56 | Match by working tree path  |
 
 The `hasconfig:remote.*.url:` condition is useful when repos aren't organized by directory but by remote (e.g., all `github.com/mycompany/*` repos should use work email regardless of local path).
 
