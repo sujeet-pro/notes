@@ -246,7 +246,7 @@ Cache tags are not part of HTTP. Each vendor has its own header, limits and API.
 | Provider | Tag header and limits | Soft purge | Speed and limits |
 | --- | --- | --- | --- |
 | **Amazon CloudFront** | Header named in `CacheTagConfig`; 50 tags per object, 256 characters each, case-insensitive | No: invalidation evicts | 1,000 free paths or tags a month, then $0.005 each |
-| **Cloudflare** | `Cache-Tag`, comma-separated, case-insensitive | No: purge evicts | Seconds |
+| **Cloudflare** | `Cache-Tag`, comma-separated, case-insensitive; up to 1,024 bytes per tag, 100 tags per API request | Yes: [Invalidate](https://developers.cloudflare.com/cache/guides/invalidate-cache/) marks content stale | Under 150 ms at the median |
 | **Fastly** | `Surrogate-Key`, space-separated; 1,024 B per key, 16,384 B in total | Yes: `Fastly-Soft-Purge: 1` | About 150 ms |
 | **Akamai** | `Edge-Cache-Tag`, comma-separated, case-sensitive; 128 tags of up to 128 characters, 8,192 B header by default | Yes: Fast Purge `Invalidate` (as opposed to `Delete`) | Seconds to minutes; token-bucket limits, listed below |
 | **Google Cloud CDN** | Cache tags, up to 10 per invalidation request, matched with OR | No: invalidation evicts | About 10 seconds; 500 requests a minute |
@@ -256,6 +256,7 @@ Cache tags are not part of HTTP. Each vendor has its own header, limits and API.
 - **CloudFront** counts a wildcard path as a single path for billing ([pricing of invalidation](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/PayingForInvalidation.html)).
 - **Google Media CDN** is a separate product with its own limit of [10 invalidations a minute per `EdgeCacheService`](https://docs.cloud.google.com/media-cdn/quotas).
 - **CloudFront** tag invalidation is opt-in: name the header in `CacheTagConfig`, then pass `#tag` items to `CreateInvalidation` ([docs](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/invalidation-by-tags.html)).
+- **Cloudflare** [invalidation](https://developers.cloudflare.com/cache/guides/invalidate-cache/) revalidates with `ETag` or `Last-Modified`, so your origin must change them when content changes. If the origin fails, the stale copy is served unless you set `stale-if-error=0`. Cache Reserve keeps the object (storage and operation charges continue), and Workers Cache is not touched (`ctx.cache.purge()` does that).
 
 ### How a purge travels
 
