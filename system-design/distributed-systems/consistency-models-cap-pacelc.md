@@ -172,7 +172,7 @@ As Kleppmann emphasizes, classifying an engine means naming **the operation and 
 | **CockroachDB** | **`SERIALIZABLE`** SQL isolation (also supports `READ COMMITTED`) | Follower / historical reads (`AS OF SYSTEM TIME`) | Raft per range + **Hybrid Logical Clocks (HLC)** + read refresh ([CRDB blog](https://www.cockroachlabs.com/blog/living-without-atomic-clocks/)) | **PC/EC** default · **PC/EL** follower reads | Default [`--max-offset`](https://www.cockroachlabs.com/docs/stable/cockroach-start#flags-max-offset) `500 ms`; node self-terminates at [`80%` drift vs majority](https://www.cockroachlabs.com/docs/stable/operational-faqs#what-happens-when-node-clocks-are-not-properly-synchronized) |
 | **Amazon DynamoDB** | **Eventually consistent** reads (half RCU cost); Global Tables **MREC** default | `ConsistentRead: true` (2× RCU, table/LSI only); Global Tables **MRSC** | Per-partition Multi-Paxos (3 AZs); leader handles writes & strong reads ([ATC 2022](https://www.usenix.org/conference/atc22/presentation/elhemali), [AWS docs](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.ReadConsistency.html)) | **PA/EL** default reads · **PC/EC** strong reads / MRSC | GSIs and Streams do **not** support strongly consistent reads |
 | **Apache Cassandra** | Tunable per-query (commonly `ONE` or `LOCAL_QUORUM`) | `QUORUM` / `EACH_QUORUM` / LWT (`Paxos`) for CAS writes; [Accord](https://cassandra.apache.org/doc/6.0/cassandra/new/index.html) multi-partition transactions in 6.0, still pre-release | Leaderless Dynamo ring; tunable `N`, `W`, `R` ([Cassandra arch](https://cassandra.apache.org/doc/latest/cassandra/architecture/dynamo.html)) | **PA/EL** (`ONE`) · **PC/EC** (`QUORUM`, `W+R>N`, caveats) | Hints do not count toward `ONE`/`QUORUM` (only `ANY`), so no Dynamo-style sloppy quorum; `QUORUM` still is not linearizable under partial writes or LWW, so use LWT for CAS |
-| **PostgreSQL** | Single primary (`READ COMMITTED` default); `synchronous_commit = on` (WAL flush only) | `SERIALIZABLE` (SSI, `40001`) + `synchronous_commit = remote_apply` | Single-leader streaming replication ([PG WAL docs](https://www.postgresql.org/docs/current/runtime-config-wal.html), [PG ISO docs](https://www.postgresql.org/docs/current/transaction-iso.html)) | Neither pure CP nor AP with async followers; **PC/EC** on primary + `remote_apply` | Default `on` waits for standby flush, **not** query visibility (`remote_apply`) |
+| **PostgreSQL** | Single primary (`READ COMMITTED` default); `synchronous_commit = on` (WAL flush only) | `SERIALIZABLE` (SSI, `40001`) + `synchronous_commit = remote_apply`; on 19+, [`WAIT FOR LSN`](https://www.postgresql.org/docs/19/sql-wait.html) per session | Single-leader streaming replication ([PG WAL docs](https://www.postgresql.org/docs/current/runtime-config-wal.html), [PG ISO docs](https://www.postgresql.org/docs/current/transaction-iso.html)) | Neither pure CP nor AP with async followers; **PC/EC** on primary + `remote_apply` | Default `on` waits for standby flush, **not** query visibility (`remote_apply`) |
 
 ### Deep dive: Spanner TrueTime vs CockroachDB HLC
 
@@ -302,6 +302,17 @@ SELECT available FROM inventory WHERE sku_id = 'nl-jacket-42';
 ALTER SYSTEM SET synchronous_commit = 'remote_apply';
 ```
 
+`remote_apply` makes every commit wait. PostgreSQL 19 adds a cheaper option for read-your-writes: let only the reader wait, on the standby, for the position of its own write.
+
+```sql
+-- On the primary, after COMMIT: keep this value in the session token.
+SELECT pg_current_wal_insert_lsn();
+
+-- On the standby, before reading (PostgreSQL 19+). Run it before anything that takes a lock or snapshot.
+WAIT FOR LSN '0/306EE20' WITH (TIMEOUT '200ms', NO_THROW);
+-- 'success': read here. 'timeout' or 'not in recovery': fall back to the primary.
+```
+
 ## Failure modes, rollout, rollback, and day-2 observability
 
 ### Failure modes and mitigations
@@ -389,6 +400,7 @@ ALTER SYSTEM SET synchronous_commit = 'remote_apply';
 - Apache Cassandra, [Dynamo Architecture & Tunable Consistency](https://cassandra.apache.org/doc/latest/cassandra/architecture/dynamo.html#tunable-consistency) and [`cqlsh` `CONSISTENCY`](https://cassandra.apache.org/doc/latest/cassandra/managing/tools/cqlsh.html#consistency).
 - MongoDB, [Write Concern](https://www.mongodb.com/docs/manual/reference/write-concern/) and [Read Concern](https://www.mongodb.com/docs/manual/reference/read-concern/).
 - Microsoft Azure, [Cosmos DB Consistency Levels](https://learn.microsoft.com/en-us/azure/cosmos-db/consistency-levels).
+- PostgreSQL, [`WAIT FOR`](https://www.postgresql.org/docs/19/sql-wait.html) (version 19).
 - Apache Cassandra, [New features in 6.0](https://cassandra.apache.org/doc/6.0/cassandra/new/index.html) (pre-release).
 - PostgreSQL, [Write Ahead Log Runtime Config (`synchronous_commit`)](https://www.postgresql.org/docs/current/runtime-config-wal.html), [Transaction Isolation (13.2)](https://www.postgresql.org/docs/current/transaction-iso.html), and [High Availability / Warm Standby](https://www.postgresql.org/docs/current/warm-standby.html).
 
