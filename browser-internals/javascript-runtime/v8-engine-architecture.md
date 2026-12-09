@@ -34,7 +34,7 @@ Compiling takes time that could have been spent running the program. Spending he
 | Maglev    | About 10× Sparkplug                   | Optimized with type feedback   | ~400 invocations             |
 | TurboFan  | About 10× Maglev                      | Most aggressively optimized    | ~3000 invocations            |
 
-[^thresholds]: Heuristics, not guarantees. See V8's [`flag-definitions.h`](https://chromium.googlesource.com/v8/v8/+/main/src/flags/flag-definitions.h). The relative compile costs are from the [Maglev launch post](https://v8.dev/blog/maglev).
+[^thresholds]: Heuristics, not guarantees. See V8's [execution tiers document](https://github.com/v8/v8/blob/main/docs/runtime/tiering.md) and [`flag-definitions.h`](https://chromium.googlesource.com/v8/v8/+/main/src/flags/flag-definitions.h). Maglev's threshold is 1000 on Android. The relative compile costs are from the [Maglev launch post](https://v8.dev/blog/maglev).
 
 V8 does not keep a literal call counter for each tier. Each function has an **interrupt budget** that is spent on returns and loop back-edges, in proportion to the bytecode executed. When it runs out, V8 decides whether to move the function up. A hot loop inside a function that is called only once can still be optimized, by switching tiers mid-execution: **on-stack replacement** (OSR).
 
@@ -225,7 +225,7 @@ It uses a conventional SSA (static single assignment) control-flow graph rather 
 
 While building the graph, Maglev remembers what it has already proved, so one Map check covers later accesses to the same object. It distinguishes facts by how long they last. If no object has ever transitioned away from a Map, Maglev can register a dependency on that and skip re-checking even across calls; if the runtime later breaks the assumption, the code is deoptimized. The same applies to a global that has never changed, which Maglev embeds as a constant.
 
-It leaves the costlier analyses to TurboFan. At its launch in Chrome 117 (September 2023), V8 [reported](https://v8.dev/blog/holiday-season-2023) JetStream up 8.2% and Speedometer up 6%, with 10% less energy used by V8 during Speedometer runs.
+It leaves loop unrolling and the costlier analyses to TurboFan, though it has since gained a limited form of escape analysis. At its launch in Chrome 117 (September 2023), V8 [reported](https://v8.dev/blog/holiday-season-2023) JetStream up 8.2% and Speedometer up 6%, with 10% less energy used by V8 during Speedometer runs.
 
 A change in feedback postpones the next tier-up, so V8 does not optimize against a moving target.
 
@@ -284,7 +284,17 @@ JavaScript gave it little to float. A property access may run a getter and an op
 
 The replacement, **Turboshaft**, uses an ordinary control-flow graph, and V8 reports that it halved compile time. The migration went back to front. By early 2025 the whole JavaScript backend and the whole WebAssembly pipeline used Turboshaft, while the JavaScript frontend still built Sea of Nodes graphs.
 
-That frontend is being replaced by Maglev's graph builder.
+**Turbolev** replaces that frontend by feeding Maglev's graph into Turboshaft. It was [enabled by default in V8](https://chromium.googlesource.com/v8/v8/+/77a0656d009c20f00b634bf786e07b2b14b6a93f) in December 2026 and [launched to all users from Chrome M159](https://chromium.googlesource.com/chromium/src/+/903bf963ae12530a7ccbf4f69ef0e043da80932b). Node.js 24 and 26 still use the Sea of Nodes frontend.
+
+```mermaid
+flowchart LR
+    In["Bytecode + feedback"] --> Front{"Frontend"}
+    Front -->|"Node.js 24 and 26"| SoN["Sea of Nodes graph"]
+    Front -->|"Turbolev"| MG["Maglev graph"]
+    SoN --> TS["Turboshaft:<br/>optimize, select instructions"]
+    MG --> TS
+    TS --> Code["Register allocation,<br/>machine code"]
+```
 
 ## Deoptimization
 
@@ -374,14 +384,14 @@ While marking is concurrent, JavaScript keeps changing the object graph. **Write
 
 V8's [published results](https://v8.dev/blog/trash-talk): parallel scavenging cut main-thread young-generation GC time by about 20–50%, concurrent marking and sweeping cut pauses in heavy WebGL games by up to 50%, and idle-time GC could reduce Gmail's heap by 45% while idle. Idle-time work is possible because the embedder knows when it has slack, for example between frames in Chrome, and V8 posts optional tasks that fill it.
 
-V8 is also developing a non-moving young-generation collector, Minor Mark-Sweep ([history](https://wingolog.org/archives/2023/12/07/the-last-5-years-of-v8s-garbage-collector)). The parallel scavenger remains the default.
+V8 also tried a non-moving young-generation collector, Minor Mark-Sweep ([history](https://wingolog.org/archives/2023/12/07/the-last-5-years-of-v8s-garbage-collector)). It was [removed in December 2026](https://github.com/v8/v8/commit/0db5119fa7aa), leaving the scavenger.
 
 ## How the pipeline got here
 
 - **Full-codegen and Crankshaft (2010–2017).** One compiler produced quick machine code straight from the syntax tree, the other optimized hot functions. Crankshaft handled only part of the language, so ordinary-looking code could fall off a performance cliff.
 - **[Ignition and TurboFan](https://v8.dev/blog/launching-ignition-and-turbofan) (2017).** Bytecode became the single source of truth for both interpreting and optimizing.
 - **Sparkplug (2021)** and **Maglev (2023)** filled the gap between those two.
-- **Turboshaft (2022 onwards)** is replacing TurboFan's internals piece by piece.
+- **Turboshaft and Turbolev (2022 onwards)** replaced TurboFan's internals piece by piece.
 
 ## Writing code V8 likes
 
