@@ -8,7 +8,7 @@ tags: [javascript, runtime, v8, nodejs, "event-loop"]
 
 "Node is single-threaded" is true enough to be useful and wrong enough to cause outages. Node.js is a host that puts V8, libuv, a C++ binding layer and a set of JavaScript core modules into one process. This note is a map of that process and of the boundaries that matter under load: callback ordering, the thread pool, memory held by buffers and streams, native add-ons, module loading and permissions.
 
-The baseline is Node.js 22 LTS (libuv 1.48 or later, V8 12.4), with notable later changes called out.
+The baseline is Node.js 22 LTS (libuv 1.48 or later, V8 12.4), with notable later changes called out. Since October 2026, Node.js 26 has been the Active LTS line, with 22 and 24 in Maintenance.
 
 ## The layers
 
