@@ -97,14 +97,14 @@ For a queue processor, the consequence is direct: any synchronous CPU work insid
 
 In-memory queues throttle async operations within a single process — typical uses are rate-limiting a third-party API client, capping concurrent database connections, or working through a batch without starting every item at once. They have no persistence, no horizontal scaling, and no built-in failure handling beyond what the caller wires up.
 
-**Library landscape (as of April 2026):**
+**Library landscape (as of the end of 2026):**
 
 | Library             | Latest   | Weekly downloads (npm) | Design focus                        | Concurrency control                    |
 | ------------------- | -------- | ---------------------- | ----------------------------------- | -------------------------------------- |
-| **fastq**           | 1.20.x   | ~106M                  | Raw performance, minimal overhead   | Single concurrency cap                 |
-| **p-queue**         | 9.1.x    | ~23M                   | Feature-rich, priority + intervals  | Concurrency cap + sliding-window rate  |
+| **fastq**           | 1.20.x   | ~170M                  | Raw performance, minimal overhead   | Single concurrency cap                 |
+| **p-queue**         | 10.0.x   | ~50M                   | Feature-rich, priority + intervals  | Concurrency cap + sliding-window rate  |
 
-`fastq` pools its internal task objects via [`reusify`](https://github.com/mcollina/reusify) to avoid per-task allocations, which keeps its overhead low[^fastq-readme]. `p-queue` trades a slice of that throughput for richer scheduling (priority, per-operation timeouts, sliding-window rate limiting, and, importantly here, queue-size signals like `onSizeLessThan`). Note that `p-queue` 9 requires Node.js 20.
+`fastq` pools its internal task objects via [`reusify`](https://github.com/mcollina/reusify) to avoid per-task allocations, which keeps its overhead low[^fastq-readme]. `p-queue` trades a slice of that throughput for richer scheduling (priority, per-operation timeouts, sliding-window rate limiting, and, importantly here, queue-size signals like `onSizeLessThan`). Note that `p-queue` 10 requires Node.js 22 and is an `EventTarget` rather than an `EventEmitter`.
 
 The naive shape — useful only as a mental model, not as production code — is a few dozen lines:
 
@@ -218,7 +218,7 @@ graph TB
 | Component        | Responsibility                                                                                       |
 | ---------------- | ---------------------------------------------------------------------------------------------------- |
 | **Producers**    | Enqueue jobs with payload, priority, delay, and retry policy                                         |
-| **Broker**       | Persistent store that holds jobs until they are acknowledged (Redis for BullMQ; Cassandra/PostgreSQL/MySQL for Temporal) |
+| **Broker**       | Persistent store that holds jobs until they are acknowledged (Redis or PostgreSQL for BullMQ; Cassandra/PostgreSQL/MySQL for Temporal) |
 | **Workers**      | Competing consumers — multiple workers per queue increase throughput                                 |
 | **DLQ**          | Captures jobs that exhausted retries so the live queue keeps draining                                |
 
@@ -228,7 +228,7 @@ Why Redis under BullMQ specifically: Redis offers atomic execution (Lua scripts 
 
 | Library          | Backend          | Design philosophy                              | Best for                                      |
 | ---------------- | ---------------- | ---------------------------------------------- | --------------------------------------------- |
-| **BullMQ**       | Redis | Modern, feature-rich, Lua-based atomic ops | Most general-purpose distributed queue needs  |
+| **BullMQ**       | Redis (PostgreSQL since v6) | Modern, feature-rich, Lua-based atomic ops | Most general-purpose distributed queue needs  |
 | **Agenda**       | MongoDB (PostgreSQL/Redis since v6) | Cron-style scheduling      | Recurring jobs with complex schedules         |
 | **Temporal**     | Cassandra/PostgreSQL/MySQL | Workflow orchestration with state machines | Long-running, multi-step workflows w/ saga    |
 | **Apache Kafka** | Kafka brokers    | Append-only log, partitioned, replayable      | Event streaming, event sourcing, fan-out      |
@@ -237,7 +237,7 @@ Rough rule of thumb: BullMQ for "I need durable jobs with retries on a small Red
 
 ### 2.3 BullMQ deep dive
 
-BullMQ is the de-facto Node.js distributed queue. The mechanics worth understanding:
+BullMQ is the de-facto Node.js distributed queue. BullMQ 6 (July 2026) added a PostgreSQL backend alongside Redis and made `ioredis` an optional peer dependency, so Redis users now install it explicitly[^bullmq-v6]; the mechanics below describe the Redis backend. The mechanics worth understanding:
 
 **Stalled-job detection.** Each worker, when it picks up a job, holds a lock with a TTL of `lockDuration` (default 30 s). The worker renews this lock periodically while the handler runs; if the lock expires before renewal — typically because the worker crashed, lost its Redis connection, or starved its event loop with synchronous CPU work — BullMQ promotes the job back to `wait`. After `maxStalledCount` such recoveries (default 1) the job is moved to `failed` with the message `job stalled more than allowable limit`[^bullmq-stalled]. The implication: stalled does not mean "the worker died", it means "the lock was not renewed in time", and the recovery is a re-pickup that you must handle idempotently.
 
@@ -724,6 +724,7 @@ Kafka is the common substrate because the topic *is* the event log. The non-obvi
 [^fastq-readme]: [`fastq` source (`queue.js`)](https://github.com/mcollina/fastq/blob/master/queue.js) — task objects pooled with `reusify`; benchmarks in the [README](https://github.com/mcollina/fastq#readme).
 [^pqueue-readme]: [`p-queue` README — `onSizeLessThan(limit)`](https://github.com/sindresorhus/p-queue#onsizelessthanlimit) — promise that resolves when `queue.size < limit`.
 [^bullmq-stalled]: [BullMQ — Stalled Jobs](https://docs.bullmq.io/guide/jobs/stalled) — `lockDuration` 30 s default, `maxStalledCount` 1, at-least-once consequence.
+[^bullmq-v6]: [BullMQ changelog — 6.0.0](https://github.com/taskforcesh/bullmq/blob/master/docs/gitbook/changelog.md) — pluggable queue backends and the v6 breaking changes (`ioredis` optional, legacy repeatable jobs removed).
 [^bullmq-concurrency]: [BullMQ — Concurrency](https://docs.bullmq.io/guide/workers/concurrency) — per-worker and queue-level concurrency.
 [^bullmq-sandbox]: [BullMQ — Sandboxed Processors](https://docs.bullmq.io/guide/workers/sandboxed-processors) — child-process default, `useWorkerThreads` opt-in (3.13+).
 [^bullmq-rate]: [BullMQ — Rate Limiting](https://docs.bullmq.io/guide/rate-limiting) — global across all workers attached to the queue.
