@@ -256,7 +256,7 @@ etcd exposes gRPC [`service Lock` and `service Election`](https://etcd.io/docs/v
 
 ### 4. ZooKeeper ephemeral sequential nodes
 
-The canonical [Apache ZooKeeper 3.9 lock recipe](https://zookeeper.apache.org/doc/r3.9.3/recipes.html) avoids both deadlocks and thundering herds:
+The canonical [Apache ZooKeeper 3.10.0 lock recipe](https://zookeeper.apache.org/doc/r3.10.0/developer/recipes) avoids both deadlocks and thundering herds:
 
 1. Client creates an `EPHEMERAL_SEQUENTIAL` znode under `/locks/<resource>/lock-`. (If the client session closes or expires, ZooKeeper removes the znode.)
 2. Client calls `getChildren` and sorts sequence numbers.
@@ -372,7 +372,7 @@ Success means no oversold units (backed by a `CHECK (available >= 0)` constraint
 ### Official implementation documentation
 
 - etcd 3.7 — [Tuning](https://etcd.io/docs/v3.7/tuning/), [Configuration](https://etcd.io/docs/v3.7/op-guide/configuration/), [Hardware](https://etcd.io/docs/v3.7/op-guide/hardware/), [API guarantees](https://etcd.io/docs/v3.7/learning/api_guarantees/), [Learner design](https://etcd.io/docs/v3.7/learning/design-learner/), [Concurrency API reference](https://etcd.io/docs/v3.7/dev-guide/api_concurrency_reference_v3/), [Metrics](https://etcd.io/docs/v3.7/metrics/), and [FAQ](https://etcd.io/docs/v3.7/faq/).
-- Apache ZooKeeper 3.9 — [Recipes and Solutions](https://zookeeper.apache.org/doc/r3.9.3/recipes.html).
+- Apache ZooKeeper 3.10.0 — [Recipes and Solutions](https://zookeeper.apache.org/doc/r3.10.0/developer/recipes).
 - PostgreSQL (current) — [Explicit Locking: Advisory Locks](https://www.postgresql.org/docs/current/explicit-locking.html#ADVISORY-LOCKS) and [System Administration Functions](https://www.postgresql.org/docs/current/functions-admin.html).
 - Redis — [Distributed Locks pattern (Redlock & `DELEX`)](https://redis.io/docs/latest/develop/clients/patterns/distributed-locks/).
 - HashiCorp Consul — [Sessions](https://developer.hashicorp.com/consul/docs/automate/session) and [KV HTTP API](https://developer.hashicorp.com/consul/api-docs/kv).
