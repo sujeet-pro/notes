@@ -269,7 +269,7 @@ Events outlive the services that emitted them. Greg Young's rule ([*Versioning i
 
 ### Confluent Schema Registry compatibility matrix
 
-The modes below follow the [Confluent Platform 8.3 schema evolution documentation](https://docs.confluent.io/platform/current/schema-registry/fundamentals/schema-evolution.html). `BACKWARD` (non-transitive) is the registry default: it validates only against the immediately preceding version, which lets multi-step chains drift away from historical events still on disk or in long-lived topics. Use **`*_TRANSITIVE`** modes for replayable event logs.
+The modes below follow the [Confluent Platform 8.4 schema evolution documentation](https://docs.confluent.io/platform/current/schema-registry/fundamentals/schema-evolution.html). `BACKWARD` (non-transitive) is the registry default: it validates only against the immediately preceding version, which lets multi-step chains drift away from historical events still on disk or in long-lived topics. Use **`*_TRANSITIVE`** modes for replayable event logs.
 
 | Mode | New consumer reads old? | Old consumer reads new? | Allowed change shape | Required deploy order |
 | :--- | :--- | :--- | :--- | :--- |
@@ -384,7 +384,7 @@ Attach `traceparent` (OpenTelemetry), `event_id`, `correlation_id`, and `causati
 
 ### Schemas, messaging, and storage documentation
 
-- [Confluent Platform 8.3 — *Schema Evolution and Compatibility*](https://docs.confluent.io/platform/current/schema-registry/fundamentals/schema-evolution.html)
+- [Confluent Platform 8.4 — *Schema Evolution and Compatibility*](https://docs.confluent.io/platform/current/schema-registry/fundamentals/schema-evolution.html)
 - [CNCF CloudEvents 1.0.2 Specification](https://github.com/cloudevents/spec/blob/main/cloudevents/spec.md)
 - [AsyncAPI 3.1.0 Specification](https://www.asyncapi.com/docs/reference/specification/v3.1.0)
 - [PostgreSQL Documentation — *Transaction Isolation*](https://www.postgresql.org/docs/current/transaction-iso.html)
