@@ -83,7 +83,7 @@ REST's strengths are exactly that the network already understands it: CDNs cache
 
 ### GraphQL and persisted queries
 
-GraphQL collapses the round-trip count by letting the client describe the exact subset of the graph it needs, with the server resolving the union per request. The [GraphQL specification][graphql-spec] (latest edition September 2025) defines the type system, query language, and execution semantics; `@defer` and `@stream` for incremental delivery are still proposals that no released edition includes.
+GraphQL collapses the round-trip count by letting the client describe the exact subset of the graph it needs, with the server resolving the union per request. The [GraphQL specification][graphql-spec] (latest edition September 2026) defines the type system, query language, and execution semantics; `@defer` and `@stream` for incremental delivery are still proposals that no released edition includes.
 
 [graphql-spec]: https://spec.graphql.org/
 
@@ -101,7 +101,7 @@ Native gRPC needs HTTP/2 trailers and streaming framing the browser does not exp
 [grpc-web]: https://grpc.io/blog/state-of-grpc-web/
 [^grpc-web-state]: [The state of gRPC in the browser — gRPC blog](https://grpc.io/blog/state-of-grpc-web/). Documents the proxy model, the unary/server-stream support matrix, and the missing client/bidi streaming support.
 
-[Connect][connect] (Buf) is the protocol that drops the proxy: it speaks plain HTTP/1.1, HTTP/2, or HTTP/3 with `Content-Type: application/proto` or `application/json`, and the same `connect-web` client can also speak gRPC and gRPC-Web by config. Unary errors come back as HTTP statuses with a JSON body, so they are debuggable in the network panel. Browsers cannot stream a request body through `fetch` in most engines, so `connect-web` supports only unary and server-streaming RPCs in the browser.
+[Connect][connect] (Buf) is the protocol that drops the proxy: it speaks plain HTTP/1.1, HTTP/2, or HTTP/3 with `Content-Type: application/proto` or `application/json`, and the same `connect-web` client can also speak gRPC and gRPC-Web by config. Unary errors come back as HTTP statuses with a JSON body, so they are debuggable in the network panel. Browsers still cannot stream a request body through `fetch` in most engines, so since `connect-web` 2.4 (December 2026) client-streaming and bidirectional RPCs run over a [WebSocket](https://connectrpc.com/docs/web/streaming/), which the server has to enable.
 
 [connect]: https://connectrpc.com/
 
@@ -124,7 +124,7 @@ Native gRPC needs HTTP/2 trailers and streaming framing the browser does not exp
 | REST            | OpenAPI optional     | Yes (RFC 9111)         | Body via Streams API only   | Resource-oriented, public, CDN-fronted APIs       |
 | GraphQL + APQ   | SDL + codegen        | Yes (with persisted GET) | `@defer` / `@stream` (incr.) | Graph-shaped UIs, normalized client cache         |
 | gRPC-Web        | `.proto` + codegen   | No                     | Server-stream only in browser | Internal services already on Protobuf            |
-| Connect         | `.proto` + codegen   | Partial (JSON GET)     | Server-stream only in browser | Polyglot RPC without a translating proxy         |
+| Connect         | `.proto` + codegen   | Partial (JSON GET)     | Server; client + bidi over WebSocket | Polyglot RPC without a translating proxy         |
 | tRPC            | None (TS inference)  | Partial (queries are GET) | Subscriptions over SSE or WS | TS-only monorepos                                 |
 | JSON-RPC 2.0    | None (informal)      | No (single POST)       | Out of scope                 | Existing JSON-RPC ecosystems (nodes, LSP, etc.)  |
 
@@ -943,9 +943,9 @@ const { data } = useQuery({
 
 ### Idempotency for safe retries
 
-Retrying a non-idempotent request risks duplicate side effects: two charges, two orders, two emails. The IETF `Idempotency-Key` header — currently `draft-ietf-httpapi-idempotency-key-header-07` (October 2025), an active Working Group draft, not yet an RFC[^idem-draft] — standardizes the contract that Stripe and Adyen have used for years.
+Retrying a non-idempotent request risks duplicate side effects: two charges, two orders, two emails. The IETF `Idempotency-Key` header — currently `draft-ietf-httpapi-idempotency-key-header-09` (November 2026), an active Working Group draft, not yet an RFC[^idem-draft] — standardizes the contract that Stripe and Adyen have used for years.
 
-[^idem-draft]: [draft-ietf-httpapi-idempotency-key-header-07](https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/). Standards Track; check the IETF datatracker for newer revisions.
+[^idem-draft]: [draft-ietf-httpapi-idempotency-key-header-09](https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/). Standards Track, expires 2027-05-25; check the IETF datatracker for newer revisions.
 
 ```ts title="idempotency.ts"
 // The caller creates the key once per logical payment and passes the same one on every retry
@@ -1052,7 +1052,7 @@ A real implementation tracks a sliding-window failure rate (Hystrix[^hystrix], r
 | Compiler | none | none | optional codegen | required (`relay-compiler`) | none |
 | Best fit | most REST + GraphQL apps | small-surface apps | GraphQL-heavy apps | large GraphQL apps with strict schemas | Redux apps |
 
-[^bundle-sizes]: Approximate min+gzip for typical React imports, with `react` and `graphql` excluded. Your import set and bundler will move these.
+[^bundle-sizes]: Approximate, measured with esbuild in January 2027 (minified + gzip, typical React imports, `react` and `graphql` excluded): SWR 2.5, TanStack Query 5.109, Apollo Client 4.3, Relay 21, Redux Toolkit 2.17. Your import set and bundler will move these.
 
 [^rtk-retry]: [RTK Query — Customizing queries: Retrying on Error](https://redux-toolkit.js.org/rtk-query/usage/customizing-queries#retrying-on-error). The `retry` utility wraps a base query and defaults `maxRetries` to 5; bail out per response with `retry.fail()`.
 
