@@ -37,7 +37,7 @@ flowchart TB
 *How a throw or Promise rejection routes through the engine, microtask queue, and top-level handlers.*
 
 > [!NOTE]
-> **Version context** — Claims here are anchored to [ECMAScript 2025](https://tc39.es/ecma262/2025/) (the 16th edition, approved June 2025; see the [finished proposals](https://github.com/tc39/proposals/blob/main/finished-proposals.md)), [Node.js 22 LTS](https://nodejs.org/api/process.html), [React 19](https://react.dev/blog/2024/12/05/react-19), TypeScript 5.x, neverthrow 8.2.x, and fp-ts 2.16.x. TC39 proposal stages are as of September 2025.
+> **Version context** — Claims here are anchored to [ECMAScript 2026](https://tc39.es/ecma262/2026/) (the 17th edition, approved June 2026; see the [finished proposals](https://github.com/tc39/proposals/blob/main/finished-proposals.md)), [Node.js 22 and later](https://nodejs.org/api/process.html), [React 19](https://react.dev/blog/2024/12/05/react-19), TypeScript 5 and later, neverthrow 8.2.x, and fp-ts 2.16.x. TC39 proposal stages are as of the end of 2026.
 
 ## Mental model
 
@@ -295,7 +295,7 @@ The annotation on the catch parameter itself is **restricted to `unknown` or `an
 
 ### `Error.isError` for cross-realm checks
 
-`Error.isError` reached [Stage 4 in 2025](https://github.com/tc39/proposal-is-error) and is expected in ECMAScript 2026. It addresses the cross-realm `instanceof` footgun:
+`Error.isError` reached [Stage 4 in 2025](https://github.com/tc39/proposal-is-error) and is included in the [ECMAScript 2026 specification](https://tc39.es/ecma262/). It addresses the cross-realm `instanceof` footgun:
 
 ```js
 const iframe = document.createElement("iframe")
@@ -781,11 +781,11 @@ Keep `try/catch` at the entry points — HTTP handlers, CLI commands, message-qu
 
 ## TC39 trajectory
 
-The language is closing some of these gaps. The state of play as of September 2025:
+The language is closing some of these gaps. The state of play at the end of 2026:
 
 | Proposal                                                                                                | Stage | Status                                                                                                                                                       |
 | :------------------------------------------------------------------------------------------------------ | :---- | :----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`Error.isError`](https://github.com/tc39/proposal-is-error)                                           | 4     | Finished, expected in ES2026. Cross-realm error detection.                                                                                                            |
+| [`Error.isError`](https://github.com/tc39/proposal-is-error)                                           | 4     | Finished, in ES2026. Cross-realm error detection.                                                                                                            |
 | [`Promise.try`](https://github.com/tc39/proposal-promise-try)                                          | 4     | Finished, in ES2025. Unified sync / async error path for callback wrappers.                                                                                  |
 | [Pipeline operator — Hack pipe](https://github.com/tc39/proposal-pipeline-operator)                     | 2     | Topic-token bikeshed (`%` vs `^` vs `#`) ongoing. Use Babel for experimentation; do not ship.                                                                 |
 | [Pattern matching `match`](https://github.com/tc39/proposal-pattern-matching)                          | 1     | Stage 1 since 2018; the natural Result consumer if it ever ships.                                                                                            |
@@ -856,8 +856,8 @@ flowchart TB
 
 ### Specifications
 
-- [ECMA-262 (latest editor's draft)](https://tc39.es/ecma262/) — the ES2026 draft
-- [ECMA-262 (ES2025)](https://tc39.es/ecma262/2025/) — 16th edition, latest yearly snapshot
+- [ECMA-262 (latest editor's draft)](https://tc39.es/ecma262/) — the ES2027 draft
+- [ECMA-262 (ES2026)](https://tc39.es/ecma262/2026/) — 17th edition, latest yearly snapshot
 - [ECMA-262 §14.15 — `try` Statement](https://tc39.es/ecma262/#sec-try-statement)
 - [ECMA-262 §14.14 — `throw` Statement](https://tc39.es/ecma262/#sec-throw-statement)
 - [ECMA-262 §20.5 — Error Objects](https://tc39.es/ecma262/#sec-error-objects)
