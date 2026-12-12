@@ -559,7 +559,7 @@ Updates from a library file remain opt-in: consumer files are told an update is 
 ### Remaining limitations
 
 - **Distance to the primary region**: In 2019 Figma reported that over 80 % of weekly active users were outside the US and paid the round-trip latency to its Oregon datacenter, and said it planned remote proxies and closer Multiplayer instances ([Under the hood of Figma's infrastructure](https://www.figma.com/blog/under-the-hood-of-figmas-infrastructure/)). US-hosted data still has `us-west-2` as primary; Enterprise customers can now choose [data residency](https://help.figma.com/hc/en-us/articles/15643274574871-Enable-localized-file-hosting) in other regions such as the EU
-- **WebAssembly memory**: a 32-bit Wasm module can address at most 4 GB, and its memory can grow but not shrink. Wasm 3.0 adds 64-bit memory (Memory64), which [Chrome (133) and Firefox (134) have shipped](https://web-platform-dx.github.io/web-features-explorer/features/wasm-memory64/); Safari has not yet
+- **WebAssembly memory**: a 32-bit Wasm module can address at most 4 GB, and its memory can grow but not shrink. Wasm 3.0 adds 64-bit memory (Memory64), which reached [all major browser engines](https://web-platform-dx.github.io/web-features-explorer/features/wasm-memory64/) with Safari 27.3 in December 2026
 - **No character-level merge**: concurrent edits to one text property keep only one of the two values
 - **Interleaving**: simultaneous bulk inserts at one position can mix
 
