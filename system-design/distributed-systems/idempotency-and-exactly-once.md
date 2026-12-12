@@ -180,7 +180,7 @@ CREATE INDEX idx_idem_stuck_keys
 | `429` | Rate limit or `lock_timeout` | No (runs before idempotency layer; `lock_timeout` lacks `Stripe-Rate-Limited-Reason` — see [Stripe rate limits](https://docs.stripe.com/rate-limits)) | Exponential backoff with jitter; same key safe |
 | `5xx` | Server error | v1: cached; v2: re-executed | Retry with same key; check `Stripe-Should-Retry` |
 
-**Standardization status:** [`draft-ietf-httpapi-idempotency-key-header`](https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/history) is an IETF `httpapi` Working Group Internet-Draft, not an RFC. The latest revision, `-07` (2025-10-15), expired in April 2026. The draft leaves key uniqueness to the resource (per-tenant scoping is fine) and makes payload fingerprinting optional, so do not assume any two APIs behave alike.
+**Standardization status:** [`draft-ietf-httpapi-idempotency-key-header`](https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/history) is an IETF `httpapi` Working Group Internet-Draft, not an RFC. Revision `-07` expired in April 2026; the work resumed with `-08` (2026-10-22) and `-09` (2026-11-21). The draft leaves key uniqueness to the resource (per-tenant scoping is fine) and makes payload fingerprinting optional, so do not assume any two APIs behave alike.
 
 ### 3. Atomic phases and recovery points
 
@@ -421,7 +421,7 @@ sleep_ms = random(0, ceiling)
 - E. A. Akkoyunlu, K. Ekanadham, R. V. Huber, "Some Constraints and Trade-offs in the Design of Network Communications," *Proc. 5th ACM SOSP*, 1975 (Two Generals' Problem origin, p. 73); named by Jim Gray, "Notes on Data Base Operating Systems," 1978.
 - M. J. Fischer, N. A. Lynch, M. S. Paterson, ["Impossibility of Distributed Consensus with One Faulty Process"](https://www.cs.princeton.edu/courses/archive/fall07/cos518/papers/flp.pdf), *Journal of the ACM* 32(2):374–382, April 1985 (`doi:10.1145/3149.214121`).
 - R. Fielding et al., [RFC 9110 §9.2.2 — Idempotent Methods](https://www.rfc-editor.org/rfc/rfc9110#name-idempotent-methods), June 2022.
-- J. Jena, S. Dalal, [The Idempotency-Key HTTP Header Field (`draft-ietf-httpapi-idempotency-key-header-07`)](https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/history), IETF Working Group Internet-Draft (expired April 2026).
+- J. Jena, S. Dalal, D. Tishkin, [The Idempotency-Key HTTP Header Field (`draft-ietf-httpapi-idempotency-key-header-09`)](https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/history), IETF Working Group Internet-Draft (revived `-08` 2026-10-22, `-09` 2026-11-21; work in progress).
 
 ### Payment APIs, atomic phases & databases
 
