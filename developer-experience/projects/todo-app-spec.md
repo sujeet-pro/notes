@@ -51,7 +51,7 @@ The REST and GraphQL services must not each grow their own rules. Both call one 
 | Front end | React with Next.js, App Router, server rendering in Server Components |
 | Back end | Node.js and TypeScript |
 | REST | Express, described by an OpenAPI document and browsable with Swagger UI |
-| GraphQL | Apollo Server 5 |
+| GraphQL | Apollo Server 6 |
 | Database | PostgreSQL, with versioned migrations |
 | Routing | Nginx |
 | Packaging | Docker and Docker Compose |
