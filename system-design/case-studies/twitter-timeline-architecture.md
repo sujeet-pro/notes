@@ -421,7 +421,7 @@ The January release was not the end state. The repository's [notable updates](ht
 
 - The Grok-1-derived sample model was replaced by the production Phoenix training and serving code, and the scoring weights were published.
 - SimClusters appears again as an out-of-network source alongside Phoenix retrieval, plus a shared list of popular posts.
-- Explicit adjustments sit on top of model scores: repeated-author decay, an out-of-network discount, a new-author boost, and a separate re-ranking service (`vm-ranker`) that diversifies the result.
+- Explicit adjustments sit on top of model scores: repeated-author decay, an out-of-network discount, a new-author boost, and a separate re-ranking service (`vm-ranker`) that diversifies the result and, since a December 2026 update, also applies user debiasing.
 - Posts older than 48 hours are filtered out before scoring.
 - The model predicts more actions than the January list, including shares by direct message or copied link, clicks on quoted posts, several dwell and watch-time measures, and a "not dwelled" negative signal.
 - Visibility filtering, and the labeling systems that drive it, are now part of the repository.
