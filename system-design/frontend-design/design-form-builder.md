@@ -1257,7 +1257,7 @@ File inputs are submission's special case: the binary cannot live in `applicatio
 
 A schema-driven form builder lives or dies by how cleanly it separates **structure** (in the schema) from **localized strings** (in i18n catalogs). Two practical patterns:
 
-1. **Store i18n keys in the schema, resolve at render time.** Field `title`, `description`, and validator `message` slots hold translation keys; the renderer calls the host's `t()` to resolve them. Zod's [error-customization API][zod-errors] lets per-rule messages be either strings or keys; Zod 4 ships built-in locales under `zod/locales`, and [`zod-i18n-map`][zod-i18n-map] wires Zod 3 error maps into `i18next`. RHF + Zod patterns commonly thread the `t` function into a schema factory so dynamic parts (e.g., `min: 8`) translate too.
+1. **Store i18n keys in the schema, resolve at render time.** Field `title`, `description`, and validator `message` slots hold translation keys; the renderer calls the host's `t()` to resolve them. Zod's [error-customization API][zod-errors] lets per-rule messages be either strings or keys; Zod 4 ships built-in locales under `zod/locales`, and [`zod-i18n-map`][zod-i18n-map] wires Zod into `i18next` (Zod 4 since version 3.0). RHF + Zod patterns commonly thread the `t` function into a schema factory so dynamic parts (e.g., `min: 8`) translate too.
 2. **Always carry the locale into validators.** Number, date, and currency parsing must respect the user's locale rather than rely on naive `parseFloat` or `new Date()`: `parseFloat("1.234,56")` returns `1.234` without any error. `Intl` formats but does not parse, so derive the separators from `Intl.NumberFormat(locale).formatToParts()` and normalize before converting (or use a library that does).
 
 For RTL (Arabic, Hebrew, Persian, Urdu): set `dir` on `<html>` from the active locale[^rtl-react], use CSS logical properties (`margin-inline-start`, `padding-inline-end`) instead of `left`/`right`, and verify that focus order, error icon placement, and input groups (e.g., currency-prefixed amounts) mirror correctly. Bidirectional text — an English address inside an Arabic form — needs `dir="auto"` or `unicode-bidi: plaintext` on the input itself, otherwise the cursor jumps unpredictably.
@@ -1480,7 +1480,7 @@ When the form lives in a TypeScript app, the dominant 2026 stack is React Hook F
 1. **Uncontrolled by default** — minimal re-renders out of the box.
 2. **Type inference** — the Zod schema is the type source.
 3. **Resolver pattern** — pluggable validation; swap Zod for Yup, Joi, Valibot, or a custom resolver.
-4. **Small surface** — RHF has zero runtime dependencies; `useForm` is ~10 kB min+gzip in 7.84, up from ~8 kB in 7.50[^rhf-size].
+4. **Small surface** — RHF has zero runtime dependencies; `useForm` is ~17 kB min+gzip in 7.95, up from ~10 kB in 7.84[^rhf-size].
 
 ```typescript title="rhf-zod-integration.ts" collapse={1-4}
 import { useForm } from "react-hook-form";
