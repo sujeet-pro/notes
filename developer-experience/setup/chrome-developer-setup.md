@@ -221,7 +221,7 @@ It launched as a research preview for about 1,000 Max subscribers on August 25, 
 - **Permission modes:** "Manually approve" (formerly "Ask before acting"), "Automatically approve" (the default in the Cowork side panel, with a safety classifier checking each action) and "Skip all approvals"[^claude-chrome-permissions].
 - **Claude Code integration:** Claude Code drives the same Chrome instance through Native Messaging, so you can build in the terminal and have Claude check the result in the browser. It needs extension version 1.0.36 or later[^claude-code-chrome].
 
-It is included with every paid plan (Pro, Max, Team and Enterprise) and not with Free, and it works with all public models[^claude-chrome-models].
+It is included with every paid plan (Pro, Max, Ultra, Team and Enterprise) and not with Free, and it works with all public models[^claude-chrome-models].
 
 > [!IMPORTANT]
 > Claude in Chrome runs with your live browser session. Limit it to trusted sites, and switch to "Manually approve" until you have a sense of how a given site behaves. Prompt injection from page content is a real risk for any agent that controls a browser.
