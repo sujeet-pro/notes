@@ -706,9 +706,9 @@ Browser-native `content-visibility: auto` with `contain-intrinsic-size` is a com
 
 | Library | Bundle (approx, min+gzip) | Variable heights | Built-in infinite | Framework |
 | --- | --- | --- | --- | --- |
-| `react-window` | ~3.3 KB (`List`) | Manual (`useDynamicRowHeight` in v2) | Companion (`react-window-infinite-loader`) | React |
-| `react-virtuoso` | ~20 KB | Automatic | Built-in (`endReached`) | React |
-| `@tanstack/react-virtual` | ~7.5 KB | Manual | Pattern in docs | React (engine is FW-agnostic) |
+| `react-window` | ~6.5 KB (`List`) | Manual (`useDynamicRowHeight` in v2) | Companion (`react-window-infinite-loader`) | React |
+| `react-virtuoso` | ~22 KB | Automatic | Built-in (`endReached`) | React |
+| `@tanstack/react-virtual` | ~14 KB | Manual | Pattern in docs | React (engine is FW-agnostic) |
 | `vue-virtual-scroller` | ~18 KB | Automatic | Via `scrollEnd` event | Vue |
 
 **`react-window`** has the smallest footprint and the simplest mental model. Pair with `react-window-infinite-loader` for pagination.
