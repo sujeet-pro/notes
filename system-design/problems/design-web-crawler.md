@@ -67,7 +67,7 @@ A crawler keeps two important pieces of state: what to do next (the **URL fronti
 
 ### Scale estimate
 
-For a sense of scale, Common Crawl's monthly crawls for August and September 2026 each hold 2.14–2.17 billion pages from about 40 million hosts, or about 360 TiB uncompressed[^cc-aug][^cc-sep]. At the far end, 2023 testimony in _US v. Google_ put Google's index at about 400 billion documents as of 2020[^google-index]. This design targets something much smaller, **1 billion pages in 30 days**:
+For a sense of scale, Common Crawl's monthly crawls from September to December 2026 each hold 2.16–2.36 billion pages from 40–43 million hosts, or 361–434 TiB uncompressed[^cc-sep][^cc-oct][^cc-nov][^cc-dec]. At the far end, 2023 testimony in _US v. Google_ put Google's index at about 400 billion documents as of 2020[^google-index]. This design targets something much smaller, **1 billion pages in 30 days**:
 
 | Quantity | Estimate |
 | :--- | :--- |
@@ -1111,8 +1111,10 @@ Kafka and Redis are generously sized here. At an assumed 50 links per page and 2
 [^sitemaps]: [Sitemaps protocol](https://www.sitemaps.org/protocol.html).
 [^google-index]: Cyrus Shepard, [Google's Index Size Revealed: 400 Billion Docs](https://zyppy.com/seo/google-index-size/), Zyppy, quoting Pandu Nayak's trial testimony.
 [^cc-feb]: Common Crawl, [February 2026 crawl announcement](https://commoncrawl.org/blog/february-2026-crawl-archive-now-available).
-[^cc-aug]: Common Crawl, [August 2026 crawl announcement](https://commoncrawl.org/blog/august-2026-crawl-archive-now-available).
 [^cc-sep]: Common Crawl, [September 2026 crawl announcement](https://commoncrawl.org/blog/september-2026-crawl-archive-now-available).
+[^cc-oct]: Common Crawl, [October 2026 crawl announcement](https://commoncrawl.org/blog/october-2026-crawl-archive-now-available).
+[^cc-nov]: Common Crawl, [November 2026 crawl announcement](https://commoncrawl.org/blog/november-2026-crawl-archive-now-available).
+[^cc-dec]: Common Crawl, [December 2026 crawl announcement](https://commoncrawl.org/blog/december-2026-crawl-archive-now-available).
 [^s3-pricing]: [Amazon S3 pricing](https://aws.amazon.com/s3/pricing/).
 [^aws-prices]: AWS pricing pages for [EC2](https://aws.amazon.com/ec2/pricing/on-demand/), [MSK](https://aws.amazon.com/msk/pricing/), [RDS for PostgreSQL](https://aws.amazon.com/rds/postgresql/pricing/), [ElastiCache](https://aws.amazon.com/elasticache/pricing/) (Redis OSS rate) and [S3](https://aws.amazon.com/s3/pricing/).
 [^nat]: [Amazon VPC pricing](https://aws.amazon.com/vpc/pricing/), NAT gateway.
