@@ -148,7 +148,7 @@ Browser-agnostic tools matter for anyone who tests across Chrome, Firefox, Arc, 
 
 **Important limitation:** Raindrop.io does not hook into the browser's built-in "Add bookmark" dialog; you save through Raindrop's own button or keyboard shortcut.
 
-**Bitwarden passkey login (November 2025):** Bitwarden browser extensions for Chromium-based browsers can authenticate via WebAuthn PRF (Pseudo-Random Function), enabling phishing-resistant, passwordless login with a hardware key or platform authenticator. The PRF passkey extends to vault decryption, which makes "log in and unlock the vault in one tap" a real workflow. Up to five PRF-compatible passkeys per account, available on the free tier[^bw-passkey-login]. As of February 5, 2026, passkey vault unlock is generally available across the web app and Chromium-based browser extensions[^bw-passkey-unlock].
+**Bitwarden passkey login (November 2025):** Bitwarden browser extensions for Chromium-based browsers can authenticate via WebAuthn PRF (Pseudo-Random Function), enabling phishing-resistant, passwordless login with a hardware key or platform authenticator. The PRF passkey extends to vault decryption, which makes "log in and unlock the vault in one tap" a real workflow. Up to five PRF-compatible passkeys per account, available on the free tier[^bw-passkey-login]. As of February 5, 2026, passkey vault unlock is generally available across the web app and Chromium-based browser extensions[^bw-passkey-unlock]. Since November 2026 the Windows 11 and macOS desktop apps can additionally register as native passkey providers (on Windows this needs the Microsoft Store build)[^bw-native-passkeys], so passkeys created or used outside the browser can route through Bitwarden too.
 
 ### React Developer Tools
 
@@ -282,6 +282,8 @@ The split eliminates tool-switching: quick lookups in the desktop app, coding in
 [^claude-chrome-models]: [Get started with Claude in Chrome](https://support.claude.com/en/articles/12012173-get-started-with-claude-in-chrome) — Anthropic help centre; availability, capabilities, and model selection.
 
 [^claude-chrome-permissions]: [Claude in Chrome permissions guide](https://support.claude.com/en/articles/12902446-claude-in-chrome-permissions-guide) — Anthropic help centre.
+
+[^bw-native-passkeys]: [Integrate Bitwarden with Windows and macOS for native passkey creation and use](https://bitwarden.com/blog/integrate-bitwarden-native-passkeys/) — Bitwarden blog, November 18, 2026.
 
 [^opera-mv2]: [Yes, you can still use MV2 extensions on Opera](https://blogs.opera.com/news/2025/09/mv2-extensions-opera/) — Opera, September 10, 2025.
 
