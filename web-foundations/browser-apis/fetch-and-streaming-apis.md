@@ -720,7 +720,7 @@ It has been supported across engines since late 2024, and an ignored hint costs 
 
 ## Streaming uploads
 
-Browsers gained `ReadableStream` request bodies, but the path is narrower than most articles suggest.
+Streaming request bodies spent years as a Chromium-only feature. Firefox and Safari added them at the end of 2026, but the path is still narrower than most articles suggest.
 
 ```typescript title="upload-stream.ts"
 async function uploadStream(
@@ -745,11 +745,11 @@ async function uploadStream(
 ```
 
 > [!CAUTION]
-> Streaming request bodies are **Chrome- and Edge-only** (105+). Firefox and Safari do not support them yet. Feature-detect.
+> Streaming request bodies need **Chrome or Edge 105+, Firefox 162+ or Safari 27.3+**. Firefox 162 and Safari 27.3 both arrived in December 2026, so plenty of users will not have them yet. Feature-detect.[^upload-support]
 
 Operational constraints to internalise before designing around it:
 
-- **HTTP/2 or HTTP/3 required.** Chrome rejects streaming uploads over HTTP/1.x.[^upload-chrome]
+- **HTTP/2 or HTTP/3 required.** Chrome and Firefox reject streaming uploads over HTTP/1.x.[^upload-chrome][^upload-support]
 - **Half-duplex only.** `duplex: 'half'` is the only value, and you should not expect the response before the upload finishes: there is no bidirectional streaming via `fetch()` in browsers. WebTransport/WebSocket are the bidirectional escape hatches.[^upload-chrome]
 - **CORS preflight always.** Streaming requests are never "simple", so every cross-origin call costs a round trip.
 - **303 is the only redirect honored.** Non-303 redirects on a streaming body are rejected, because the body cannot be replayed to the new URL.[^upload-chrome]
@@ -868,7 +868,7 @@ Versions come from [MDN browser-compat-data](https://github.com/mdn/browser-comp
 | `AbortSignal.timeout()` (full)       |   124+ |    100+ |  16.0+ |
 | `AbortSignal.any()`                  |   116+ |    124+ |  17.4+ |
 | `for await...of` on `ReadableStream` |   124+ |    110+ |    27+ |
-| Request body `ReadableStream`        |   105+ |       — |      — |
+| Request body `ReadableStream`        |   105+ |    162+ |  27.3+ |
 
 > [!NOTE]
 > Do not read `ReadableStream` support as support for async iteration on it. The iterator protocol reached the last major engine with **Safari 27**.
@@ -903,7 +903,7 @@ const supportsAsyncIteration =
 - Honour `controller.desiredSize` in custom sources. The runtime will not save you.
 - Avoid `response.clone()` on large bodies. If you need two consumers, design the second one to operate on parsed data.
 - Don't ship "loaded / Content-Length" progress UI on compressed endpoints; either disable encoding or stop showing a percentage.
-- Streaming uploads are still a Chromium-only optimisation. Plan the fallback path before you build the happy path.
+- Streaming uploads reached every major engine only at the end of 2026. Plan the fallback path before you build the happy path.
 - Reach for `EventSource` when reconnect-with-`Last-Event-ID` is the spec you would otherwise re-implement; reach for streaming `fetch()` when you need POST, custom headers, or non-text framing.
 - For App Shell + dynamic body, compose a `TransformStream` inside `FetchEvent.respondWith` — it is the fastest way to ship cached HTML before the network responds.
 - Check `Sec-Fetch-Site` / `Sec-Fetch-Mode` server-side as a cheap defence in depth: page scripts cannot forge them, though non-browser clients can send anything. Add them to `Vary`.
@@ -972,6 +972,7 @@ const supportsAsyncIteration =
 [^timeout]: [`AbortSignal.timeout()` — MDN](https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal/timeout_static) — aborts with a `TimeoutError` `DOMException`; uses active time.
 [^abort-any]: [`AbortSignal.any()` — DOM Standard](https://dom.spec.whatwg.org/#dom-abortsignal-any) — composite signal aborts when any input aborts.
 [^archibald-progress]: Jake Archibald, [Fetch streams are great, but not for measuring upload/download progress](https://jakearchibald.com/2025/fetch-streams-not-for-progress/) (2025-09).
+[^upload-support]: [Firefox 162 release notes](https://developer.mozilla.org/en-US/docs/Mozilla/Firefox/Releases/162) and [WebKit Features for Safari 27.3](https://webkit.org/blog/18661/webkit-features-for-safari-27-3/).
 [^upload-chrome]: [Streaming requests with the fetch API — Chrome for Developers](https://developer.chrome.com/docs/capabilities/web-apis/fetch-streaming-requests) — HTTP/2 requirement, half-duplex constraint, redirect rules.
 [^byob-mdn]: [Using readable byte streams — MDN](https://developer.mozilla.org/en-US/docs/Web/API/Streams_API/Using_readable_byte_streams) — BYOB requires `type: 'bytes'`; `autoAllocateChunkSize` covers default readers.
 [^range]: [RFC 9110 §14 Range Requests](https://www.rfc-editor.org/rfc/rfc9110#section-14) — `Range`, `Accept-Ranges`, `Content-Range`, `206 Partial Content`, and `416 Range Not Satisfiable` semantics.
