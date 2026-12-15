@@ -34,7 +34,7 @@ Chrome's omnibox functions as a command-line dispatcher when you wire it up with
 The full setup boils down to five ideas:
 
 1. **The omnibox is a dispatcher.** A keyword picks a URL template and the browser goes straight there, with no search results page in between.
-2. **AI tool URL parameters are uneven.** As of January 2026, only Perplexity's `?q=` reliably auto-submits; Claude's stopped working in October 2025 and ChatGPT's was hardened in July 2025.
+2. **AI tool URL parameters are uneven.** As of late 2026, Perplexity's `?q=` submits the prompt; Claude's and ChatGPT's mostly just fill the box.
 3. **Browser-agnostic tools mean portability.** Raindrop.io and Bitwarden follow you across Chrome, Firefox, Arc and Brave.
 4. **Profiles separate contexts.** Each has its own cookies, extensions and search engines.
 5. **Manifest V3 is here to stay.** Full-strength ad blocking now means Firefox, or an exception such as Brave.
@@ -75,18 +75,18 @@ Jira's Smart Search (`QuickSearch.jspa`) is the high-leverage one: it accepts is
 
 ### AI tools
 
-| Tool           | Keyword  | URL template                            | Status (January 2026)                                          |
+| Tool           | Keyword  | URL template                            | Status (late 2026)                                             |
 | :------------- | :------- | :-------------------------------------- | :------------------------------------------------------------- |
 | **Perplexity** | `p`      | `https://www.perplexity.ai/search?q=%s` | Works; auto-submits                                            |
-| **Claude**     | `c`      | `https://claude.ai/new?q=%s`            | Broken since early October 2025[^claude-q-broken]              |
-| **ChatGPT**    | `gpt`    | `https://chatgpt.com/?q=%s`             | Restricted by `sec-fetch-site` after July 2025 hardening       |
+| **Claude**     | `c`      | `https://claude.ai/new?q=%s`            | Pre-fills; does not auto-submit[^claude-q-broken]              |
+| **ChatGPT**    | `gpt`    | `https://chatgpt.com/?q=%s`             | Pre-fills when signed in; auto-submit restricted since 2025    |
 | **Gemini**     | `gemini` | Use `@gemini` in omnibox                | Native shortcut uses an internal header, not a URL parameter   |
 
 The fragmentation matters because each tool has a different reason for being where it is:
 
 - **Perplexity** still works as a one-shot research command — the `?q=` parameter both prefills *and* submits the query, so the result page renders without further interaction. It is the only one of these four where an omnibox query lands cleanly.
-- **Claude.** `claude.ai/new?q=` stopped auto-submitting in early October 2025; users reported the change in a [GitHub bug report](https://github.com/anthropics/claude-code/issues/8827), which was closed as not planned because that repository only tracks Claude Code. The shortcut still works as plain navigation, but don't expect it to send the prompt.
-- **ChatGPT.** Tenable published [TRA-2025-22](https://www.tenable.com/security/research/tra-2025-22) in July 2025: an attacker-controlled URL with `?q=` could one-click hijack a logged-in ChatGPT session via prompt injection. OpenAI's fix gates auto-submission on the `sec-fetch-site` header. Native URL parameters are now unreliable enough that I treat them as broken.
+- **Claude.** `claude.ai/new?q=` stopped auto-submitting in early October 2025; users reported the change in a [GitHub bug report](https://github.com/anthropics/claude-code/issues/8827), which was closed as not planned because that repository only tracks Claude Code. In November 2026 third-party device tests, the parameter pre-filled the composer but did not send[^claude-q-broken], so you press Enter a second time.
+- **ChatGPT.** Tenable published [TRA-2025-22](https://www.tenable.com/security/research/tra-2025-22) in July 2025: an attacker-controlled URL with `?q=` could one-click hijack a logged-in ChatGPT session via prompt injection. OpenAI's fix gates auto-submission on the `sec-fetch-site` header. In November 2026 third-party tests, a signed-in session only pre-filled the composer, while a signed-out web session still sent immediately[^claude-q-broken]. The behaviour is undocumented, so don't rely on it.
 - **Gemini.** `gemini.google.com` does not honour `?q=` directly[^gemini-no-q]. Chrome's built-in `@gemini` shortcut works because the browser injects an internal `x-omnibox-gemini` header that the Gemini frontend respects; you trigger it by typing `@gemini`, then space or Tab. If you really want `?q=` semantics, the [Gemini URL Prompt extension](https://chromewebstore.google.com/detail/gemini-url-prompt-auto-prefill/gcooahlbfkojbacclfbofkcknbiopjan) injects the prompt into the input field client-side.
 
 > [!TIP]
@@ -261,7 +261,7 @@ The split eliminates tool-switching: quick lookups in the desktop app, coding in
 
 [^mv2-timeline]: [Manifest V2 support timeline](https://developer.chrome.com/docs/extensions/develop/migrate/mv2-deprecation-timeline) — Chrome for Developers; Chrome 138 was the final MV2-supporting version, Chrome 139 removed the `ExtensionManifestV2Availability` enterprise policy.
 
-[^claude-q-broken]: [BUG: Submission of prompt via URL parameter stopped working](https://github.com/anthropics/claude-code/issues/8827) — anthropics/claude-code; reported regression of `claude.ai/new?q=` in early October 2025.
+[^claude-q-broken]: [How to open ChatGPT, Claude, Gemini, Perplexity and Mistral with a prompt from a link](https://dev.to/davidgomezdev/how-to-open-chatgpt-claude-gemini-perplexity-and-mistral-with-a-prompt-from-a-link-tested-5db) — third-party device tests, November 2026 (undocumented behaviour); the October 2025 regression is reported in [anthropics/claude-code#8827](https://github.com/anthropics/claude-code/issues/8827).
 
 [^gemini-no-q]: [Set prompt to AI Studio via URL query parameter](https://discuss.ai.google.dev/t/set-prompt-to-aistudio-via-url-query-parameter/77309) — Google AI Developers forum; Gemini relies on the `x-omnibox-gemini` header that Chrome injects when you trigger `@gemini`.
 
