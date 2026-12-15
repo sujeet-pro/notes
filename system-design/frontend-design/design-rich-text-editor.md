@@ -274,7 +274,7 @@ The `$`-prefix convention is deliberate: `$getRoot()`, `$getSelection()`, and th
 
 - ✅ Complete control; framework-agnostic core; explicit reconciliation.
 - ✅ Headless: bring your own React / Vue / Svelte / vanilla bindings.
-- ✅ Modular core — but it is not tiny: `lexical` 0.49 measures roughly 55 KB min+gzip for the full production build, and realistic editors pull in list, link, history, and rich-text packages on top.
+- ✅ Modular core — but it is not tiny: `lexical` 0.54 measures roughly 74 KB min+gzip for the full production build, and realistic editors pull in list, link, history, and rich-text packages on top.
 - ❌ IME composition still goes through the browser's `contentEditable`, but your reconciler and custom nodes must not disturb the DOM node being composed into.
 - ❌ Custom nodes are your accessibility responsibility: `contentEditable` covers plain text, but decorator UI needs its own roles, names and keyboard handling.
 
@@ -312,7 +312,7 @@ flowchart TD
 *A first-cut decision tree for picking among Quill, ProseMirror, Slate, and Lexical, then layering Yjs for offline-first collaboration.*
 | Factor              | Quill (`contentEditable`) | ProseMirror (controlled)             | Lexical (custom)                   | Slate (custom + plugins)        |
 | ------------------- | ------------------------- | ------------------------------------ | ---------------------------------- | ------------------------------- |
-| Bundle size         | ~57 KB gzip (Quill 2.x)   | ~50 KB+ gzip (model+state+view core) | ~55 KB gzip (0.49); plugins extra  | ~50 KB+ gzip (with `slate-react`) |
+| Bundle size         | ~57 KB gzip (Quill 2.x)   | ~50 KB+ gzip (model+state+view core) | ~74 KB gzip (0.54); plugins extra  | ~50 KB+ gzip (with `slate-react`) |
 | Complex structures  | Limited                   | Full (schema-enforced)               | Full (custom nodes)                | Full (schemaless, normalized)   |
 | IME handling        | Native                    | Native                               | Native input, custom reconcile     | Native input, React reconcile   |
 | Accessibility       | Native                    | Native + ARIA augmentation           | Native base + ARIA augmentation    | Native base + ARIA augmentation |
