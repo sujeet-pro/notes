@@ -942,7 +942,7 @@ App → CRDT State (IndexedDB) ↔ Peer/Server ↔ Other Clients' CRDT State
 | Library                                                | Focus                | Approximate size                  | Mature |
 | ------------------------------------------------------ | -------------------- | --------------------------------- | ------ |
 | [Yjs](https://docs.yjs.dev/)                           | Text/structured data | ~90 KB min, ~27 KB gzip           | Yes    |
-| [Automerge 3](https://automerge.org/)                  | JSON documents       | Rust core compiled to Wasm (~1.2 MB gzipped in 3.4) | Yes    |
+| [Automerge 3](https://automerge.org/)                  | JSON documents       | Rust core compiled to Wasm (~1.4 MB gzipped in 3.6) | Yes    |
 | [Liveblocks](https://liveblocks.io/)                   | Real-time + CRDT     | SaaS (proprietary engine)         | Yes    |
 | [ElectricSQL](https://electric-sql.com/)               | Postgres read-path sync | TypeScript client + sync service over Postgres logical replication | 1.0 GA (2025) |
 
