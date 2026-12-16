@@ -6,10 +6,10 @@ tags: [productivity, "developer-experience"]
 ---
 # macOS System Setup
 
-This is what I run on every new Mac. One `curl` command bootstraps the toolchain, an Ansible playbook installs packages and lays down configs, and a cleanup loop keeps the repository and the system from drifting apart. The full source lives at [github.com/sujeet-pro/mac-setup](https://github.com/sujeet-pro/mac-setup/tree/85e926a11e0fda350c607c01d842358169e4f74d).
+This is the Ansible-based setup I ran on every new Mac. One command bootstraps the toolchain, an Ansible playbook installs packages and lays down configs, and a cleanup loop keeps the repository and the system from drifting apart. The full source lives at [github.com/sujeet-pro/mac-setup](https://github.com/sujeet-pro/mac-setup/tree/85e926a11e0fda350c607c01d842358169e4f74d).
 
 > [!NOTE]
-> The repository was renamed from `dot-files` to `mac-setup`. The links here point to the April 2026 snapshot of the version described.
+> The repository was renamed from `dot-files` to `mac-setup`. In November 2026 it was simplified to drop Ansible, so the links here point to the April 2026 snapshot of the version described.
 
 The post is opinionated. It is also the only setup I am still happy with after a few years of iteration, so the choices here have all survived at least one rewrite.
 
@@ -33,7 +33,7 @@ flowchart TB
     CHOICE -- skip --> SKIP["Decide later"]
 ```
 
-*Bootstrap flow: one curl line provisions Homebrew and Ansible, the playbook runs nine roles, and the cleanup loop forces every install to be a deliberate add or remove decision.*
+*Bootstrap flow: one command provisions Homebrew and Ansible, the playbook runs nine roles, and the cleanup loop forces every install to be a deliberate add or remove decision.*
 
 ## Three rules that shape everything
 
@@ -43,11 +43,15 @@ flowchart TB
 
 ## Bootstrap
 
+The original one-liner fetched `bootstrap-remote.sh`, which clones the repo and runs `./setup.sh`. The repository's `main` branch has since moved on, so to reproduce the setup described here, check out the snapshot first:
+
 ```sh
-bash -c "$(curl -fsSL https://raw.githubusercontent.com/sujeet-pro/mac-setup/main/bootstrap-remote.sh)"
+git clone https://github.com/sujeet-pro/mac-setup.git ~/personal/mac-setup
+git -C ~/personal/mac-setup checkout 85e926a
+~/personal/mac-setup/setup.sh
 ```
 
-That script clones the repo to `~/personal/mac-setup` and runs `./setup.sh`, which:
+`./setup.sh`:
 
 1. Installs Xcode CLI tools, Homebrew, Ansible, and the `community.general` collection if any are missing.
 2. Copies `configs/shell/.zshenv.example` to `~/.zshenv` and stops if I have not filled in the required variables (`GIT_USER_NAME`, `GIT_PERSONAL_EMAIL`, `GIT_WORK_EMAIL`, `SSH_PERSONAL_KEY`, `SSH_WORK_KEY`).
@@ -429,7 +433,7 @@ The list is short on purpose. Anything that lands on it stays there until either
 
 ## Takeaways
 
-- One `curl` line bootstraps a fresh Mac end to end; everything after is `make update`.
+- One command bootstraps a fresh Mac; everything after is `make update`.
 - Splitting the playbook into roles keeps each concern readable and safe to re-run.
 - One runtime manager is less to load, pin and remember than one per language.
 - Select identity by path and remote URL, and remember that the SSH key is chosen separately.
