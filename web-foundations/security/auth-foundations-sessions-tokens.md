@@ -102,7 +102,7 @@ flowchart TB
 
 ### How each one actually works
 
-**Session cookies.** The server generates a high-entropy opaque ID, persists `{sid → {userId, roles, expiresAt}}` in a session store (Redis, Postgres, Memcached), and sets the ID in a cookie scoped to the application's origin. Each request carries the cookie; the server reads the store, applies an idle-timeout check, and rolls the expiry. Logout deletes the row, which ends that session immediately. Cookies are managed by the browser and are subject to the [`SameSite`, `Secure` and `HttpOnly` attributes](https://datatracker.ietf.org/doc/draft-ietf-httpbis-rfc6265bis/), plus [`Partitioned`](https://developer.mozilla.org/en-US/docs/Web/Privacy/Guides/Privacy_sandbox/Partitioned_cookies) — see [`csrf-and-cors-defense`](csrf-and-cors-defense.md) for the cross-site attack surface.
+**Session cookies.** The server generates a high-entropy opaque ID, persists `{sid → {userId, roles, expiresAt}}` in a session store (Redis, Postgres, Memcached), and sets the ID in a cookie scoped to the application's origin. Each request carries the cookie; the server reads the store, applies an idle-timeout check, and rolls the expiry. Logout deletes the row, which ends that session immediately. Cookies are managed by the browser and are subject to the [`SameSite`, `Secure` and `HttpOnly` attributes](https://www.rfc-editor.org/rfc/rfc10025.html), plus [`Partitioned`](https://developer.mozilla.org/en-US/docs/Web/Privacy/Guides/Privacy_sandbox/Partitioned_cookies) — see [`csrf-and-cors-defense`](csrf-and-cors-defense.md) for the cross-site attack surface.
 
 **JWT (or any self-contained token).** The authorization server signs a JSON payload containing the user's identity claims and an expiry. Anyone who holds the issuer's verification key (symmetric secret or, more commonly, a public key fetched from a JWKS endpoint) can validate the token without I/O. A signed JWT is not encrypted: anyone who holds it can base64url-decode the claims, so never put secrets in them ([RFC 7519, §12](https://datatracker.ietf.org/doc/html/rfc7519#section-12)).
 
@@ -446,7 +446,7 @@ If you ship sessions or refresh tokens via cookies, the attribute set is doing t
 | `Partitioned` | when cookie is set in a third-party context (embedded widgets, OAuth pop-ups) | [CHIPS](https://developer.mozilla.org/en-US/docs/Web/Privacy/Guides/Privacy_sandbox/Partitioned_cookies) double-keys the cookie by top-level site, allowing legitimate third-party state without enabling cross-site tracking. Chrome kept third-party cookies, but other browsers block or partition them, so do not rely on unpartitioned ones. |
 | `__Host-` prefix | for cookies that should be locked to a single host | Forces `Secure`, no `Domain`, `Path=/`. The browser refuses to set the cookie if any of those are violated. |
 
-[^samesite]: [PortSwigger — Bypassing SameSite cookie restrictions](https://portswigger.net/web-security/csrf/bypassing-samesite-restrictions) covers default behaviour and the standard bypasses. The attribute itself is being specified in [`draft-ietf-httpbis-rfc6265bis`](https://datatracker.ietf.org/doc/draft-ietf-httpbis-rfc6265bis/), the successor to RFC 6265.
+[^samesite]: [PortSwigger — Bypassing SameSite cookie restrictions](https://portswigger.net/web-security/csrf/bypassing-samesite-restrictions) covers default behaviour and the standard bypasses. The attribute itself is normatively defined in [RFC 10025](https://www.rfc-editor.org/rfc/rfc10025.html), the December 2026 successor to RFC 6265.
 
 The deeper CSRF / CORS story — how `SameSite` interacts with `OPTIONS` preflights, when you still need a CSRF token, the `Origin`-header strategy — lives in [`csrf-and-cors-defense`](csrf-and-cors-defense.md).
 
@@ -477,7 +477,7 @@ A note on **Zero Trust**: the slogan "never trust, always verify", worked out in
 
 **Specifications and standards**
 
-- [`draft-ietf-httpbis-rfc6265bis`](https://datatracker.ietf.org/doc/draft-ietf-httpbis-rfc6265bis/) — HTTP cookies, including `SameSite`, `Secure`, `HttpOnly` and the name prefixes.
+- [RFC 10025](https://www.rfc-editor.org/rfc/rfc10025.html) — HTTP cookies, including `SameSite`, `Secure`, `HttpOnly` and the name prefixes.
 - [RFC 6238](https://datatracker.ietf.org/doc/html/rfc6238) — TOTP.
 - [RFC 6749](https://datatracker.ietf.org/doc/html/rfc6749) — OAuth 2.0 Authorization Framework.
 - [RFC 6750](https://datatracker.ietf.org/doc/html/rfc6750) — Bearer Token Usage.
