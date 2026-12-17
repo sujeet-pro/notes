@@ -67,7 +67,7 @@ flowchart TB
 | Engine | Best for | Trade-off |
 | :--- | :--- | :--- |
 | **[Style Dictionary](https://styledictionary.com/)** | Multi-platform output (web, iOS, Android) with mature transforms | DTCG support landed in v4; v5 (current) still [lacks full `2025.10` parity](https://styledictionary.com/info/dtcg/) |
-| **[Terrazzo](https://terrazzo.app/)** | DTCG-first, web-centred projects, including Tailwind output | Smaller plugin ecosystem; it has a [Swift plugin](https://terrazzo.app/docs/integrations/swift) but no first-party Android target |
+| **[Terrazzo](https://terrazzo.app/)** | DTCG-first, web-centred projects, including Tailwind output | Smaller plugin ecosystem; its [Swift and Android plugins](https://terrazzo.app/docs/) are newer than Style Dictionary's native transforms |
 
 Style Dictionary is the usual default for multi-platform work; a working configuration is in the [tokens note](design-tokens-and-theming.md#style-dictionary-configuration). If you are still on v3, the [v4 migration](https://styledictionary.com/versions/v4/migration/) is the big step:
 
@@ -177,7 +177,7 @@ export function ConfirmDialog(props: {
 
 ### Storybook
 
-Storybook is the common development and documentation environment for component libraries. Storybook 10 is current. The parts that matter for a design system:
+Storybook is the common development and documentation environment for component libraries. Storybook 11 is current. The parts that matter for a design system:
 
 - **Autodocs** generates API pages from component metadata for stories tagged [`autodocs`](https://storybook.js.org/docs/writing-docs/autodocs).
 - The **a11y addon** runs axe against each story.
