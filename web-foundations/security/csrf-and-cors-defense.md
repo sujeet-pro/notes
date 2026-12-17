@@ -1,6 +1,6 @@
 ---
 title: CSRF and CORS Defense for Modern Web Applications
-description: "Threat models, specification mechanics, and defense-in-depth implementation for CSRF and CORS — SameSite cookies (RFC 6265bis), CSRF tokens, origin verification, Fetch Metadata, and CORS preflight, with the misconfigurations attackers actually exploit."
+description: "Threat models, specification mechanics, and defense-in-depth implementation for CSRF and CORS — SameSite cookies (RFC 10025), CSRF tokens, origin verification, Fetch Metadata, and CORS preflight, with the misconfigurations attackers actually exploit."
 date: 2026-02-26
 tags: [security, "web-security", authentication]
 ---
@@ -78,7 +78,7 @@ Defense in depth is non-negotiable: each individual control has a documented byp
 | `Sec-Fetch-Site` filtering | Cross-site fetches to sensitive endpoints in modern browsers | Legacy browsers without Fetch Metadata |
 
 [^sop]: [MDN — Same-origin policy](https://developer.mozilla.org/en-US/docs/Web/Security/Same-origin_policy). Origin = (scheme, host, port).
-[^lau]: [`draft-ietf-httpbis-rfc6265bis-22` §5.6.7.2](https://datatracker.ietf.org/doc/draft-ietf-httpbis-rfc6265bis/) defines `Lax-allowing-unsafe` as an enforcement *mode* (not a `SameSite` value) that user agents *may* apply to default-`Lax` cookies for top-level navigations using unsafe HTTP methods, with the recommended cookie-age cap of 2 minutes.
+[^lau]: [RFC 10025 §5.6.7.2](https://www.rfc-editor.org/rfc/rfc10025.html#section-5.6.7.2) defines `Lax-allowing-unsafe` as an enforcement *mode* (not a `SameSite` value) that user agents *may* apply to default-`Lax` cookies for top-level navigations using unsafe HTTP methods, with the recommended cookie-age cap of 2 minutes.
 
 ## The CSRF threat model
 
@@ -162,8 +162,8 @@ session cookie.
 
 `SameSite` is the primary CSRF defense because it operates at the user agent,
 before the request is built. Its semantics are normatively defined in
-[`draft-ietf-httpbis-rfc6265bis-22` §5.6.7](https://datatracker.ietf.org/doc/draft-ietf-httpbis-rfc6265bis/)
-(December 2025), the active draft of the cookies spec that obsoletes RFC 6265.
+[RFC 10025 §5.6.7](https://www.rfc-editor.org/rfc/rfc10025.html#section-5.6.7),
+the December 2026 cookie specification that obsoletes RFC 6265.
 
 ### Enforcement modes
 
@@ -215,7 +215,7 @@ Set-Cookie: __Host-session=abc123; Secure; HttpOnly; SameSite=Strict; Path=/
 When Chrome shipped Lax-by-default, it broke SSO flows that relied on
 cross-site `POST` callbacks (SAML, some OAuth modes). The mitigation
 codified in
-[`rfc6265bis-22` §5.6.7.2](https://datatracker.ietf.org/doc/draft-ietf-httpbis-rfc6265bis/)
+[RFC 10025 §5.6.7.2](https://www.rfc-editor.org/rfc/rfc10025.html#section-5.6.7.2)
 is the `Lax-allowing-unsafe` enforcement mode:
 
 - It is *not* a `SameSite` value you set on a cookie.
@@ -235,7 +235,7 @@ is the `Lax-allowing-unsafe` enforcement mode:
 ### Cookie prefixes: `__Host-` and `__Secure-`
 
 Cookie name prefixes
-([`rfc6265bis-22` §4.1.3](https://datatracker.ietf.org/doc/draft-ietf-httpbis-rfc6265bis/))
+([RFC 10025 §4.1.3](https://www.rfc-editor.org/rfc/rfc10025.html#section-4.1.3))
 let the server pin security properties through the cookie name itself. The
 browser refuses to set a cookie that violates the prefix's invariants, so the
 guarantees survive misconfigured proxies, CDNs, and frameworks.
@@ -251,7 +251,9 @@ guarantees survive misconfigured proxies, CDNs, and frameworks.
 subdomains. If `app.example.com` issues `__Host-session`, an attacker who
 takes over `evil.example.com` cannot displace it; without the prefix, a
 sibling subdomain could write a `Domain=example.com` cookie that shadows or
-replaces the legitimate one[^host-prefix]. The two `Http` prefixes are newer.
+replaces the legitimate one[^host-prefix]. The two `Http` prefixes are newer and
+not part of RFC 10025. They come from the IETF's
+[layered cookies draft](https://datatracker.ietf.org/doc/draft-ietf-httpbis-layered-cookies/);
 Chrome and Firefox enforce them, Safari does not yet, so treat them as extra
 hardening.
 
@@ -1147,7 +1149,7 @@ Useful alerts:
 
 **Specifications**
 
-- [`draft-ietf-httpbis-rfc6265bis-22` — Cookies: HTTP State Management Mechanism](https://datatracker.ietf.org/doc/draft-ietf-httpbis-rfc6265bis/) (December 2025)
+- [RFC 10025: Cookies: HTTP State Management Mechanism](https://www.rfc-editor.org/rfc/rfc10025.html) (December 2026)
 - [WHATWG Fetch Standard](https://fetch.spec.whatwg.org/) — CORS protocol, simple-request criteria, forbidden header names
 - [W3C Fetch Metadata Request Headers](https://www.w3.org/TR/fetch-metadata/) (Working Draft)
 
