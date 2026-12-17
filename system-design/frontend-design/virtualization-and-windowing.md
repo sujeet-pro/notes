@@ -841,19 +841,19 @@ The numbers below are minified and gzipped sizes measured with esbuild, React ex
 
 ### `react-window`
 
-Authored by [Brian Vaughn](https://github.com/bvaughn), former React core team. Designed as a smaller, more focused successor to `react-virtualized`. Components: `List` and `Grid` in v2 (v1's `FixedSizeList`, `VariableSizeList`, `FixedSizeGrid`, and `VariableSizeGrid` were replaced); `rowHeight` accepts a number or function, and `useDynamicRowHeight` handles measured rows. [Repository](https://github.com/bvaughn/react-window). About 3.3 kB for `List` alone and 4.5 kB for the whole package (v2.3).
+Authored by [Brian Vaughn](https://github.com/bvaughn), former React core team. Designed as a smaller, more focused successor to `react-virtualized`. Components: `List` and `Grid` in v2 (v1's `FixedSizeList`, `VariableSizeList`, `FixedSizeGrid`, and `VariableSizeGrid` were replaced); `rowHeight` accepts a number or function, and `useDynamicRowHeight` handles measured rows. [Repository](https://github.com/bvaughn/react-window). About 6.5 kB for `List` alone and 9 kB for the whole package (v2.5).
 
 Best for teams who want a small, well-maintained React solution for the common shapes.
 
 ### `react-virtuoso`
 
-Specialized for variable-height content with automatic measurement. Built around `ResizeObserver`-driven height tracking, has first-class support for prepend (chat) and grouped lists with sticky headers. [Repository](https://github.com/petyosi/react-virtuoso). About 20 kB (v4.18).
+Specialized for variable-height content with automatic measurement. Built around `ResizeObserver`-driven height tracking, has first-class support for prepend (chat) and grouped lists with sticky headers. [Repository](https://github.com/petyosi/react-virtuoso). About 21 kB (v4.18).
 
 Best for social feeds, chat, anywhere heights vary unpredictably.
 
 ### `@tanstack/virtual`
 
-Framework-agnostic core with adapters for React, Vue, Svelte, and Solid, maintained by [Tanner Linsley](https://github.com/TanStack). The core handles the math; the adapter handles framework integration. [Repository](https://github.com/TanStack/virtual). About 8 kB for `@tanstack/react-virtual` including the core (v3.14); the React adapter is thin and most of it is `@tanstack/virtual-core`.
+Framework-agnostic core with adapters for React, Vue, Svelte, and Solid, maintained by [Tanner Linsley](https://github.com/TanStack). The core handles the math; the adapter handles framework integration. [Repository](https://github.com/TanStack/virtual). About 14 kB for `@tanstack/react-virtual` including the core (v3.15); the React adapter is thin and most of it is `@tanstack/virtual-core`.
 
 Best for teams who need virtualization across multiple frameworks or want fine-grained control over measurement and rendering.
 
