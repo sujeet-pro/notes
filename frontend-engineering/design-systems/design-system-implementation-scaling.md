@@ -496,7 +496,7 @@ Vista publishes the documentation for its [SWAN design system](https://vista.des
 
 Domain-specific components live outside the core in [Expansion Packs](https://vista.design/swan/get-started/expansion-packs/): owned by other teams, built on SWAN tokens and components so that system updates flow through, each with its own Storybook that a central documentation hub compiles together. It is a useful middle path between "the core team builds everything" and "every team forks".
 
-Its [deprecation policy](https://vista.design/swan/get-started/deprecation/) follows the textbook shape: deprecated items stay usable until the next major version removes them. They are marked in code, in the changelog, on the documentation pages and in Figma, with a codemod where one is possible.
+Its [deprecation policy](https://vista.design/swan/get-started/deprecation/) has since moved away from the textbook lifecycle above. SWAN no longer waits for a major version to remove deprecated items: they are announced in a minor release, get a migration window of about six months, and are removed in a later minor once usage on the company's main website reaches zero. The docs say plainly that SWAN therefore does not follow semantic versioning, and tell applications outside that website to pin an exact version. That is a fair trade when one team can see and chase every consumer that matters, and a bad one when it cannot.
 
 ## Running across many applications
 
