@@ -801,7 +801,7 @@ function resolveLocalDateTime(local: LocalComponents, timezone: string): DateTim
 
 RFC 5545 §3.3.5 prescribes that an ambiguous local time refers to the **first** occurrence — the pre-transition one (DST, -04:00 in `America/New_York`).
 
-**Operational consequence.** Carry both the local time and the `TZID` through the system, and resolve offsets from the IANA database. Libraries are only as right as the `tzdata` they ship with, and governments change rules at short notice. A recent example from the [tzdata release notes](https://data.iana.org/time-zones/tzdb/NEWS): 2026b recorded British Columbia's move to permanent UTC-7. Materialized instances hold UTC times computed under the old rules, so a `tzdata` upgrade must also re-materialize every affected zone.
+**Operational consequence.** Carry both the local time and the `TZID` through the system, and resolve offsets from the IANA database. Libraries are only as right as the `tzdata` they ship with, and governments change rules at short notice. Recent examples from the [tzdata release notes](https://data.iana.org/time-zones/tzdb/NEWS): 2026e moved Manitoba to permanent UTC-5 about a month before the change took effect, and 2026f cancelled Cuba's 1 November fall-back five days ahead of it. Materialized instances hold UTC times computed under the old rules, so a `tzdata` upgrade must also re-materialize every affected zone.
 
 ### Editing a series
 
