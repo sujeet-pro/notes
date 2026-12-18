@@ -226,7 +226,7 @@ What the platform gives you, and what it does not:
 - **No version negotiation.** Unlike Module Federation, whoever writes the map picks the versions. `scopes` gives one widget a different copy; two Reacts work only if that widget renders its own root.
 - **You supply the ESM builds.** React 19, for example, ships no browser-ready bundle and [points to ESM CDNs such as esm.sh](https://react.dev/blog/2024/04/25/react-19-upgrade-guide); self-hosting means building the module files yourself.
 - **Map before use.** An entry must be registered before anything resolves that specifier, and a resolved specifier cannot be remapped.
-- **Support.** Import maps work in Chrome 89+, Firefox 108+ and Safari 16.4+. Adding several maps to one document works in Chrome 133+ and Safari 18.4+. Firefox does not yet, so build one complete map per page load.
+- **Support.** Import maps work in Chrome 89+, Firefox 108+ and Safari 16.4+. Adding several maps to one document works in Chrome 133+ and Safari 18.4+. Firefox added it in version 162, so older Firefox releases still need one complete map per page load.
 - **Integrity.** The map's `integrity` key pins module hashes (Chrome 127+, Firefox 138+, Safari 18+).
 - **No unloading.** The module map has no eviction API. Publish each version at a new URL and expect loaded widgets to stay in memory until the page reloads.
 
