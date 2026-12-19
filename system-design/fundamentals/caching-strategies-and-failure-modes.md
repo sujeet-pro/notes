@@ -170,7 +170,7 @@ Per the [Valkey Key Eviction](https://valkey.io/topics/lru-cache/) and [Redis Ke
   - `allkeys-random`: evict random keys (fits uniform or cyclic scans).
   - `volatile-lru` / `volatile-lfu` / `volatile-random`: same algorithms restricted to keys **with an explicit TTL**.
   - `volatile-ttl`: evict keys with the shortest remaining TTL first.
-  - *Redis-only additions:* Redis 8.6 adds `allkeys-lrm` / `volatile-lrm` (Least Recently Modified, updating timestamps only on writes).
+  - *Redis-only additions:* Redis 8.6 adds `allkeys-lrm` / `volatile-lrm` (Least Recently Modified, updating timestamps only on writes); Redis 8.12 adds `BLESS SET <key> NO-EVICT` to shield specific keys from eviction (risk: over-blessing can block eviction from freeing memory).
 - **Important fallback:** Every `volatile-*` policy behaves like **`noeviction`** if no keys carry a TTL. Never mix persistent state and volatile cache data in one instance unless separation is impossible. Setting a TTL also adds per-key memory metadata compared to `allkeys-lru`.
 
 ### Approximate LRU, Morris-counter LFU, and scan resistance
@@ -347,7 +347,7 @@ Wrap every L2 call in an aggressive timeout (for example `5–20 ms`, `ASSUMPTIO
 - Valkey. [Replication (`min-replicas-to-write`, async semantics, expire propagation)](https://valkey.io/topics/replication/) and [`WAIT` command](https://valkey.io/commands/wait/).
 - Valkey. [`INFO` command metrics](https://valkey.io/commands/info/), [Client-side caching](https://valkey.io/topics/client-side-caching/), [Cluster tutorial](https://valkey.io/topics/cluster-tutorial/), and [Persistence](https://valkey.io/topics/persistence/).
 - Valkey. [`valkey-bloom` module repository](https://github.com/valkey-io/valkey-bloom).
-- Redis. [Key eviction (`allkeys-lru`, `allkeys-lrm`, `INFO` metrics)](https://redis.io/docs/latest/develop/reference/eviction/).
+- Redis. [Key eviction (`allkeys-lru`, `allkeys-lrm`, `BLESS SET`, `INFO` metrics)](https://redis.io/docs/latest/develop/reference/eviction/).
 - Redis. [Diving Into Redis 6.0 (single-threaded command execution with I/O threads)](https://redis.io/blog/diving-into-redis-6/).
 - Redis. [Memory optimization](https://redis.io/docs/latest/operate/oss_and_stack/management/optimization/memory-optimization/), [Probabilistic Bloom filters](https://redis.io/docs/latest/develop/data-types/probabilistic/bloom-filter/), [Client-side caching](https://redis.io/docs/latest/develop/reference/client-side-caching/), [Replication](https://redis.io/docs/latest/operate/oss_and_stack/management/replication/), and [Sentinel clients](https://redis.io/docs/latest/develop/reference/sentinel-clients/).
 
