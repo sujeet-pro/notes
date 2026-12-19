@@ -160,9 +160,9 @@ flowchart TD
 [rfc6749-4-4]: https://datatracker.ietf.org/doc/html/rfc6749#section-4.4
 [rfc7636]: https://datatracker.ietf.org/doc/html/rfc7636
 [rfc8628]: https://datatracker.ietf.org/doc/html/rfc8628
-[oauth21-rt]: https://datatracker.ietf.org/doc/html/draft-ietf-oauth-v2-1-15#section-4.3
-[oauth21-pkce]: https://datatracker.ietf.org/doc/html/draft-ietf-oauth-v2-1-15#section-4.1.1
-[oauth21-diff]: https://datatracker.ietf.org/doc/html/draft-ietf-oauth-v2-1-15#section-10
+[oauth21-rt]: https://datatracker.ietf.org/doc/html/draft-ietf-oauth-v2-1-18#section-4.3
+[oauth21-pkce]: https://datatracker.ietf.org/doc/html/draft-ietf-oauth-v2-1-18#section-4.1.1
+[oauth21-diff]: https://datatracker.ietf.org/doc/html/draft-ietf-oauth-v2-1-18#section-10
 
 ---
 
@@ -229,7 +229,7 @@ Host: auth.example.com
 | `client_id`             | Client identifier                   | REQUIRED                      |
 | `redirect_uri`          | Callback URL (exact match required) | OPTIONAL in OAuth 2.1 if only one is registered; send it anyway |
 | `code_challenge`        | PKCE challenge                      | REQUIRED in OAuth 2.1 (narrow exception below) |
-| `code_challenge_method` | `S256` (SHA256) or `plain`          | REQUIRED if challenge present |
+| `code_challenge_method` | `S256` (`plain` is forbidden by OAuth 2.1) | REQUIRED with a challenge |
 | `state`                 | CSRF protection                     | OPTIONAL in the spec; send it anyway |
 | `scope`                 | Requested permissions               | RECOMMENDED                   |
 | `nonce`                 | Replay protection (OIDC)            | OPTIONAL in the OIDC code flow; send it anyway |
@@ -330,14 +330,11 @@ OAuth 2.1 removes `redirect_uri` from the token request, but OAuth 2.0 and OIDC 
 **PKCE server validation:**
 
 ```javascript title="pkce-validation.js"
-// Authorization server validates PKCE
+// Authorization server validates PKCE. OAuth 2.1 allows S256 only
 function validatePKCE(codeChallenge, codeVerifier, method) {
-  if (method === "S256") {
-    const computedChallenge = crypto.createHash("sha256").update(codeVerifier).digest("base64url")
-    return computedChallenge === codeChallenge
-  }
-  // 'plain' method (SHOULD NOT be used)
-  return codeVerifier === codeChallenge
+  if (method !== "S256") return false
+  const computedChallenge = crypto.createHash("sha256").update(codeVerifier).digest("base64url")
+  return computedChallenge === codeChallenge
 }
 ```
 
@@ -401,13 +398,13 @@ sequenceDiagram
 | Method  | Algorithm                          | Recommendation                 |
 | ------- | ---------------------------------- | ------------------------------ |
 | `S256`  | `BASE64URL(SHA256(code_verifier))` | Clients that can MUST use it   |
-| `plain` | `code_challenge = code_verifier`   | SHOULD NOT use (fallback only) |
+| `plain` | `code_challenge = code_verifier`   | RFC 7636 fallback; OAuth 2.1 forbids it |
 
 **Design rationale**: `S256` is preferred because even if the `code_challenge` is leaked (e.g., in browser history), the original `code_verifier` cannot be derived. With `plain`, leaking the challenge equals leaking the verifier.
 
 ### PKCE in OAuth 2.1
 
-> **OAuth 2.1 [draft-15, §4.1.1][oauth21-pkce]**: "Clients MUST use code_challenge and code_verifier and authorization servers MUST enforce their use except under the conditions described in Section 7.5.1. Even in this case, using and enforcing code_challenge and code_verifier as described above is still RECOMMENDED."
+> **OAuth 2.1 [draft-18, §4.1.1][oauth21-pkce]**: "Clients MUST use code_challenge and code_verifier and authorization servers MUST enforce their use except under the conditions described in Section 7.5.1. Even in this case, using and enforcing code_challenge and code_verifier as described above is still RECOMMENDED."
 
 The exception is narrow: a confidential client that reliably uses the OIDC `nonce` may rely on that instead. Everyone else, public or confidential, uses PKCE. This acknowledges that:
 
@@ -464,7 +461,7 @@ grant_type=client_credentials
 > Do not use Client Credentials to act on behalf of an end user. The token has no `sub` for a human, no consent record, and no scoping to that user. If you need to act for a user, use Authorization Code + PKCE; if the call must be background, exchange a refresh token or use [Token Exchange (RFC 8693)](https://datatracker.ietf.org/doc/html/rfc8693).
 
 - A refresh token **SHOULD NOT** be issued for the Client Credentials grant ([RFC 6749 §4.4.3](https://datatracker.ietf.org/doc/html/rfc6749#section-4.4.3)). When the access token expires, the client just re-authenticates.
-- Prefer [`private_key_jwt`](https://datatracker.ietf.org/doc/html/rfc7523#section-2.2) or [mTLS client authentication (RFC 8705)](https://datatracker.ietf.org/doc/html/rfc8705) over `client_secret_basic`/`client_secret_post`. Shared secrets sit in env vars and leak through logs, configs, and container images.
+- Prefer [`private_key_jwt`](https://datatracker.ietf.org/doc/html/rfc7523#section-2.2) or [mTLS client authentication (RFC 8705)](https://datatracker.ietf.org/doc/html/rfc8705) over `client_secret_basic`/`client_secret_post`. Shared secrets sit in env vars and leak through logs, configs, and container images. With `private_key_jwt`, set the assertion's audience to the authorization server's issuer identifier, as [RFC 10070](https://www.rfc-editor.org/rfc/rfc10070.html) now requires.
 - Combine with **DPoP** ([RFC 9449](https://datatracker.ietf.org/doc/html/rfc9449)) or **mTLS sender-constraint** so a stolen token cannot be replayed by a different caller.
 
 ---
@@ -1074,7 +1071,7 @@ function validateRedirectUri(requestedUri) {
 
 ## OAuth 2.1 Key Changes
 
-OAuth 2.1 (an Internet-Draft, [draft-15](https://datatracker.ietf.org/doc/html/draft-ietf-oauth-v2-1-15) as of March 2026, not yet an RFC) consolidates OAuth 2.0 with security best practices from [RFC 9700](https://datatracker.ietf.org/doc/html/rfc9700) (January 2025).
+OAuth 2.1 (an Internet-Draft, [draft-18](https://datatracker.ietf.org/doc/html/draft-ietf-oauth-v2-1-18) as of December 2026, not yet an RFC) consolidates OAuth 2.0 with security best practices from [RFC 9700](https://datatracker.ietf.org/doc/html/rfc9700) (January 2025).
 
 ### Removed Flows
 
@@ -1089,6 +1086,7 @@ OAuth 2.1 (an Internet-Draft, [draft-15](https://datatracker.ietf.org/doc/html/d
 | ------------------------------------------- | ------------- | ------------------------------------------------ |
 | PKCE for public clients                     | Not in RFC 6749 (added by RFC 7636) | MUST ([§4.1.1][oauth21-pkce])  |
 | PKCE for confidential clients               | Not mentioned | MUST, except the `nonce` case in §7.5.1          |
+| PKCE `plain` method                         | Allowed by RFC 7636 | Forbidden                                  |
 | Exact redirect URI matching                 | Loosely specified | MUST                                         |
 | Bearer tokens in query strings              | Discouraged   | Not allowed                                      |
 | Refresh token sender-constraint or rotation | Not specified | MUST (public clients)                            |
@@ -1181,7 +1179,7 @@ The complexity exists because the threat model is real. Authorization code inter
 - [RFC 9068: JWT Profile for OAuth 2.0 Access Tokens](https://datatracker.ietf.org/doc/html/rfc9068) — `at+jwt` shape.
 - [OpenID Connect Core 1.0](https://openid.net/specs/openid-connect-core-1_0.html) — identity layer (also published as ISO/IEC 26131:2024).
 - [OpenID Connect Discovery 1.0](https://openid.net/specs/openid-connect-discovery-1_0.html) — `/.well-known/openid-configuration`.
-- [OAuth 2.1, draft-15](https://datatracker.ietf.org/doc/html/draft-ietf-oauth-v2-1-15) — IETF Internet-Draft, 2026-03-02.
+- [OAuth 2.1, draft-18](https://datatracker.ietf.org/doc/html/draft-ietf-oauth-v2-1-18) — IETF Internet-Draft, December 2026.
 
 **Security and hardening:**
 
@@ -1202,5 +1200,6 @@ The complexity exists because the threat model is real. Authorization code inter
 
 - [RFC 8252: OAuth for Native Apps (BCP 212)](https://datatracker.ietf.org/doc/html/rfc8252) — system browsers, claimed HTTPS, loopback, private URI schemes.
 - [RFC 7523: JWT Profile for Client Authentication](https://datatracker.ietf.org/doc/html/rfc7523) — `private_key_jwt`.
+- [RFC 10070: Audience values in JWT client authentication](https://www.rfc-editor.org/rfc/rfc10070.html) — updates RFC 7523.
 - [RFC 8693: OAuth 2.0 Token Exchange](https://datatracker.ietf.org/doc/html/rfc8693) — delegation and impersonation patterns.
 - [OWASP OAuth2 Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/OAuth2_Cheat_Sheet.html) — implementation security guidance.
