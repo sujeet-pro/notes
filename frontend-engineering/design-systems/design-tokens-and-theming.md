@@ -330,7 +330,7 @@ CSS now ships first-class theming hooks that complement the data-attribute patte
 
 - **[`prefers-color-scheme`](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-color-scheme)** — a media query that reflects the OS / browser-level light or dark preference. Use it to pick a sensible *default* before the user has chosen anything; defer to a stored preference (data-attribute) once they have.
 - **[`color-scheme`](https://developer.mozilla.org/en-US/docs/Web/CSS/color-scheme)** — declares which schemes the page (or a subtree) is built for. Setting `color-scheme: light dark` opts the page into native dark scrollbars, form controls, spellcheck underlines, and system colours. Without it, dark themes look right until the first `<input>` shows a glaring white background.
-- **[`light-dark()`](https://developer.mozilla.org/en-US/docs/Web/CSS/color_value/light-dark)** — a CSS Color 5 function that returns one of two values depending on the active `color-scheme`. Baseline newly available since May 2024 (Chrome 123, Firefox 120, Safari 17.5); provide a fallback declaration for older browsers.
+- **[`light-dark()`](https://developer.mozilla.org/en-US/docs/Web/CSS/color_value/light-dark)** — a CSS Color 5 function that returns one of two values depending on the active `color-scheme`. Baseline since May 2024 (Chrome 123, Firefox 120, Safari 17.5) and now widely available; provide a fallback declaration for older browsers.
 
 ```css title="native-theming.css"
 :root {
@@ -411,7 +411,7 @@ Density is the most under-modelled dimension in most design systems. A density m
 | [Material](https://m3.material.io/blog/material-density-web)                        | `default`, `comfortable`, `compact`  | Density scale `0`, `-1`, `-2`, `-3`; each step trims component height by 4 dp.                  |
 | [SAP Fiori](https://www.sap.com/design-system/fiori-design-web/foundations/visual/) | `cozy`, `compact`                    | Root-class swap (`sapUiSizeCozy` / `sapUiSizeCompact`) resizes controls; tables add `condensed`. |
 | [Cloudscape](https://cloudscape.design/foundation/visual-foundation/)               | `comfortable`, `compact`             | 4 px base unit; compact mode applies a reduced spacing scale to all components.                            |
-| [Carbon](https://carbondesignsystem.com/elements/spacing/overview/)                 | per-component (XS / SM / MD / LG)    | Individual size tokens per component rather than a global density toggle.                       |
+| [Carbon](https://carbondesignsystem.com/building-blocks/foundations/spacing/overview/)                 | per-component (XS / SM / MD / LG)    | Individual size tokens per component rather than a global density toggle.                       |
 
 Implementation rules:
 
@@ -865,7 +865,7 @@ Enforce conventions programmatically:
 SLDS is where the term "design token" originated — [Jina Anne coined it with Jon Levine at Salesforce](https://www.w3.org/community/design-tokens/2026/06/17/thank-you-jina-and-val/) around 2014, and the team [shipped the tokens](https://www.jina.me/work/salesforce-lightning-design-system) through the [Theo](https://github.com/salesforce-ux/theo) generator (now archived). SLDS 1 began with tokens compiled to build-time values and later added [styling hooks](https://www.lightningdesignsystem.com/2e1ef8501/p/319e5f-styling-hooks): CSS custom properties exposed at runtime so consumers can theme components without overriding internal CSS classes. SLDS 2 is rebuilt around them.
 
 > [!IMPORTANT]
-> In SLDS 2 only **global** styling hooks (`--slds-g-*`) are available. Component-level hooks (`--slds-c-*`) are supported in SLDS 1 only; Salesforce's [LWC styling-hooks guide](https://developer.salesforce.com/docs/platform/lwc/guide/create-components-css-custom-properties.html) recommends staying on SLDS 1 themes if you depend on component-level overrides.
+> In SLDS 2 only **global** styling hooks (`--slds-g-*`) are generally available. Component-level hooks (`--slds-c-*`) are supported in SLDS 1 and, as of Winter '27, only a [developer preview in SLDS 2](https://www.lightningdesignsystem.com/2e1ef8501/p/7708aa-styling-api); Salesforce's [LWC styling-hooks guide](https://developer.salesforce.com/docs/platform/lwc/guide/create-components-css-custom-properties.html) recommends staying on SLDS 1 themes if you depend on component-level overrides.
 
 Component-level override pattern (SLDS 1):
 
@@ -877,7 +877,7 @@ Component-level override pattern (SLDS 1):
 
 ### Adobe Spectrum
 
-Spectrum publishes its tokens via the [`@adobe/spectrum-tokens`](https://www.npmjs.com/package/@adobe/spectrum-tokens) npm package; the underlying repository was [renamed to `spectrum-design-data`](https://github.com/adobe/spectrum-design-data) to reflect its expanded scope (tokens + component schemas + tooling). The package is currently at the v14 line (14.6.0, May 2026) and the team ships dedicated [S1 and S2 visualizers](https://opensource.adobe.com/spectrum-design-data/visualizer/) for browsing tokens by role.
+Spectrum publishes its tokens via the [`@adobe/spectrum-tokens`](https://www.npmjs.com/package/@adobe/spectrum-tokens) npm package; the underlying repository was [renamed to `spectrum-design-data`](https://github.com/adobe/spectrum-design-data) to reflect its expanded scope (tokens + component schemas + tooling). The package is currently at the v15 line (15.9.1, November 2026) and the team ships dedicated [S1 and S2 visualizers](https://opensource.adobe.com/spectrum-design-data/visualizer/) for browsing tokens by role.
 
 Spectrum's three-layer architecture:
 
@@ -887,11 +887,11 @@ Spectrum's three-layer architecture:
 
 ### IBM Carbon
 
-[Carbon v11](https://carbondesignsystem.com/elements/themes/overview/) defines four primary themes — **White** and **Gray 10** (light), **Gray 90** and **Gray 100** (dark) — and uses role-based universal tokens whose *value* changes per theme while the *name* stays constant. The [token catalogue](https://carbondesignsystem.com/elements/color/tokens/) is organised by role (Background, Layer, Text, Link, Icon, Support, Focus, Interactive, …) and each role has variants for state (hover, active, selected, disabled), so the colour token surface per theme runs into the low hundreds rather than a small fixed count.
+[Carbon v11](https://carbondesignsystem.com/building-blocks/foundations/themes/overview/) defines four primary themes — **White** and **Gray 10** (light), **Gray 90** and **Gray 100** (dark) — and uses role-based universal tokens whose *value* changes per theme while the *name* stays constant. The [token catalogue](https://carbondesignsystem.com/building-blocks/foundations/color/tokens/) is organised by role (Background, Layer, Text, Link, Icon, Support, Focus, Interactive, …) and each role has variants for state (hover, active, selected, disabled), so the colour token surface per theme runs into the low hundreds rather than a small fixed count.
 
 Representative role tokens (current, v11):
 
-- **Background / surface**: `$background`, `$layer-01`, `$layer-02`, `$layer-03` (the [layering model](https://carbondesignsystem.com/elements/color/usage/) gives nested surfaces a deterministic z-order without a single uniform background).
+- **Background / surface**: `$background`, `$layer-01`, `$layer-02`, `$layer-03` (the [layering model](https://carbondesignsystem.com/building-blocks/foundations/color/guidelines/) gives nested surfaces a deterministic z-order without a single uniform background).
 - **Text**: `$text-primary`, `$text-secondary`, `$text-helper`, `$text-on-color`.
 - **Interaction**: `$interactive`, `$button-primary`, `$focus`.
 - **Status**: `$support-error`, `$support-warning`, `$support-success`.
@@ -943,7 +943,7 @@ Token surfaces:
 **Design Systems**
 
 - [Adobe Spectrum design tokens](https://spectrum.adobe.com/page/design-tokens/) and [`spectrum-design-data`](https://github.com/adobe/spectrum-design-data) repo (the renamed home of `@adobe/spectrum-tokens`).
-- [IBM Carbon themes](https://carbondesignsystem.com/elements/themes/overview/) and [color tokens](https://carbondesignsystem.com/elements/color/tokens/) (v11 role-based model).
+- [IBM Carbon themes](https://carbondesignsystem.com/building-blocks/foundations/themes/overview/) and [color tokens](https://carbondesignsystem.com/building-blocks/foundations/color/tokens/) (v11 role-based model).
 - [Material Design 3 colour system](https://m3.material.io/styles/color/system/how-the-system-works) and [Material Color Utilities](https://github.com/material-foundation/material-color-utilities) — HCT, dynamic colour, tonal palettes.
 - [Salesforce SLDS Styling Hooks](https://www.lightningdesignsystem.com/2e1ef8501/p/319e5f-styling-hooks) and [LWC styling-hooks guide](https://developer.salesforce.com/docs/platform/lwc/guide/create-components-css-custom-properties.html).
 - [USWDS color tokens](https://designsystem.digital.gov/design-tokens/color/overview/) — magic-number contrast model.
