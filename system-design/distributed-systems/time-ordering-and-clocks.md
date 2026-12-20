@@ -77,7 +77,7 @@ Rough orders of magnitude, to be replaced by what `chronyc tracking` reports on 
 
 ### Leap seconds and smearing
 
-UTC tracks solar time (`UT1`) alongside International Atomic Time (`TAI`). Since 1972, occasional **leap seconds** have inserted (or could in theory delete) a second (`23:59:60`) to keep `|UT1 − UTC| < 0.9 s`; the last one was at the end of 2016. [BIPM CGPM 2022 Resolution 4](https://www.bipm.org/en/cgpm-2022/resolution-4) decided to raise that tolerance in or before 2035.
+UTC tracks solar time (`UT1`) alongside International Atomic Time (`TAI`). Since 1972, occasional **leap seconds** have inserted (or could in theory delete) a second (`23:59:60`) to keep `|UT1 − UTC| < 0.9 s`; the last one was at the end of 2016. [BIPM CGPM 2022 Resolution 4](https://www.bipm.org/en/cgpm-2022/resolution-4) set a deadline of 2035 for raising that tolerance, and in October 2026 the 28th CGPM fixed the terms in [Resolution 5](https://www.bipm.org/en/cgpm-2026/resolution-5): continuous UTC takes effect on **20 May 2027** with a maximum `|UT1 − UTC|` of **3,600 s**, so no further leap seconds are expected for several centuries.
 
 Daemons and code built for leap seconds remain in service, and they handle them in two incompatible ways:
 
@@ -433,7 +433,7 @@ Starting thresholds; tune them to your fleet.
 - D. Mills et al., [RFC 5905 — Network Time Protocol Version 4](https://datatracker.ietf.org/doc/html/rfc5905), June 2010 (`PHI = 15 ppm`, `MAXFREQ = 500 ppm`, `STEPT = 0.128 s`, `PANICT = 1000 s`).
 - K. Davis, B. Peabody, P. Schulz, [RFC 9562 — Universally Unique IDentifiers (UUIDs)](https://www.rfc-editor.org/rfc/rfc9562.html), May 2024 (UUIDv7 §5.7, monotonicity methods §6.2).
 - IEEE, [IEEE 1588-2019 — Precision Time Protocol (PTP)](https://standards.ieee.org/ieee/1588/6825/).
-- BIPM, [27th CGPM (2022) Resolution 4 — On the use and future development of UTC](https://www.bipm.org/en/cgpm-2022/resolution-4) (leap-second tolerance update in or before 2035).
+- BIPM, [27th CGPM (2022) Resolution 4 — On the use and future development of UTC](https://www.bipm.org/en/cgpm-2022/resolution-4) (leap-second tolerance update in or before 2035) and [28th CGPM (2026) Resolution 5 — On the technical actions needed to ensure the continuity of UTC](https://www.bipm.org/en/cgpm-2026/resolution-5) (3,600 s tolerance from 20 May 2027).
 - Linux man-pages, [`clock_gettime(2)`](https://man7.org/linux/man-pages/man2/clock_gettime.2.html) & POSIX [`clock_gettime`](https://pubs.opengroup.org/onlinepubs/9699919799/functions/clock_gettime.html).
 - AWS, [Precision clock and time synchronization on EC2](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/set-time.html), [Set the time reference on EC2](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/configure-ec2-ntp.html), [It's About Time: Microsecond-Accurate Clocks on Amazon EC2](https://aws.amazon.com/blogs/compute/its-about-time-microsecond-accurate-clocks-on-amazon-ec2-instances/) (Nov 2023), and [`aws/clock-bound`](https://github.com/aws/clock-bound).
 - Google Developers, [Leap Smear](https://developers.google.com/time/smear) (24-hour linear noon-to-noon smear, ~11.6 ppm).
