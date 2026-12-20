@@ -74,7 +74,7 @@ Four problems make it harder than it looks:
 
 Each is judged at the **75th percentile** of page visits in the field: a page is "Good" on a metric only if at least 75% of visits are within the Good threshold[^cwv-thresholds]. The median would ignore half your users; a p95 or p99 would let a few extreme devices and networks set the score.
 
-Not every browser can report all three. As of June 2026:
+Not every browser can report all three. As of January 2027:
 
 | API behind the metric                                                          | Chrome and Edge | Firefox | Safari |
 | :----------------------------------------------------------------------------- | :-------------- | :------ | :----- |
@@ -567,7 +567,7 @@ class MetricsCollector {
 Why `visibilitychange` and not `unload`:
 
 - `unload` doesn't fire reliably on mobile when the OS background-kills the tab.
-- `unload` listeners can **disqualify the page from [bfcache](https://web.dev/articles/bfcache)** (Firefox on desktop and Android, and Chrome wherever `unload` still fires), costing instant back-navigation[^bfcache-unload]. `beforeunload` no longer does so in modern browsers, but it is just as unreliable for analytics. Chrome is phasing `unload` out in stages[^chromium-unload].
+- `unload` listeners can **disqualify the page from [bfcache](https://web.dev/articles/bfcache)** (Firefox on desktop and Android, and Chrome before its deprecation), costing instant back-navigation[^bfcache-unload]. `beforeunload` no longer does so in modern browsers, but it is just as unreliable for analytics. Chrome finished deprecating `unload` in version 155 (October 2026): handlers no longer fire by default[^chromium-unload].
 - `visibilitychange` fires consistently when the tab is hidden, backgrounded, or navigated away — that is the actual moment the user "left".
 
 The lifecycle, with the hook for each transition:
@@ -743,7 +743,7 @@ function collectWithAttribution(): void {
 }
 ```
 
-The standard `web-vitals` build is a few kilobytes brotli-compressed; the attribution build adds a couple more. The extra bytes pay for itself the first time you have to chase down a regression — without attribution, you're guessing[^web-vitals-readme].
+The standard `web-vitals` build is ~3 KB brotli; the attribution build adds ~2 KB on top (measured on 6.2.3). The extra ~2 KB pays for itself the first time you have to chase down a regression — without attribution, you're guessing[^web-vitals-readme].
 
 ## Error tracking
 
