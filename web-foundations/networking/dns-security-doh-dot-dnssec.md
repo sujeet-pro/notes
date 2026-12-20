@@ -122,7 +122,7 @@ A signed zone uses three record types beyond the regular A, AAAA and MX:
 The root KSK is the only key that must be trusted out-of-band — every other public key is reached via a `DS` published by its parent. Validating resolvers refresh the trust anchor via [RFC 5011](https://datatracker.ietf.org/doc/html/rfc5011) so a planned KSK rollover does not require manual reconfiguration.
 
 > [!IMPORTANT]
-> The successor key, **KSK-2024** (generated in April 2024 and published in the root zone in January 2025), is scheduled to begin signing the root zone on **11 October 2026**, with KSK-2017 to be revoked on 11 January 2027 ([IANA trust anchors](https://www.iana.org/dnssec/files)).
+> The successor key, **KSK-2024** (generated in April 2024 and published in the root zone in January 2025), has signed the root zone since **11 October 2026**. KSK-2017 is due to be revoked on 11 January 2027 ([IANA trust anchors](https://www.iana.org/dnssec/files)).
 
 ICANN's plan to move the root from RSA/SHA-256 to ECDSA P-256 went through public comment in early 2026, and in May 2026 ICANN [said it intends to proceed](https://itp.cdn.icann.org/en/files/domain-name-system-dns-engineering/summary-report-proposed-root-ksk-algorithm-rollover-04-05-2026-en.pdf): the ECDSA key is to be generated in 2027 and RSA retired in 2029.
 
@@ -575,7 +575,7 @@ dig example.com RRSIG +dnssec +multiline | grep -A1 "RRSIG"
 - For client-side privacy, prefer DoH (or DoQ where available); accept that it concentrates queries at one operator.
 - For enterprise rollouts, run an internal recursive resolver that supports DoH/DoT, push it with MDM/GPO, return `NXDOMAIN` for `use-application-dns.net`, block outbound 853, and accept that DoH on 443 is unblockable without breaking HTTPS.
 - For full hostname privacy, layer **ECH** over DoH/DoT — with the explicit caveat that ECH's privacy property is only as good as the DNS lookup that fetched its key.
-- Treat root key changes as planned events: the KSK rollover is due in October 2026, KSK-2017 is due to be revoked in January 2027, and an RSA to ECDSA algorithm change is planned after that. Validators with stale trust anchors answer `SERVFAIL`.
+- Treat root key changes as planned events: the KSK rollover happened in October 2026, KSK-2017 is due to be revoked in January 2027, and an RSA to ECDSA algorithm change is planned after that. Validators with stale trust anchors answer `SERVFAIL`.
 
 ## References
 
