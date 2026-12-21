@@ -562,7 +562,7 @@ Content-Type: text/html
 ...
 ```
 
-Production status (2026-06):
+Production status (2027-01):
 
 - Chrome and Edge act on `preconnect` and `preload` hints (since version 103), Firefox does too (`preconnect` since 120, `preload` / `modulepreload` since 123), and Safari 17+ honors only `preconnect`. See [Chrome's browser-support table](https://developer.chrome.com/docs/web-platform/early-hints); it does not list `modulepreload` for Chrome, so don't rely on that hint outside Firefox.
 - Cloudflare can [generate `103` responses at the edge from `preload` / `preconnect` `Link:` headers](https://developers.cloudflare.com/cache/advanced-configuration/early-hints/) on your `200` responses, the cheapest way to adopt without origin changes. Fastly can send them from VCL with [`early_hints`](https://www.fastly.com/documentation/reference/vcl/functions/tls-and-http/early-hints).
@@ -1104,7 +1104,8 @@ module.exports = {
 Storefronts have an awkward mix: product data is needed immediately, cart logic is interactive but not needed for first paint, and checkout cannot fail. Hydrogen has changed shape, so check which generation you are reading about:
 
 - The [2021 Hydrogen engineering post](https://shopify.engineering/high-performance-hydrogen-powered-storefronts) describes the original design: React Server Components plus streaming server-side rendering with `<Suspense>`, so the HTML shell flushes before all data resolves.
-- Current Hydrogen versions are React Router apps, with route-based splitting and streaming SSR ([docs](https://shopify.dev/docs/storefronts/headless/hydrogen/fundamentals)).
+- Versions 2026-04 and earlier (now [legacy Hydrogen](https://shopify.dev/docs/storefronts/headless/legacy/hydrogen/fundamentals)) are React Router apps, with route-based splitting and streaming SSR.
+- [Hydrogen 2026-10](https://shopify.dev/changelog/blog/hydrogen-2026-10-is-now-available) (GA October 2026) is a framework-agnostic commerce library, so routing and code splitting come from the framework you add it to.
 - In any generation, cart UI is a good candidate to load on interaction rather than initial paint.
 
 Most visitors browse before they add to cart, which is why deferring the cart UI tends to pay off. Measure the saving; it depends on what you defer.
