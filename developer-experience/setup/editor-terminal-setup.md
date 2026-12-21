@@ -430,7 +430,7 @@ The Git setup uses conditional includes to load different identities based on re
 
 Git evaluates `gitdir:` against the repository's `.git` directory path. Any repo under `~/work/` loads `.gitconfig-work`; repos under `~/personal/` load `.gitconfig-personal`.
 
-**Available conditions** (as of Git 2.48):
+**Available conditions** (as of Git 2.98):
 
 | Condition                 | Since    | Use Case                    |
 | ------------------------- | -------- | --------------------------- |
@@ -439,6 +439,7 @@ Git evaluates `gitdir:` against the repository's `.git` directory path. Any repo
 | `onbranch:`               | Git 2.23 | Match by current branch     |
 | `hasconfig:remote.*.url:` | Git 2.36 | Match by remote URL pattern |
 | `worktree:`, `worktree/i:` | Git 2.56 | Match by working tree path  |
+| `hostname:`               | Git 2.98 | Match by machine hostname   |
 
 The `hasconfig:remote.*.url:` condition is useful when repos aren't organized by directory but by remote (e.g., all `github.com/mycompany/*` repos should use work email regardless of local path).
 
