@@ -340,7 +340,7 @@ The [OpenTelemetry Collector](https://opentelemetry.io/docs/collector/) is a ven
 receivers:    # OTLP, Prometheus scrape, Jaeger, Kafka, ...
   otlp: { protocols: { grpc: {}, http: {} } }
 processors:   # Batching, sampling, attribute editing, redaction
-  batch: {}   # groups spans and metrics before export
+  batch: {}   # being deprecated (late 2026) in favour of exporter-level batching
   tail_sampling: { policies: [...] }
 exporters:    # Prometheus remote write, Tempo, vendor backends
   otlp: { endpoint: tempo:4317 }
