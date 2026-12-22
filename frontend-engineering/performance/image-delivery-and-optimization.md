@@ -47,11 +47,11 @@ What this article does **not** cover: general HTTP cache-control semantics, TLS/
 
 Picking the right codec is typically a larger byte win than tuning loading attributes. **Every compression percentage cited below depends heavily on image content (photographic noise vs flat graphics), encoder implementation, chroma subsampling, and quality setting.** Always benchmark on a representative slice of your own catalog before setting production quality constants.
 
-| Format | Spec / container | Lossy / lossless | Color depth & HDR | Alpha | Animation | Browser support (caniuse) | Best fit |
+| Format | Spec / container | Lossy / lossless | Color depth & HDR | Alpha | Animation | Global support (caniuse, Dec 2026) | Best fit |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **AVIF** | [AOM AVIF v1.2.0](https://aomediacodec.github.io/av1-avif/v1.2.0.html) (Oct 2025), HEIF / ISOBMFF (`ISO/IEC 23008-12`) | Both | 8 / 10 / 12-bit (higher via `'sato'`); SDR, HDR, WCG | Yes | Yes (sequences) | Chrome 85+, Edge 121+, Firefox 93+, Safari 16.4+ ([caniuse](https://raw.githubusercontent.com/Fyrd/caniuse/main/features-json/avif.json)) | Photographic heroes & product shots (async/cached transform) |
-| **WebP** | [RFC 9649](https://www.rfc-editor.org/rfc/rfc9649.html) (Nov 2024), RIFF; VP8 / VP8L | Both | 8-bit; no HDR | Yes (8-bit) | Yes | Chrome 32+, Edge 18+, Firefox 65+, Safari 16.0+ full (14–15.x partial) ([caniuse](https://raw.githubusercontent.com/Fyrd/caniuse/main/features-json/webp.json)) | Broad compatibility floor, fast encode & decode |
-| **JPEG XL** | ISO/IEC 18181 (`VarDCT` + modular) | Both (plus bit-exact JPEG transcode) | Up to 32-bit float; HDR / WCG | Yes | Spec supports | Safari 17.0+ only; not enabled by default in Chrome or Firefox ([caniuse](https://raw.githubusercontent.com/Fyrd/caniuse/main/features-json/jpegxl.json)) | Archival / lossless JPEG recompression; optional Safari-only `<picture>` tier |
+| **AVIF** | [AOM AVIF v1.2.0](https://aomediacodec.github.io/av1-avif/v1.2.0.html) (Oct 2025), HEIF / ISOBMFF (`ISO/IEC 23008-12`) | Both | 8 / 10 / 12-bit (higher via `'sato'`); SDR, HDR, WCG | Yes | Yes (sequences) | **96.58% full** (+0.02% partial): Chrome 85+, Edge 121+, Firefox 93+, Safari 16.4+ ([caniuse](https://raw.githubusercontent.com/Fyrd/caniuse/main/features-json/avif.json)) | Photographic heroes & product shots (async/cached transform) |
+| **WebP** | [RFC 9649](https://www.rfc-editor.org/rfc/rfc9649.html) (Nov 2024), RIFF; VP8 / VP8L | Both | 8-bit; no HDR | Yes (8-bit) | Yes | **97.22% full** (+0.08% partial): Chrome 32+, Edge 18+, Firefox 65+, Safari 16.0+ full (14–15.x partial) ([caniuse](https://raw.githubusercontent.com/Fyrd/caniuse/main/features-json/webp.json)) | Broad compatibility floor, fast encode & decode |
+| **JPEG XL** | ISO/IEC 18181 (`VarDCT` + modular) | Both (plus bit-exact JPEG transcode) | Up to 32-bit float; HDR / WCG | Yes | Spec supports | **62.53% full** (+15.2% partial): Chrome 155+, Firefox 158+, Safari 17.0+ partial (no progressive/animation); Edge not listed as supported in checked table ([caniuse](https://raw.githubusercontent.com/Fyrd/caniuse/main/features-json/jpegxl.json)) | Archival / lossless JPEG recompression; optional `<picture>` tier |
 | **JPEG** | ISO/IEC 10918 (DCT) | Lossy | 8-bit; SDR | No | No | Universal | Fallback for legacy clients, email, and progressive preview needs |
 | **PNG** | ISO/IEC 15948 / W3C PNG | Lossless | 1–16-bit; SDR | Yes | APNG | Universal | Sharp UI chrome, screenshots, exact pixel fidelity |
 | **SVG** | W3C SVG | Vector (lossless) | CSS/vector color | Yes | SMIL/CSS | Universal | Logos, icons, geometric diagrams |
@@ -60,18 +60,18 @@ Picking the right codec is typically a larger byte win than tuning loading attri
 
 - **AVIF (AV1 intra-frame coding):** Uses recursively partitioned 64×64 or 128×128 superblocks down to 4×4, rich directional intra-prediction, a non-binary CDF-based multi-symbol adaptive arithmetic coder (not CABAC), in-loop filtering (CDEF + loop restoration), and optional film-grain synthesis ([AV1 spec](https://aomediacodec.github.io/av1-spec/)). Large images can be tiled via `'grid'` derived items linked with `'dimg'` references. On photographic corpora, studies such as [Netflix Tech Blog's AVIF evaluation](https://netflixtechblog.com/avif-for-next-generation-image-coding-b1d75675fe4) find that AVIF compresses considerably better than JPEG on their test sets, **but results depend on target quality metric, content complexity, and encoder effort**. Encode cost is significantly higher than JPEG/WebP (`ASSUMPTION:` roughly 5–10× slower depending on `effort`), and software decode is heavier on low-end Android CPUs for large frames (e.g., ≥ 2,000 px wide)—profile LCP render time, not just download time.
 - **WebP (RFC 9649, Informational, November 2024):** Combines lossy VP8 intra-frame coding ([RFC 6386](https://datatracker.ietf.org/doc/html/rfc6386)) and lossless VP8L (predictor, color, subtract-green, and color-indexing transforms plus LZ77/Huffman) inside a little-endian RIFF container with registered media type `image/webp`. Google's [WebP study](https://developers.google.com/speed/webp/docs/webp_study) measured **25%–34% smaller** files than JPEG at equivalent SSIM on its test dataset; real savings vary with image content and quality setting. **Trade-off:** 8-bit color only and no progressive scan decoding.
-- **JPEG XL:** Recompresses existing JPEGs losslessly (~16–22% smaller in the [JPEG XL white paper](https://ds.jpeg.org/whitepapers/jpeg-xl-whitepaper.pdf), content-dependent) with bit-exact reconstruction back to the original JPEG. As of January 2024 only Safari 17.0+ ships it; Chrome removed its experimental flag in version 110, and Firefox does not enable it by default. That limits JPEG XL to an optional `<source>` for Safari, still requiring AVIF/WebP/JPEG fallbacks.
+- **JPEG XL:** Recompresses existing JPEGs losslessly (~16–22% smaller in the [JPEG XL white paper](https://ds.jpeg.org/whitepapers/jpeg-xl-whitepaper.pdf), content-dependent) with bit-exact reconstruction back to the original JPEG. As of `2026-12-22`, Chrome 155+ and Firefox 158+ report full support and Safari 17.0+ reports partial support (still images only, no progressive decode or animation), while Edge is absent from the enabled rows of the checked `caniuse` table. That makes JPEG XL viable as an *optional* top `<source>` in `<picture>` for supported browsers, still requiring AVIF/WebP/JPEG fallbacks.
 - **Progressive vs baseline JPEG:** Baseline JPEG decodes top-to-bottom scanlines; progressive JPEG renders a low-resolution full-frame pass first and refines across scans. On slow links, progressive JPEG improves perceived completeness and often produces slightly smaller files when Huffman tables and scan scripts are optimized (`mozjpeg: true` in Sharp enables progressive scans by default). Cost: slightly higher decode memory and CPU per image.
 - **Lossy vs lossless:** Never ship photographic PNGs—lossless encoding on sensor noise bloats payloads by an order of magnitude (`ASSUMPTION:` typically 5–15× larger than lossy WebP/AVIF). Conversely, avoid lossy low-quality compression on crisp UI text, QR codes, or brand marks with hard edges (ringing artifacts); use SVG for vectors and lossless WebP or PNG for raster graphics with sharp edges.
 - **Animated GIF replacement:** GIF uses an 8-bit palette (256 colors) and inefficient LZW compression across frames. Replace looping product clips with muted, autoplaying `<video>` (`WebM`/VP9 + `MP4`/H.264 fallback with `playsinline loop muted autoplay` and a `poster` frame) ([web.dev](https://web.dev/articles/replace-gifs-with-videos)). For tiny UI stickers where `<video>` is awkward, prefer animated WebP or AVIF over GIF.
 
-### Sharp encoder defaults worth checking (v0.34)
+### Sharp encoder defaults worth checking (v0.35.6)
 
 Do not assume library defaults match your quality/size target ([Sharp output docs](https://sharp.pixelplumbing.com/api-output/)):
 
 | Encoder | Default `quality` | Default `effort` | Key default trap |
 | :--- | :--- | :--- | :--- |
-| `sharp().jpeg()` | `80` | n/a | `progressive: false`, `mozjpeg: false` (`mozjpeg: true` enables trellis quantisation, overshoot deringing, progressive scans, and quantisation table 3) |
+| `sharp().jpeg()` | `80` | n/a | `progressive: false`, `mozjpeg: false` (`mozjpeg: true` enables trellis quantisation, overshoot deringing, progressive scans, and quantisation table 3; docs warn it may increase processing time by ~75%) |
 | `sharp().webp()` | `80` | `4` (0–6) | `alphaQuality: 100` (can bloat transparent images if not tuned) |
 | `sharp().avif()` | **`50`** | `4` (0–9) | **`chromaSubsampling: '4:4:4'`** by default—set `'4:2:0'` explicitly for typical photographic savings; `bitdepth: 8` |
 
@@ -183,7 +183,7 @@ Do not preload an LCP `<img>` that is already present in initial HTML—the prel
 
 ### Native lazy loading (`loading="lazy"`)
 
-Browser support: Chrome 77+, Edge 79+, Firefox 121+ (75+ for images), Safari 16.4+ (15.4+ for images) ([caniuse](https://raw.githubusercontent.com/Fyrd/caniuse/main/features-json/loading-lazy-attr.json)).
+Global support (December 2026): **96.63% full** (+0.57% partial) — Chrome 77+, Edge 79+, Firefox 121+ (75+ for images), Safari 16.4+ (15.4+ for images) ([caniuse](https://raw.githubusercontent.com/Fyrd/caniuse/main/features-json/loading-lazy-attr.json)).
 
 - **Distance thresholds are browser-defined** ([WHATWG — will lazy load image steps](https://html.spec.whatwg.org/#will-lazy-load-image-steps)):
   - **Chromium:** `1,250 px` from viewport on 4G, `2,500 px` on 3G or slower (reduced from `3,000 px` / `4,000 px`) ([web.dev, updated `2024-08-13`](https://web.dev/articles/browser-level-image-lazy-loading)).
@@ -216,7 +216,7 @@ The "good" CLS threshold is `0.1` (this site's QA budget is `< 0.05`). Modern br
 
 ### Network-aware quality hints
 
-Chromium exposes `navigator.connection` (`saveData`, `effectiveType`, `downlink`) per the [Network Information API draft](https://wicg.github.io/netinfo/). Safari and Firefox decline to ship it on fingerprinting grounds ([caniuse](https://raw.githubusercontent.com/Fyrd/caniuse/main/features-json/netinfo.json): absent in Firefox and Safari), so treat `navigator.connection` strictly as a progressive hint and assume an unknown connection defaults to normal quality.
+Chromium exposes `navigator.connection` (`saveData`, `effectiveType`, `downlink`) per the [Network Information API draft](https://wicg.github.io/netinfo/). Safari and Firefox decline to ship it on fingerprinting grounds ([caniuse](https://raw.githubusercontent.com/Fyrd/caniuse/main/features-json/netinfo.json): `48.97%` full / `29.91%` partial, absent in Firefox/Safari as of `2026-12-22`), so treat `navigator.connection` strictly as a progressive hint and assume an unknown connection defaults to normal quality.
 
 ## Transform pipelines: build vs buy
 
@@ -225,17 +225,17 @@ Choose where resizing, cropping, format conversion, and metadata stripping execu
 | Approach | How it works | Wins | Costs & limits | Fit |
 | :--- | :--- | :--- | :--- | :--- |
 | **Build-time (Sharp / libvips)** | Pre-generate fixed widths and formats during CI/publish and upload to object storage | Zero runtime transform latency or bill; deterministic output; works offline and on static hosts | Build time and storage grow with `masters × widths × formats`; every new breakpoint requires backfill | Static sites, docs, `< ~5,000` source images (`ASSUMPTION:`) |
-| **Managed image CDN (Cloudflare Images)** | Transform remote origin (`R2`/S3) on demand via `/cdn-cgi/image/<OPTIONS>/<SRC>` ([docs](https://developers.cloudflare.com/images/transform-images/transform-via-url/)) | Zero compute ops; edge cache close to users; instant new breakpoints | Image transformations are billed per unique transformation (`$0.50 / 1,000` per month, `5,000` included); hosted storage `$5 / 100K` stored/mo; hosted delivery **`$1 / 100K` delivered/mo** ([pricing](https://developers.cloudflare.com/images/pricing/)) | Most growing catalogs |
-| **AWS Serverless Image Handler** | CloudFront + S3 + Sharp inside Lambda ([solution](https://aws.amazon.com/solutions/implementations/serverless-image-handler/)) | Stays inside AWS IAM/VPC; no vendor egress hop | Lambda response payload is capped at **6 MB**. Lambda compute list price `$0.0000166667 / GB-s` in `us-east-1` ([Lambda pricing](https://aws.amazon.com/lambda/pricing/)); CloudFront egress varies by region/tier ([pricing](https://aws.amazon.com/cloudfront/pricing/)) | AWS-native orgs needing custom policies or private origins |
-| **Self-hosted proxy ([imgproxy](https://docs.imgproxy.net/))** | Standalone Go + libvips service behind your CDN | No per-transform vendor fee; built-in HMAC URL signing, source allowlists, and memory tuning | You own autoscaling, cold-cache stampedes, libvips security patches, and on-call | High-churn catalogs or strict compliance/data-residency rules |
+| **Managed image CDN (Cloudflare Images)** | Transform remote origin (`R2`/S3) on demand via `/cdn-cgi/image/<OPTIONS>/<SRC>` ([docs](https://developers.cloudflare.com/images/transform-images/transform-via-url/), updated `2026-12-10`) | Zero compute ops; edge cache close to users; instant new breakpoints | **Pricing (updated `2026-12-08`):** `5,000` unique transforms/mo free (beyond that, new transforms fail with Cloudflare error `9422` on the Free plan); Paid plan: `$0.50 / 1,000` further unique transforms, counted per calendar month, with `format` and `quality` variants counted as one; hosted storage `$5 / 100K` stored/mo; hosted delivery **`$1 / 100K` delivered/mo** ([pricing](https://developers.cloudflare.com/images/pricing/)) | Most growing catalogs using external origin + `Images Transformed` |
+| **AWS Dynamic Image Transformation for CloudFront** | CloudFront + S3 + Sharp inside Lambda or ECS (formerly Serverless Image Handler; [overview](https://docs.aws.amazon.com/solutions/latest/dynamic-image-transformation-for-amazon-cloudfront/architecture-overview.html)) | Stays inside AWS IAM/VPC; no vendor egress hop | Lambda path caps source/payload at **6 MB**; ECS path handles up to **100 MB** + smart crop/moderation. Lambda compute list price `$0.0000166667 / GB-s` in `us-east-1` ([Lambda pricing](https://aws.amazon.com/lambda/pricing/)); CloudFront egress varies by region/tier ([pricing](https://aws.amazon.com/cloudfront/pricing/)) | AWS-native orgs needing custom policies or private origins |
+| **Self-hosted proxy ([imgproxy 4.0.x](https://docs.imgproxy.net/))** | Standalone Go + libvips service behind your CDN | No per-transform vendor fee; built-in HMAC URL signing, source allowlists, and memory tuning | You own autoscaling, cold-cache stampedes, libvips security patches, and on-call | High-churn catalogs or strict compliance/data-residency rules |
 
 **Decision for Northloom:** Store high-resolution originals in object storage and run **external-origin on-demand transforms** behind a CDN with signed URLs and an allowlisted width ladder. Why not hosted `Images Delivered` at Northloom's volume? Check the arithmetic:
 
 - `20,000 pv/min × 43,200 min/month (30-day month) = 864,000,000 pv/month`.
 - At `5` fetched images/pv (`ASSUMPTION:` blended hero + lazy thumbs), monthly deliveries = **`4.32 billion` images/month**.
-- At Cloudflare's hosted delivery rate (`$1 / 100,000` delivered): `4,320,000,000 / 100,000 × $1 =` **`$43,200/month`** list price before storage, a charge that grows with traffic rather than with the catalog.
+- At Cloudflare's hosted delivery rate (`$1 / 100,000` delivered, `2026-12-08`): `4,320,000,000 / 100,000 × $1 =` **`$43,200/month`** list price—versus **`$197.50`/month** via `Images Transformed` even if all `400,000` billable transformations (`100,000` variant masters × `4` widths; format and quality do not add units) are requested every month (plus standard CDN egress, which depends on negotiated commit tiers).
 
-**What would change the call:** If Northloom adopts an AWS-only mandate with private S3 origins or custom moderation/watermarking pipelines, switch to AWS Serverless Image Handler (with outputs kept under its `6 MB` limit) or self-hosted `imgproxy` behind CloudFront.
+**What would change the call:** If Northloom adopts an AWS-only mandate with private S3 origins or custom moderation/watermarking pipelines, switch to AWS Dynamic Image Transformation (ECS mode for masters `> 6 MB`) or self-hosted `imgproxy` behind CloudFront.
 
 ## Caching, `Vary: Accept`, and the arithmetic
 
@@ -272,12 +272,12 @@ Every free parameter multiplies cache cardinality:
 
 `derived_objects = masters × widths × formats × crops × quality_levels`
 
-That is the cache and storage cardinality, and with unsigned parameters it is also your potential transform workload.
+That is the cache and storage cardinality. Cloudflare's bill is smaller: it counts unique transformations [per calendar month](https://developers.cloudflare.com/images/pricing/) and ignores `format` and `quality`, so the fees below recur each month in which the variants are requested.
 
-- **SKU-level masters (`20,000`):** `20,000 × 4 widths × 3 formats = 240,000` derivatives.
-- **Variant-level masters (`100,000`, `ASSUMPTION:`):** `100,000 × 4 widths × 3 formats = 1,200,000` derivatives.
+- **SKU-level masters (`20,000`):** `20,000 × 4 widths × 3 formats = 240,000` derivatives, but `80,000` billable transformations. Monthly Cloudflare `Images Transformed` fee: `(80,000 − 5,000) / 1,000 × $0.50 =` **`$37.50`**.
+- **Variant-level masters (`100,000`, `ASSUMPTION:`):** `100,000 × 4 widths × 3 formats = 1,200,000` derivatives, but `400,000` billable transformations. Monthly Cloudflare `Images Transformed` fee: `(400,000 − 5,000) / 1,000 × $0.50 =` **`$197.50`**.
 - **Storage estimate (`100,000` variant masters, `ASSUMPTION:` `2.0 MB` original, `85 KB` avg derivative):** `200 GB` originals + `102 GB` derivatives = **`302 GB`** total (excluding backup replicas).
-- **Arbitrary-resize DoS:** If an attacker or buggy script hits `?w=347`, `?w=348`, `?w=349`, … across unguarded parameters, every unique `(source, params)` misses cache and burns transform CPU/budget. You pay for it in compute and origin load.
+- **Arbitrary-resize DoS:** If an attacker or buggy script hits `?w=347`, `?w=348`, `?w=349`, … across unguarded parameters, every unique `(source, params)` misses cache and burns transform CPU/budget. `10,000,000` unique transform misses in a calendar month on Cloudflare Images costs `(10,000,000 − 5,000) / 1,000 × $0.50 =` **`$4,997.50`** in transform fees alone—plus origin saturation.
 
 **Defenses:**
 1. **Allowlist discrete widths** (e.g. `240, 400, 480, 640, 800, 1200, 1600`) and quality buckets at the edge; snap or reject anything else with `400`/`403`.
@@ -290,9 +290,9 @@ That is the cache and storage cardinality, and with unsigned parameters it is al
 Raw studio and user-uploaded photos carry embedded baggage that breaks rendering, bloats thumbnails, and leaks private data:
 
 - **EXIF GPS & device PII:** Smartphone photos routinely embed latitude/longitude, timestamps, camera serials, and author fields. For UGC, reviews, or merchant uploads, stripping EXIF/XMP/IPTC metadata is a privacy requirement, not just a byte optimization.
-- **EXIF Orientation trap:** Many phone JPEGs store pixels sideways and rely on the EXIF `Orientation` tag. **In Sharp 0.34, `keepMetadata()` is off by default (all EXIF/XMP/IPTC/ICC metadata is stripped and pixels convert to sRGB), while `autoOrient` defaults to `false` in the constructor** ([Sharp constructor docs](https://sharp.pixelplumbing.com/api-constructor/)). Always set `autoOrient: true` (or call `.rotate()`) before stripping EXIF, or portrait images ship sideways.
+- **EXIF Orientation trap:** Many phone JPEGs store pixels sideways and rely on the EXIF `Orientation` tag. **In Sharp v0.35.6, `keepMetadata()` is off by default (all EXIF/XMP/IPTC/ICC metadata is stripped and pixels convert to sRGB), while `autoOrient` defaults to `false` in the constructor** ([Sharp constructor docs](https://sharp.pixelplumbing.com/api-constructor/)). Always set `autoOrient: true` (or call `.rotate()`) before stripping EXIF, or portrait images ship sideways.
 - **Color profiles & Display P3:** Converting wide-gamut inputs (Adobe RGB, ProPhoto, Display P3) to sRGB without preserving or tagging the ICC profile shifts skin tones and brand colors. Strip bulky legacy ICC profiles on tiny thumbnails; for color-critical product photography, either convert cleanly to sRGB or retain a minimal profile when wide gamut is intentional.
-- **HDR gain maps:** Modern cameras embed gain-map auxiliary images inside JPEG/AVIF for HDR display. Verify whether your transform pipeline preserves or intentionally strips them for SDR consistency.
+- **HDR gain maps:** Modern cameras embed gain-map auxiliary images inside JPEG/AVIF for HDR display. Verify whether your transform pipeline preserves ([`keepGainMap()`](https://sharp.pixelplumbing.com/api-output/#keepgainmap) in Sharp) or intentionally strips them for SDR consistency.
 - **Metadata overhead:** Camera EXIF + XMP + thumbnail previews can easily add `10–60 KB` (`ASSUMPTION:`)—larger than a compressed `20 KB` WebP thumbnail itself.
 
 ## Patterns from real systems
@@ -319,7 +319,7 @@ Raw studio and user-uploaded photos carry embedded baggage that breaks rendering
 | Omitted `sizes` with `w` descriptors | Spec defaults missing `sizes` to `100vw` | Mobile/grid downloads desktop-width assets | Require `sizes` (or `sizes="auto"` with `loading="lazy"`) in template lint |
 | Missing `width` / `height` | Zero height reserved before decode | High CLS; 0×0 lazy images can all count as in view and load at once | Enforce dimensions in CMS/PIM ingestion and component props |
 | `opacity: 0` hidden images | Browser still fetches off-screen/hidden slides | Wasted egress and contention on initial load | Use `loading="lazy"` with `display: none`, or defer DOM rendering until visible |
-| Lazy images missing in print | Some engines print before deferred images load (Chromium now force-loads them) | Blank boxes in printed pages/PDF | Force `loading = 'eager'` before print or generate server-side PDF |
+| Lazy images missing in print | Some engines print before deferred images load (Chromium and Firefox now force-load them) | Blank boxes in printed pages/PDF | Force `loading = 'eager'` before print or generate server-side PDF |
 | `Vary: Accept` cache fragmentation | Raw `Accept` header string enters CDN cache key | Low cache hit ratio, origin spikes | Normalize format key at edge or use explicit `<picture>` URLs |
 | Arbitrary resize-param DoS | Unbounded `w`, `h`, `q` bypass CDN cache | CPU exhaustion and runaway transform bills | Discrete width allowlist + HMAC URL signing + origin allowlist |
 | Broken `<picture>` source order | Fallback JPEG listed before AVIF/WebP | First match wins; modern browsers never fetch AVIF | Order `<source>` smallest format first (`avif → webp → jpeg`) |
@@ -331,7 +331,7 @@ Raw studio and user-uploaded photos carry embedded baggage that breaks rendering
 
 1. **Canary by route/percentage:** enable AVIF + new transform URLs behind a feature flag for 5% of PDP/PLP traffic while keeping legacy URLs live.
 2. **Pre-warm top SKUs (optional):** prime the hottest catalog entries (`ASSUMPTION:` top 10% of SKUs drive majority of impressions) before dropping the CDN flag during peak launches.
-3. **Go/no-go signals (canary gate):** LCP p75 improves or stays flat, CLS p75 `< 0.05`, transform `5xx` error rate `< 0.1%` (`ASSUMPTION:`, tighter than the steady-state `> 0.5%` paging alert), CDN cache hit ratio `> 95%` (`ASSUMPTION:`), and zero spike in decoded-image JS/render errors on low-end Android.
+3. **Go/no-go signals (canary gate):** LCP p75 improves or stays flat, CLS p75 `< 0.05`, transform `5xx`/`9422` error rate `< 0.1%` (`ASSUMPTION:`, tighter than the steady-state `> 0.5%` paging alert), CDN cache hit ratio `> 95%` (`ASSUMPTION:`), and zero spike in decoded-image JS/render errors on low-end Android.
 4. **Rollback trigger & procedure:** if error rate spikes, transform latency regresses, or cost alarm trips, flip the flag to serve WebP/JPEG URLs directly. Because URLs are versioned/content-hashed and originals stay untouched in object storage, rollback is **instant and fully reversible** with zero data loss.
 
 ### Day-2 instrumentation
@@ -378,7 +378,7 @@ Track CLS via `PerformanceObserver` (`type: 'layout-shift'`, filtering `!entry.h
 
 | Signal | Threshold (starting point, `ASSUMPTION:`) | Owner | Action |
 | :--- | :--- | :--- | :--- |
-| Transform `4xx`/`5xx` | `> 0.5%` for 5 min (steady-state page; canary gate is tighter at `< 0.1%`) | Edge / Platform | Check quota/allowlist; verify `onerror` fallback |
+| Transform `4xx`/`5xx`/Cloudflare `9422` | `> 0.5%` for 5 min (steady-state page; canary gate is tighter at `< 0.1%`) | Edge / Platform | Check quota/allowlist; verify `onerror` fallback |
 | Unique transforms/day spike | `> 2×` 7-day baseline | Edge / Security | Inspect query-param entropy; check HMAC enforcement |
 | CDN image cache hit ratio | `< 92%` | Platform | Audit `Vary` header normalization and cache-key drift |
 | PDP LCP p75 regression | `> +200 ms` vs prior week | Frontend / Web Perf | Check LCP URL attribution for accidental `loading="lazy"` or oversized hero |
@@ -426,11 +426,11 @@ Track CLS via `PerformanceObserver` (`type: 'layout-shift'`, filtering `!entry.h
 - [web.dev — Replace animated GIFs with video](https://web.dev/articles/replace-gifs-with-videos)
 - [W3C WAI — Images Decision Tree](https://www.w3.org/WAI/tutorials/images/decision-tree/)
 - [Google — WebP compression study](https://developers.google.com/speed/webp/docs/webp_study)
-- [Cloudflare Images — Transform via URL](https://developers.cloudflare.com/images/transform-images/transform-via-url/)
-- [AWS — Serverless Image Handler](https://aws.amazon.com/solutions/implementations/serverless-image-handler/)
-- [Sharp — Output options](https://sharp.pixelplumbing.com/api-output/)
+- [Cloudflare Images — Transform via URL (updated `2026-12-10`)](https://developers.cloudflare.com/images/transform-images/transform-via-url/)
+- [AWS — Dynamic Image Transformation for Amazon CloudFront (architecture overview)](https://docs.aws.amazon.com/solutions/latest/dynamic-image-transformation-for-amazon-cloudfront/architecture-overview.html)
+- [Sharp — Output options (v0.35.6, Nov 2026)](https://sharp.pixelplumbing.com/api-output/)
 - [Sharp — Constructor options (`limitInputPixels`, `autoOrient`)](https://sharp.pixelplumbing.com/api-constructor/)
-- [imgproxy — Signing a URL](https://docs.imgproxy.net/usage/signing_url/)
+- [imgproxy 4.0.x — Signing a URL](https://docs.imgproxy.net/usage/signing_url/)
 
 ### Browser support
 - [caniuse raw data — AVIF](https://raw.githubusercontent.com/Fyrd/caniuse/main/features-json/avif.json)
@@ -440,7 +440,7 @@ Track CLS via `PerformanceObserver` (`type: 'layout-shift'`, filtering `!entry.h
 - [caniuse raw data — Network Information API](https://raw.githubusercontent.com/Fyrd/caniuse/main/features-json/netinfo.json)
 
 ### Pricing
-- [Cloudflare Images — Pricing](https://developers.cloudflare.com/images/pricing/)
+- [Cloudflare Images — Pricing (updated `2026-12-08`)](https://developers.cloudflare.com/images/pricing/)
 - [AWS Lambda — Pricing](https://aws.amazon.com/lambda/pricing/)
 - [AWS CloudFront — Pricing](https://aws.amazon.com/cloudfront/pricing/)
 
