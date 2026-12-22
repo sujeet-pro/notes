@@ -8,7 +8,7 @@ tags: ["system-design", "interview-prep", "distributed-systems", architecture, m
 
 Music is a pleasant streaming problem in one way: the files are small. A three-minute track at 320 kbps is about 7 MB. The difficulty is in everything around those bytes.
 
-The scale is not small. Spotify reported [777 million monthly active users and 300 million Premium subscribers for Q2 2026](https://newsroom.spotify.com/2026-08-04/spotify-q2-2026-earnings/), on a catalogue of more than 100 million tracks plus podcasts and audiobooks.
+The scale is not small. Spotify reported [788 million monthly active users and 306 million Premium subscribers for Q3 2026](https://newsroom.spotify.com/2026-10-22/spotify-q3-2026-earnings/), on a catalogue of more than 100 million tracks plus podcasts and audiobooks.
 
 This note designs such a system. Where it says "Spotify does X", there is a source. Everything else is a design choice or an assumption, and should be read that way.
 
@@ -934,6 +934,10 @@ Discover Weekly has arrived [every Monday since 2015](https://newsroom.spotify.c
 
 Computing it in batch means the serving path on Monday is a key-value read, and a failed pipeline leaves last week's list in place.
 
+### Generative retrieval
+
+Spotify has since been moving parts of this pipeline to large language models. It [introduced LLM-based generative recommendations for podcasts in January 2026](https://engineering.atspotify.com/2026/10/advancing-generative-recommendation-inference-our-collaboration-with-nvidia-on-tensorrt-llm): the model generates *semantic IDs* with beam search, and those map back to catalogue items. Retrieval becomes token generation, which moves the cost from vector indexes to GPU inference.
+
 ## Offline mode
 
 ### Download flow
@@ -1304,7 +1308,8 @@ A Spotify-shaped design earns its complexity when audio is served to hundreds of
 - Event delivery: [the road to the cloud](https://engineering.atspotify.com/2016/02/spotifys-event-delivery-the-road-to-the-cloud-part-i) (2016) and [life in the cloud](https://engineering.atspotify.com/2019/11/spotifys-event-delivery-life-in-the-cloud) (2019)
 - [Personalization at Spotify using Cassandra](https://engineering.atspotify.com/2015/1/personalization-at-spotify-using-cassandra), 2015
 - [Introducing Voyager](https://engineering.atspotify.com/2023/10/introducing-voyager-spotifys-new-nearest-neighbor-search-library), 2023
+- [Generative recommendation inference](https://engineering.atspotify.com/2026/10/advancing-generative-recommendation-inference-our-collaboration-with-nvidia-on-tensorrt-llm), 2026
 - Incident reports: [March 2022](https://engineering.atspotify.com/2022/03/incident-report-spotify-outage-on-march-8) and [April 2025](https://engineering.atspotify.com/2025/5/incident-report-spotify-outage-on-april-16-2025)
 - Spotify support: [audio quality](https://support.spotify.com/us/article/audio-quality/), [offline listening](https://support.spotify.com/us/article/listen-offline/)
 - Spotify for Developers: [Connect basics](https://developer.spotify.com/documentation/commercial-hardware/implementation/guides/connect-basics), [ZeroConf API](https://developer.spotify.com/documentation/commercial-hardware/implementation/guides/zeroconf)
-- [Spotify Q2 2026 results](https://newsroom.spotify.com/2026-08-04/spotify-q2-2026-earnings/)
+- [Spotify Q3 2026 results](https://newsroom.spotify.com/2026-10-22/spotify-q3-2026-earnings/)
