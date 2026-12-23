@@ -6,7 +6,7 @@ tags: [foundations, databases, storage, "performance-engineering"]
 ---
 # Indexing and query optimization
 
-Every secondary index is a trade: extra write work, storage, WAL and maintenance in exchange for bounded read work. This note covers how B-tree indexes are laid out, how to order composite keys, what the planner does with them, how to read its plans, and how to add or remove indexes on a live system. Examples are PostgreSQL unless marked otherwise, with behaviour as of PostgreSQL 18.
+Every secondary index is a trade: extra write work, storage, WAL and maintenance in exchange for bounded read work. This note covers how B-tree indexes are laid out, how to order composite keys, what the planner does with them, how to read its plans, and how to add or remove indexes on a live system. Examples are PostgreSQL unless marked otherwise, with behaviour as of PostgreSQL 19.
 
 The short version:
 
@@ -153,7 +153,7 @@ PostgreSQL imposes **two structural rules and one runtime rule** for an **Index-
 2. **Column coverage:** every column referenced by the query (projection and predicates) must be present in the index keys or `INCLUDE` payload.
 3. **Visibility map (`_vm` fork) check:** PostgreSQL stores two bits per heap page in the relation's `_vm` fork—including `all-visible` ([visibility map](https://www.postgresql.org/docs/current/storage-vm.html)). Indexes do **not** have visibility maps. After finding an index entry, the executor checks the heap page's `all-visible` bit:
    - Bit **set**: return tuple directly from the index (zero heap fetch).
-   - Bit **cleared** (page recently inserted or updated and not yet vacuumed): fetch the heap page to verify MVCC visibility.
+   - Bit **cleared** (page recently inserted or updated and not yet vacuumed; from PostgreSQL 19, ordinary table scans can also set the bit): fetch the heap page to verify MVCC visibility.
 
 **Operational consequence:** on a read-mostly table, a covering index eliminates almost all heap I/O. On a churn-heavy table where `VACUUM` lags, `Heap Fetches` climbs and the covering index quietly behaves like a wider, non-deduplicated Index Scan.
 
@@ -215,7 +215,7 @@ PostgreSQL ships six built-in index access methods plus the `bloom` extension ([
 
 PostgreSQL evaluates candidate plans using dimensionless cost units—ratios matter more than absolute numbers ([query planning](https://www.postgresql.org/docs/current/runtime-config-query.html), [resource consumption](https://www.postgresql.org/docs/current/runtime-config-resource.html)):
 
-| Parameter | PG 18 default | Role in index/plan selection |
+| Parameter | PG 19 default | Role in index/plan selection |
 | :--- | :--- | :--- |
 | `seq_page_cost` | `1.0` | Baseline cost of one sequential `8 KB` page fetch |
 | `random_page_cost` | `4.0` | Cost of one non-sequential `8 KB` page fetch (reflects spinning-disk seek bias) |
@@ -226,7 +226,7 @@ PostgreSQL evaluates candidate plans using dimensionless cost units—ratios mat
 | `work_mem` | `4MB` | Base memory per sort or hash table node before spilling to temp disk |
 | `maintenance_work_mem` | `64MB` | Memory cap for `VACUUM`, `CREATE INDEX`, and FK validation |
 | `default_statistics_target` | `100` | Max MCV/histogram buckets per column; controls `ANALYZE` sample size |
-| `jit_above_cost` | `100000` | Query cost threshold activating LLVM JIT compilation (only when `jit = on`, the default) |
+| `jit_above_cost` | `100000` | Query cost threshold activating LLVM JIT compilation (only when `jit = on`; PG 19 ships with `jit = off`) |
 | `jit_inline_above_cost` | `500000` | Threshold for JIT function/operator inlining |
 | `jit_optimize_above_cost` | `500000` | Threshold for expensive JIT optimization |
 
@@ -253,7 +253,7 @@ PostgreSQL stores column stats in `pg_statistic` (exposed through `pg_stats`): `
 
 ### JIT planning-time spikes
 
-**PostgreSQL enables JIT by default.** With `jit = on`, a query whose estimated cost exceeds `jit_above_cost` (`100000`) has its expressions and tuple deforming compiled with LLVM ([JIT compilation](https://www.postgresql.org/docs/current/jit.html)). On short OLTP queries that misestimate high cost, JIT compile overhead can dominate total latency. Check `EXPLAIN ANALYZE` for a `JIT:` block and consider raising thresholds or setting `jit = off` for OLTP roles.
+**PostgreSQL 19 disables JIT by default** ([PG 19 Release Notes](https://www.postgresql.org/docs/19/release-19.html)); PostgreSQL 18 and earlier enable it by default. With `jit = on`, a query whose estimated cost exceeds `jit_above_cost` (`100000`) has its expressions and tuple deforming compiled with LLVM ([JIT compilation](https://www.postgresql.org/docs/current/jit.html)). On short OLTP queries that misestimate high cost, JIT compile overhead can dominate total latency. Check `EXPLAIN ANALYZE` for a `JIT:` block and consider raising thresholds or keeping `jit = off` for OLTP roles.
 
 ## Reading EXPLAIN (ANALYZE, BUFFERS)
 
@@ -404,7 +404,8 @@ FROM pgstatindex('idx_orders_tenant_status_created');
 Reclamation options:
 
 - **`REINDEX INDEX CONCURRENTLY idx_name;`** — rebuilds one index alongside the old one without blocking reads or writes, then swaps atomically ([`REINDEX`](https://www.postgresql.org/docs/current/sql-reindex.html)). Consumes extra CPU, I/O, and disk space during the build.
-- **`VACUUM FULL`** rewrites the table and its indexes but holds an `ACCESS EXCLUSIVE` lock for the whole run. The usual online alternative is the [`pg_repack`](https://github.com/reorg/pg_repack) extension.
+- **`VACUUM FULL`** rewrites the table and its indexes but holds an `ACCESS EXCLUSIVE` lock for the whole run. Before PostgreSQL 19, the usual online alternative was the [`pg_repack`](https://github.com/reorg/pg_repack) extension.
+- **`REPACK (CONCURRENTLY)` (PostgreSQL 19+):** PostgreSQL 19 added a built-in `REPACK` command to reclaim disk space and reorganize table contents online ([PG 19 Release Notes](https://www.postgresql.org/docs/19/release-19.html), [`REPACK`](https://www.postgresql.org/docs/current/sql-repack.html)). With `CONCURRENTLY`, reads and writes continue for most of the run, but the final file swap takes a brief `ACCESS EXCLUSIVE` lock, and you need free disk for a full copy of the table and its indexes.
 
 ## Non-blocking builds and pagination
 
@@ -547,7 +548,7 @@ ORDER BY pg_relation_size(s.indexrelid) DESC;
 
 PostgreSQL's visibility map (critical for Index-Only Scans) and dead-tuple cleanup depend on autovacuum ([vacuuming configuration](https://www.postgresql.org/docs/current/runtime-config-autovacuum.html)):
 
-| Parameter | PG 18 default | Operational note |
+| Parameter | PG 19 default | Operational note |
 | :--- | :--- | :--- |
 | `autovacuum_vacuum_scale_factor` | `0.2` (20%) | On multi-hundred-million-row tables, waiting for 20% creates massive churn before vacuum triggers |
 | `autovacuum_vacuum_threshold` | `50` tuples | Added to `scale_factor × reltuples` |
@@ -590,6 +591,7 @@ PostgreSQL's visibility map (critical for Index-Only Scans) and dead-tuple clean
 - [PostgreSQL: Database Page Layout](https://www.postgresql.org/docs/current/storage-page-layout.html)
 - [PostgreSQL: Heap-Only Tuples (HOT)](https://www.postgresql.org/docs/current/storage-hot.html)
 - [PostgreSQL: `pg_trgm`](https://www.postgresql.org/docs/current/pgtrgm.html)
+- [PostgreSQL 19 release notes](https://www.postgresql.org/docs/19/release-19.html)
 - [PostgreSQL 18 Release Notes (skip scan, `EXPLAIN ANALYZE` auto-`BUFFERS`, `uuidv7()`, `autovacuum_vacuum_max_threshold`)](https://www.postgresql.org/docs/18/release-18.html)
 - [PostgreSQL 10 Release Notes (WAL-logged Hash indexes)](https://www.postgresql.org/docs/release/10.0/)
 
@@ -610,6 +612,7 @@ PostgreSQL's visibility map (critical for Index-Only Scans) and dead-tuple clean
 - [PostgreSQL: `CREATE TABLE` (`fillfactor`)](https://www.postgresql.org/docs/current/sql-createtable.html)
 - [PostgreSQL: `CREATE INDEX` (`CONCURRENTLY`, `fillfactor`, `pages_per_range`)](https://www.postgresql.org/docs/current/sql-createindex.html)
 - [PostgreSQL: `REINDEX` (`CONCURRENTLY`, `_ccnew`)](https://www.postgresql.org/docs/current/sql-reindex.html)
+- [PostgreSQL: `REPACK`](https://www.postgresql.org/docs/current/sql-repack.html)
 - [PostgreSQL: Explicit Locking (`SHARE UPDATE EXCLUSIVE`)](https://www.postgresql.org/docs/current/explicit-locking.html)
 - [PostgreSQL: Vacuuming (autovacuum defaults)](https://www.postgresql.org/docs/current/runtime-config-autovacuum.html)
 - [PostgreSQL: The Cumulative Statistics System (`pg_stat_user_indexes`, `last_idx_scan`)](https://www.postgresql.org/docs/current/monitoring-stats.html)
