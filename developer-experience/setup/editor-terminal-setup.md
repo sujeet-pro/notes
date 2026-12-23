@@ -9,7 +9,7 @@ tags: ["developer-experience", setup]
 A keyboard-driven development environment for macOS that can be rebuilt from a repository instead of from memory. It is tuned for Apple Silicon and aims for a shell that starts in under 100ms.
 
 > [!NOTE]
-> This is an earlier iteration of my setup. [System Setup](./system-setup.md) is a newer version built on mise. What follows still works as a reference for the shell, Git and SSH choices.
+> This is an earlier iteration of my setup. [System Setup](./system-setup.md) is a newer version built on mise, and the [mac-setup](https://github.com/sujeet-pro/mac-setup) repository has since dropped Ansible. What follows still works as a reference for the shell, Git and SSH choices.
 
 Three principles shape it:
 
