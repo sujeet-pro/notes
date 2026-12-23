@@ -156,7 +156,8 @@ flowchart TB
 3. Defer the full sheet with `media="print"` swap pattern
 
 ```bash
-npm i -D critical
+# critical 9.x: viewport rendering needs Playwright (an optional peer dependency)
+npm i -D critical playwright && npx playwright install chromium
 npx critical index.html \
   --width 360 --height 640 \
   --inline > index.critical.html
