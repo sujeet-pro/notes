@@ -550,7 +550,7 @@ The counter variant blends the current and previous fixed window with a weighted
 
 ### Headers and the contract with the client
 
-[RFC 6585][rfc6585] defines the `429 Too Many Requests` status code, and the [`Retry-After`][rfc-retry-after] header tells the client how long to wait. The IETF [`draft-ietf-httpapi-ratelimit-headers`][rl-headers-draft] standardizes the header surface for advertising the current rate-limit state. The current draft (`-11`, May 2026) defines two structured fields, `RateLimit-Policy` (the quota policy) and `RateLimit` (what is left right now, with `r` for available quota and `t` for the effective window in seconds); older drafts shipped as separate `RateLimit-Limit`, `RateLimit-Remaining`, and `RateLimit-Reset` headers, which is what many existing APIs still emit.[^ratelimit-headers]
+[RFC 6585][rfc6585] defines the `429 Too Many Requests` status code, and the [`Retry-After`][rfc-retry-after] header tells the client how long to wait. The IETF [`draft-ietf-httpapi-ratelimit-headers`][rl-headers-draft] standardizes the header surface for advertising the current rate-limit state. The current draft (`-12`, November 2026) defines two structured fields, `RateLimit-Policy` (the quota policy) and `RateLimit` (what is left right now, with `a` for available quota and `w` for the effective window in seconds); older drafts shipped as separate `RateLimit-Limit`, `RateLimit-Remaining`, and `RateLimit-Reset` headers, which is what many existing APIs still emit.[^ratelimit-headers]
 
 ```http title="Rate-limit response (legacy split-header form)"
 HTTP/1.1 429 Too Many Requests
@@ -564,7 +564,7 @@ Content-Type: application/json
 ```http title="Rate-limit response (current draft, structured fields)"
 HTTP/1.1 429 Too Many Requests
 RateLimit-Policy: "default";q=100;w=60
-RateLimit: "default";r=0;t=30
+RateLimit: "default";a=0;w=30
 Retry-After: 30
 Content-Type: application/json
 ```
