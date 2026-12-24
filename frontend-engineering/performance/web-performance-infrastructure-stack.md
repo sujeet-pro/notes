@@ -192,7 +192,7 @@ sequenceDiagram
 
 *HTTP/2 (TCP) versus HTTP/3 (QUIC) under packet loss — independent QUIC streams keep /b and /c moving while /a is retransmitted.*
 
-**Adoption**. At the start of 2026 [W3Techs counted HTTP/3 on about 37% of all websites](https://w3techs.com/technologies/history_overview/site_element/all/q) (typically discovered through Alt-Svc or HTTPS records). Cloudflare Radar measures actual request-level use closer to **21%** ([Cloudflare 2025 Year in Review](https://blog.cloudflare.com/radar-2025-year-in-review/)) — the gap is bots and first-visit page loads that haven't yet discovered the protocol. Browser support is mature: Chrome 87+, Firefox 88+, Edge 87+ and Safari 16+ ([enabled for all Safari users since September 2024](https://caniuse.com/http3)).
+**Adoption**. At the turn of 2027 [W3Techs counts HTTP/3 on 42% of all websites](https://w3techs.com/technologies/details/ce-http3) (typically discovered through Alt-Svc or HTTPS records). Cloudflare Radar measures actual request-level use closer to **21%** ([Cloudflare 2025 Year in Review](https://blog.cloudflare.com/radar-2025-year-in-review/)) — the gap is bots and first-visit page loads that haven't yet discovered the protocol. Browser support is mature: Chrome 87+, Firefox 88+, Edge 87+ and Safari 16+ ([enabled for all Safari users since September 2024](https://caniuse.com/http3)).
 
 **Where HTTP/3 actually wins, and where it loses:**
 
@@ -253,7 +253,7 @@ The mechanism: TLS 1.2 negotiated cipher suites, exchanged certificates, and ran
 | Lever                  | Buys                                              | Costs                                                                | Adoption                           |
 | ---------------------- | ------------------------------------------------- | -------------------------------------------------------------------- | ---------------------------------- |
 | HTTPS DNS records       | Skip Alt-Svc upgrade; protocol hints in DNS       | Authoritative DNS must support; client implementations vary          | ~Cloudflare-default; rare elsewhere |
-| HTTP/3 (QUIC over UDP) | No TCP HOL blocking; 0-RTT; connection migration  | UDP often blocked/throttled; loss at very high bandwidth             | ~37% sites support / 21% requests    |
+| HTTP/3 (QUIC over UDP) | No TCP HOL blocking; 0-RTT; connection migration  | UDP often blocked/throttled; loss at very high bandwidth             | 42% sites support / 21% requests    |
 | TLS 1.3 1-RTT          | Half the TLS handshake time                       | Drops legacy ciphers; some old middleboxes break                     | About 75% of top-million sites      |
 | TLS 1.3 0-RTT          | Zero handshake on return visits                   | Replay-vulnerable; idempotent requests only                          | Selectively enabled                 |
 | Hybrid PQ (X25519MLKEM768) | Future-proofs against record-now-decrypt-later | About 1.2 KB more in `ClientHello`; no extra RTT                     | >50% of Cloudflare human traffic    |
@@ -529,7 +529,7 @@ The next compression lever is **shared dictionaries**: instead of compressing ea
 
 The wins are dramatic for **frequent small updates**: a delta between two builds of a large JS bundle compresses to a few percent of the full size. In the Chrome team's example, Angular 1.8.3 compressed against 1.7.9 came out just over 4 KiB, a compression ratio of nearly 98% ([Chrome for Developers: Shared dictionary compression](https://developer.chrome.com/blog/shared-dictionary-compression)).
 
-Browser support: Chrome 130+ and Edge 130+; not Firefox or Safari.
+Browser support: Chrome 130+, Edge 130+ and [Firefox 161+](https://developer.mozilla.org/en-US/docs/Mozilla/Firefox/Releases/161); not Safari.
 
 Cloudflare offers a [beta passthrough mode on all plans](https://developers.cloudflare.com/speed/optimization/content/shared-dictionaries/): the origin manages the dictionaries and the edge caches and serves the dictionary-encoded responses.
 
@@ -869,7 +869,7 @@ A bundle-size budget enforced in CI is the cheapest way to keep the JS work in [
 - [ ] Configure dynamic compression at Brotli 4-5 (or Zstandard 3-12 where supported).
 - [ ] Verify `Content-Encoding: br` (or `zstd`) in production responses.
 - [ ] Confirm Safari fallback to Brotli when serving Zstandard.
-- [ ] Evaluate Compression Dictionary Transport for large frequently-updated bundles (Chrome and Edge; not Firefox or Safari).
+- [ ] Evaluate Compression Dictionary Transport for large frequently-updated bundles (Chrome, Edge, Firefox 161+; not Safari).
 
 ### Origin infrastructure
 
