@@ -55,6 +55,8 @@ A CDN first has to get the client to a nearby Point of Presence (PoP), using DNS
 
 Amazon CloudFront is a well-known DNS-steered network; Cloudflare runs anycast.
 
+For a sense of scale, [CloudFront lists](https://aws.amazon.com/cloudfront/features/) more than 750 PoPs in over 100 cities across 50 countries, and [Cloudflare's network](https://www.cloudflare.com/network/) spans 348 cities.
+
 ### Inside the PoP
 
 Routing chooses the PoP. Inside it, stateless layer-4 load balancers hash each packet's addresses and ports so that a TCP or QUIC flow keeps reaching the same cache server without shared connection state. Google's [Maglev](https://www.usenix.org/conference/nsdi16/technical-sessions/presentation/eisenbud) uses a consistent-hashing lookup table, so removing a backend disturbs only a small share of flows. Cloudflare's [Unimog](https://blog.cloudflare.com/unimog-cloudflares-edge-load-balancer/) tackles the same problem at its edge.
