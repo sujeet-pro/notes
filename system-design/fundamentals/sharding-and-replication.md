@@ -64,10 +64,10 @@ One node (leader/primary) accepts all writes and appends them to a replication s
 
 | Mechanism | Unit replicated | Key capabilities and limits |
 | :--- | :--- | :--- |
-| **Physical streaming / log shipping** | Exact byte-for-byte disk blocks via `16 MB` WAL segments ([warm standby docs](https://www.postgresql.org/docs/current/warm-standby.html)) | Low overhead, exact replica for HA/failover and read scaling; same major version and platform required. |
-| **Logical replication** | Row-level changes via publication/subscription keyed by replication identity, usually PK ([logical replication docs](https://www.postgresql.org/docs/current/logical-replication.html)) | Replicates table subsets, crosses major versions and OS platforms, feeds CDC/analytics; initial table snapshot streams changes afterward. PG 17 added logical failover slot sync (`sync_replication_slots` and `failover` slot flag, [PG 17 release notes](https://www.postgresql.org/about/news/postgresql-17-released-2936/)). |
+| **Physical streaming / log shipping** | Exact byte-for-byte disk blocks via `16 MB` WAL segments ([PG 19 warm standby](https://www.postgresql.org/docs/current/warm-standby.html)) | Low overhead, exact replica for HA/failover and read scaling; same major version and platform required. |
+| **Logical replication** | Row-level changes via publication/subscription keyed by replication identity, usually PK ([PG 19 logical replication](https://www.postgresql.org/docs/current/logical-replication.html)) | Replicates table subsets, crosses major versions and OS platforms, feeds CDC/analytics; initial table snapshot streams changes afterward. PG 17 added logical failover slot sync (`sync_replication_slots` and `failover` slot flag, [PG 17 release notes](https://www.postgresql.org/about/news/postgresql-17-released-2936/)). |
 
-Set `wal_level` appropriately: `replica` (default) supports WAL archiving and physical standbys, `logical` adds decoding metadata for logical replication, and `minimal` disables archiving/replication.
+Set `wal_level` appropriately: `replica` (default) supports WAL archiving and physical standbys, `logical` adds decoding metadata for logical replication, and `minimal` disables archiving/replication. From PG 19, a server at `replica` also raises its `effective_wal_level` to `logical` automatically while a logical replication slot exists ([PG 19 WAL config](https://www.postgresql.org/docs/current/runtime-config-wal.html)).
 
 ### Replication timing: sync, semi-sync, and async
 
@@ -144,7 +144,7 @@ Whenever reads hit asynchronous followers, lag creates four distinct anomalies. 
 
 | Anomaly / guarantee | Failure seen by users | Practical fix |
 | :--- | :--- | :--- |
-| **Read-your-writes** | User updates profile, refreshes, sees old value from a lagging replica | Route author's own reads to primary for a short window, track commit LSN/timestamp and wait on replica, or read from primary on critical paths. |
+| **Read-your-writes** | User updates profile, refreshes, sees old value from a lagging replica | Route author's own reads to primary for a short window, track commit LSN/timestamp and wait on replica (PostgreSQL 19 supports `WAIT FOR LSN '0/306EE20'`, [PG 19 warm standby](https://www.postgresql.org/docs/current/warm-standby.html)), or read from primary on critical paths. |
 | **Monotonic reads** | First refresh hits replica A (fresh); second hits replica B (behind), so data appears to jump backward | Pin each session/user ID to one replica (sticky routing) or enforce client-tracked minimum LSN. |
 | **Consistent prefix reads** | Observer reads an answer before the question because two partitions replicated at different speeds | Co-locate causally linked rows on the same partition, or track causal version vectors / Lamport timestamps. |
 | **Bounded staleness** | Analytics or catalog cache lags minutes behind during bursts | Monitor lag per replica; remove replicas whose lag exceeds threshold `T` from the read pool. |
@@ -395,7 +395,7 @@ The alert thresholds are starting points to tune against your own baseline.
 ### Official documentation
 
 - [PostgreSQL WAL configuration (`runtime-config-wal.html`)](https://www.postgresql.org/docs/current/runtime-config-wal.html) — `wal_level` (`minimal`, `replica`, `logical`), `summarize_wal`.
-- [PostgreSQL warm standby (`warm-standby.html`)](https://www.postgresql.org/docs/current/warm-standby.html) — `16 MB` WAL segments, async log shipping.
+- [PostgreSQL warm standby (`warm-standby.html`)](https://www.postgresql.org/docs/current/warm-standby.html) — `16 MB` WAL segments, async log shipping, `WAIT FOR LSN`.
 - [PostgreSQL logical replication (`logical-replication.html`)](https://www.postgresql.org/docs/current/logical-replication.html) — publish/subscribe, replication identity, initial snapshot.
 - [PostgreSQL asynchronous commit (`wal-async-commit.html`)](https://www.postgresql.org/docs/current/wal-async-commit.html) — `synchronous_commit` semantics and `wal_writer_delay`.
 - [PostgreSQL replication settings (`runtime-config-replication.html`)](https://www.postgresql.org/docs/current/runtime-config-replication.html) — `synchronous_standby_names`, `sync_replication_slots`.
