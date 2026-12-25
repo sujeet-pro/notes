@@ -322,7 +322,7 @@ function Tooltip({ children, targetRect }: { children: React.ReactNode; targetRe
 ```tsx title="useLayoutEffect-ssr.tsx" collapse={1-3}
 // Option 1: Client-only rendering with Suspense
 ;<Suspense fallback={<Spinner />}>
-  {/* Client-only only if the component throws on the server */}
+  {/* Client-only if it calls use(browser()) from react-dom (19.3+), or throws on the server */}
   <TooltipComponent />
 </Suspense>
 
