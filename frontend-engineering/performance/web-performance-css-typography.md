@@ -77,10 +77,10 @@ flowchart TB
 
 **Font-induced CLS** occurs because fallback and custom fonts have different metrics. The fix is not avoiding `font-display: swap`; it's making the swap dimensionally identical through metric overrides (`size-adjust`, `ascent-override`).
 
-**Browser support context (as of February 2026)**:
+**Browser support context (as of January 2027)**:
 
 - `content-visibility: auto` is [Baseline Newly available since September 15, 2025](https://web.dev/blog/css-content-visibility-baseline) (Chrome 85+, Firefox 125+, Safari 26+).
-- Font metric overrides `ascent-override`, `descent-override`, and `line-gap-override` are missing from Safari, which supports only `size-adjust` (17+).
+- Font metric overrides `ascent-override`, `descent-override`, and `line-gap-override` reached Safari in [27.3 (December 14, 2026)](https://webkit.org/blog/18661/webkit-features-for-safari-27-3/), so all current engines now support them. Safari 17–27.2 supports only `size-adjust`.
 - The CSS Paint API (Houdini) remains experimental — [neither Firefox nor Safari ship native support](https://caniuse.com/css-paint-api).
 
 ## Part 1: CSS Delivery Optimization
@@ -648,18 +648,18 @@ Use CSS descriptors to force fallback fonts to match custom font dimensions:
 - **descent-override**: Space below baseline
 - **line-gap-override**: Extra space between lines
 
-**Browser support** — per [MDN compatibility data](https://developer.mozilla.org/en-US/docs/Web/CSS/@font-face/ascent-override#browser_compatibility) as of February 2026:
+**Browser support** — per [MDN compatibility data](https://developer.mozilla.org/en-US/docs/Web/CSS/@font-face/ascent-override#browser_compatibility) as of January 2027:
 
 | Property            | Chrome | Firefox | Safari |
 | ------------------- | ------ | ------- | ------ |
 | `size-adjust`       | 92+    | 92+     | 17+    |
-| `ascent-override`   | 87+    | 89+     | No     |
-| `descent-override`  | 87+    | 89+     | No     |
-| `line-gap-override` | 87+    | 89+     | No     |
+| `ascent-override`   | 87+    | 89+     | 27.3+  |
+| `descent-override`  | 87+    | 89+     | 27.3+  |
+| `line-gap-override` | 87+    | 89+     | 27.3+  |
 
-**Safari**: it supports only `size-adjust`. Applying that alone, without the matching ascent and descent corrections, can scale text into a different vertical box than the web font expects, sometimes increasing layout shift instead of reducing it. The pragmatic workaround is to scope the full override block to engines that support it.
+**Older Safari (17–27.2)**: these versions support only `size-adjust`. Applying it alone — without the matching ascent/descent corrections — can scale text into a different vertical box than the web font expects, sometimes increasing layout shift instead of reducing it. The pragmatic workaround is to scope the full override block to engines that support it.
 
-**Workaround for Safari**: CSS `@supports` cannot test this, because `ascent-override` is an `@font-face` descriptor rather than a property (`@supports (ascent-override: 1%)` is false even in Chrome). Detect support in script instead and drop the adjusted fallback where it is missing:
+**Workaround for older Safari**: CSS `@supports` cannot test this, because `ascent-override` is an `@font-face` descriptor rather than a property (`@supports (ascent-override: 1%)` is false even in Chrome). Detect support in script instead and drop the adjusted fallback where it is missing:
 
 ```javascript title="font-override-detect.js"
 if (!("ascentOverride" in FontFace.prototype)) {
