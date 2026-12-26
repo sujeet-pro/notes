@@ -308,7 +308,7 @@ Once SSR is on the hot path, the cache strategy stops being "set a TTL and pray"
 | Fastly                  | `Surrogate-Key`       | Single-key purge + Batch API             | Keys ≤ 1 KB each, header ≤ 16 KB total. Soft purge marks entries stale and serves SWR while the origin re-renders[^fastly-sk].                     |
 | Cloudflare              | `Cache-Tag`           | Purge by Tag (was Enterprise, now broad) | Header stripped before reaching the user. Purge fan-out is sub-second across the edge[^cf-tag].                                                    |
 | Vercel (Next.js)        | `next.tags` on fetch  | `revalidateTag('product:123', 'max')`    | Tags propagate through the Data Cache and ISR. Works the same in App Router (`fetch(..., { next: { tags } })`) and on Vercel's edge network[^next-revalidate]. |
-| Shopify Hydrogen (Oxygen) | Cache-Control + SWR | `CacheShort` / `CacheLong` / `CacheCustom` | Built on top of `stale-while-revalidate`; sub-request caching inside loaders is the primary lever[^hydrogen-cache].                                |
+| Shopify Hydrogen ≤ 2026-04 (Oxygen) | Cache-Control + SWR | `CacheShort` / `CacheLong` / `CacheCustom` | Built on top of `stale-while-revalidate`; sub-request caching inside loaders is the primary lever[^hydrogen-cache].                                |
 
 The taxonomy matters more than the mechanism. A pragmatic e-commerce starter set:
 
@@ -354,7 +354,7 @@ sequenceDiagram
 
 [^cf-tag]: [Purge cache — Cloudflare Cache docs](https://developers.cloudflare.com/cache/how-to/purge-cache/) and [Instant Purge for all](https://blog.cloudflare.com/instant-purge-for-all/) for the rollout from Enterprise-only to all plans.
 
-[^hydrogen-cache]: [Caching Shopify API data with Hydrogen and Oxygen](https://shopify.dev/docs/storefronts/headless/hydrogen/caching). `CacheShort` is `max-age=1, stale-while-revalidate=9`; `CacheLong` is `max-age=3600, stale-while-revalidate=82800`. Sub-requests get a default caching strategy that you can override per query inside loaders.
+[^hydrogen-cache]: [Caching Shopify API data with Hydrogen and Oxygen](https://shopify.dev/docs/storefronts/headless/legacy/hydrogen/caching) (legacy Hydrogen, 2026-04 and earlier; 2026-10 and later is a [framework-agnostic toolkit](https://shopify.dev/docs/storefronts/hydrogen)). `CacheShort` is `max-age=1, stale-while-revalidate=9`; `CacheLong` is `max-age=3600, stale-while-revalidate=82800`. Sub-requests get a default caching strategy that you can override per query inside loaders.
 
 > [!IMPORTANT]
 > Use **soft purge** (mark stale, serve SWR, revalidate in the background) by default. Hard purge causes a thundering-herd cache miss on every purged URL the next second — a real outage shape during high-frequency price updates. Hard purge is for compliance takedowns, not for catalog edits.
@@ -550,6 +550,6 @@ The webhook is twenty lines of code. The org change is teaching site-ops to thin
 - [Fastly — Purging with surrogate keys](https://www.fastly.com/documentation/guides/full-site-delivery/purging/purging-with-surrogate-keys/)
 - [Cloudflare — Purge cache (Cache-Tag)](https://developers.cloudflare.com/cache/how-to/purge-cache/)
 - [Cloudflare — Instant Purge for all](https://blog.cloudflare.com/instant-purge-for-all/)
-- [Shopify — Caching Shopify API data with Hydrogen and Oxygen](https://shopify.dev/docs/storefronts/headless/hydrogen/caching)
+- [Shopify — Caching Shopify API data with Hydrogen and Oxygen (legacy)](https://shopify.dev/docs/storefronts/headless/legacy/hydrogen/caching)
 - [Vercel — Optimizing web experiences with Edge Middleware](https://vercel.com/resources/edge-middleware-experiments-personalization-performance)
 - [Cloudflare — Location-based personalization with Workers](https://blog.cloudflare.com/location-based-personalization-using-workers/)
