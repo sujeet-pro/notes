@@ -240,7 +240,7 @@ Recent versions of `dig` and `kdig` print EDE codes inline; expose them in your 
 
 DNSSEC adoption splits sharply between *validation* (resolvers checking signatures) and *signing* (zones publishing them).
 
-[APNIC Labs measurements](https://stats.labs.apnic.net/dnssec) put about 34% of measured users behind a validating resolver in March 2026, with Europe well above that.
+[APNIC Labs measurements](https://stats.labs.apnic.net/dnssec) put about 41% of measured users behind a validating resolver in December 2026, with Europe at about 45%.
 
 Zone signing trails badly. In 2023, [APNIC reported](https://blog.apnic.net/2023/09/18/measuring-the-use-of-dnssec/) about 4.3% of `.com` and 5.3% of `.net` second-level domains as signed. Some country-code TLDs do far better, and `.nl` registry SIDN argues that [adoption depends heavily on incentives and active promotion](https://www.sidn.nl/en/news-and-blogs/dnssec-adoption-heavily-dependent-on-incentives-and-active-promotion). That fits the economics: the zone owner carries the key management and the risk of an outage, while the benefit is invisible to users.
 
