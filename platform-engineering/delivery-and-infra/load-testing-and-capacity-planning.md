@@ -92,7 +92,7 @@ If you are forced to measure a closed-loop source, apply **HdrHistogram’s** co
 
 ## Grafana k6: architecture, executors, and CI gating
 
-Examples here use Grafana k6, on its v2 line: [`v2.0.0`](https://grafana.com/docs/k6/latest/release-notes/v2.0.0/) was released in May 2026.
+Examples here use Grafana k6, on its v2 line: [`v2.0.0`](https://grafana.com/docs/k6/latest/release-notes/v2.0.0/) was released in May 2026 and [`v2.4.0`](https://github.com/grafana/k6/releases/tag/v2.4.0) in November 2026.
 
 ### Execution architecture
 
@@ -182,7 +182,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: grafana/setup-k6-action@v1
         with:
-          k6-version: "2.0.0" # No "v" prefix: the action adds it. Pin to avoid surprise breaking changes
+          k6-version: "2.3.0" # No "v" prefix: the action adds it. Pin to avoid surprise breaking changes
       - uses: grafana/run-k6-action@v1
         with:
           path: tests/perf/smoke.js
@@ -201,7 +201,7 @@ For loads exceeding one generator or needing clean multi-zone egress, fan out vi
 - **k6 Operator** (`TestRun` CRD, `parallelism: N`) on Kubernetes.
 - **Grafana Cloud k6** (`k6 cloud run`).
 
-Common outputs (`--out`): `experimental-prometheus-rw` (Prometheus remote write), `opentelemetry`, `influxdb=...`, `json=...`, `csv=...` and `cloud`. For OTel dashboards: v2.0.0 removed `K6_OTEL_SINGLE_COUNTER_FOR_RATE`, and rate metrics always export as one counter with `condition=zero|nonzero`. The bundled `statsd` output was removed in `v0.55.0` (the separate `datadog` output had already been deprecated in `v0.32.0`).
+Common outputs (`--out`): `experimental-prometheus-rw` (supports `K6_PROMETHEUS_RW_LABELS` in [`v2.3.0+`](https://github.com/grafana/k6/releases/tag/v2.3.0)), `opentelemetry`, `influxdb=...`, `json=...`, `csv=...` and `cloud`. For OTel dashboards: v2.0.0 removed `K6_OTEL_SINGLE_COUNTER_FOR_RATE`, and rate metrics always export as one counter with `condition=zero|nonzero`. The bundled `statsd` output was removed in `v0.55.0` (the separate `datadog` output had already been deprecated in `v0.32.0`). [`v2.4.0`](https://github.com/grafana/k6/releases/tag/v2.4.0) deprecates the built-in `influxdb` and `experimental-prometheus-rw` outputs, which are planned for removal in k6 v3.
 
 | Tool | Runtime / concurrency | Script format | Strongest fit |
 | :--- | :--- | :--- | :--- |
@@ -419,7 +419,7 @@ Keep every report on one repeatable six-item structure:
 - [Thresholds](https://grafana.com/docs/k6/latest/using-k6/thresholds/) · [Handle the k6 exit code (CI/CD learning path)](https://grafana.com/docs/learning-paths/automate-k6-cicd/handle-exit-code/)
 - [Load test types](https://grafana.com/docs/k6/latest/testing-guides/test-types/) · [Running large tests](https://grafana.com/docs/k6/latest/testing-guides/running-large-tests/)
 - [Built-in metrics reference](https://grafana.com/docs/k6/latest/using-k6/metrics/reference/)
-- [Migrate to k6 v2](https://grafana.com/docs/k6/latest/get-started/migrating-to-v2/) · [Release notes v2.0.0](https://grafana.com/docs/k6/latest/release-notes/v2.0.0/)
+- [Migrate to k6 v2](https://grafana.com/docs/k6/latest/get-started/migrating-to-v2/) · [Release notes v2.0.0](https://grafana.com/docs/k6/latest/release-notes/v2.0.0/) · [`v2.4.0` release](https://github.com/grafana/k6/releases/tag/v2.4.0)
 
 ### SRE, observability, and architecture guidance
 - Google SRE Book — [Production Environment (`N+2`)](https://sre.google/sre-book/production-environment/) · [Embracing Risk](https://sre.google/sre-book/embracing-risk/)
