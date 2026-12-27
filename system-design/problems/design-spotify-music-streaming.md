@@ -566,6 +566,8 @@ Starting limits for this design, per user and app over a sliding 30 seconds:
 
 Spotify's public [Web API](https://developer.spotify.com/documentation/web-api) is a third-party integration surface and has narrowed considerably. In [November 2024](https://developer.spotify.com/blog/2024-11-27-changes-to-the-web-api), new use cases lost access to related artists, recommendations, audio features and audio analysis, among others; Spotify's stated reason was a more secure platform. In [February 2026](https://developer.spotify.com/blog/2026-02-06-update-on-developer-access-and-platform-security), Development Mode gained a Premium requirement, a five-user cap and a smaller endpoint set (with the endpoint cuts postponed for existing apps). Rate limits exist, but Spotify does not publish per-endpoint numbers, so clients should honour `429` and `Retry-After`.
 
+In [December 2026](https://developer.spotify.com/blog/2026-12-08-updates-to-spotify-for-developers), Development Mode was renamed to the Personal tier, alongside new Business and Partner tiers, and some removed endpoints came back.
+
 ## Data model
 
 | Data | Store in this design | Why |
@@ -1286,6 +1288,12 @@ Spotify changed the order of its custom Envoy filters and, judging the change lo
 
 There is no such thing as a low-risk change that ships everywhere simultaneously.
 
+### 29 September 2026: autoscaling
+
+Two independently tested changes to the deployment system conflicted, and Argo CD began [resetting replica counts to their configured minimum on every sync](https://engineering.atspotify.com/2026/11/september-29-outage-incident-report-what-we-learnt), overriding the autoscaler. A service critical to keeping users logged in was among those scaled down. Apps then needed new access tokens all at once, and at the start of recovery the login system was handling 200 times its normal traffic. Errors began at 13:45 UTC; all-clear came at 19:34.
+
+Check what your minimum replica count would do if it suddenly became your replica count.
+
 ## Decisions worth remembering
 
 | Decision | Gain | Cost |
@@ -1310,6 +1318,8 @@ A Spotify-shaped design earns its complexity when audio is served to hundreds of
 - [Introducing Voyager](https://engineering.atspotify.com/2023/10/introducing-voyager-spotifys-new-nearest-neighbor-search-library), 2023
 - [Generative recommendation inference](https://engineering.atspotify.com/2026/10/advancing-generative-recommendation-inference-our-collaboration-with-nvidia-on-tensorrt-llm), 2026
 - Incident reports: [March 2022](https://engineering.atspotify.com/2022/03/incident-report-spotify-outage-on-march-8) and [April 2025](https://engineering.atspotify.com/2025/5/incident-report-spotify-outage-on-april-16-2025)
+- [September 2026 incident report](https://engineering.atspotify.com/2026/11/september-29-outage-incident-report-what-we-learnt)
 - Spotify support: [audio quality](https://support.spotify.com/us/article/audio-quality/), [offline listening](https://support.spotify.com/us/article/listen-offline/)
 - Spotify for Developers: [Connect basics](https://developer.spotify.com/documentation/commercial-hardware/implementation/guides/connect-basics), [ZeroConf API](https://developer.spotify.com/documentation/commercial-hardware/implementation/guides/zeroconf)
+- [Developer tier changes](https://developer.spotify.com/blog/2026-12-08-updates-to-spotify-for-developers), December 2026
 - [Spotify Q3 2026 results](https://newsroom.spotify.com/2026-10-22/spotify-q3-2026-earnings/)
