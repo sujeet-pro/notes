@@ -515,7 +515,7 @@ ZRANGE drivers:h3:89283082803ffff 1705328970 +inf BYSCORE
 ZREMRANGEBYSCORE drivers:h3:89283082803ffff -inf (1705328970
 ```
 
-The 30-second presence rule needs both halves. `EXPIRE` removes the driver's hash on its own, but a sorted set member has no TTL of its own: expiring the key drops the whole cell, which stays alive as long as anyone in it keeps pinging. So readers filter by score and stale members get trimmed. Hash fields can expire individually [since Redis 7.4](https://redis.io/docs/latest/commands/hexpire/), but sorted set members cannot.
+The 30-second presence rule needs both halves. `EXPIRE` removes the driver's hash on its own, but a sorted set member has no TTL of its own: expiring the key drops the whole cell, which stays alive as long as anyone in it keeps pinging. So readers filter by score and stale members get trimmed. Hash fields can expire individually [since Redis 7.4](https://redis.io/docs/latest/commands/hexpire/). Plain set members can too [since Redis 8.12](https://redis.io/docs/latest/commands/sexpire/), but sorted sets still cannot.
 
 Because only available drivers are in the index, no separate status filter is needed at read time. Each ping costs three to five commands, so the location path is a few million Redis operations a second at the design ceiling.
 
