@@ -274,7 +274,7 @@ const gridOptions = {
 | Testing            | Low — well-documented behavior        |
 
 > [!NOTE]
-> Bundle size is the price of "everything in the box". Registering `AllCommunityModule` or `AllEnterpriseModule` adds several hundred KB minified + gzipped (see also [Bundlephobia](https://bundlephobia.com/package/ag-grid-community) and [AG Grid bundle-size guidance](https://www.ag-grid.com/blog/minimising-bundle-size/)). Registering only the modules you use is how you keep the production bundle under control.
+> Bundle size is the price of "everything in the box". In AG Grid 37, registering `AllCommunityModule` costs about 385 KB minified + gzipped and `AllEnterpriseModule` about 840 KB (esbuild, React excluded; see also [Bundlephobia](https://bundlephobia.com/package/ag-grid-community) and [AG Grid bundle-size guidance](https://www.ag-grid.com/blog/minimising-bundle-size/)). Registering only the modules you use is how you keep the production bundle under control.
 
 **Trade-offs:**
 
@@ -405,7 +405,7 @@ const dataGridProps = {
 
 | Factor             | Headless (TanStack)       | Full-Featured (AG Grid)   | Canvas-Based   | React-Integrated (MUI X)            |
 | ------------------ | ------------------------- | ------------------------- | -------------- | ----------------------------------- |
-| Bundle size        | ~12-29 KB gz by features  | Several hundred KB gz with all modules | Custom | ~140 KB gz, excluding Material UI core and Emotion |
+| Bundle size        | ~12-29 KB gz by features  | ~385 KB gz all community; ~840 KB all enterprise | Custom | ~140 KB gz, excluding Material UI core and Emotion |
 | Max rows (client)  | Depends on virtualization | 100K+ (client-side model) | Limited by memory | Paginated ≤100/page (MIT); virtual scroll in Pro |
 | Rendering control  | Full                      | Limited                   | Full           | Limited                             |
 | Virtualization     | DIY                       | Built in                  | Native         | Built in                            |
