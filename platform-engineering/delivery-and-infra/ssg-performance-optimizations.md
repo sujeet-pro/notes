@@ -49,12 +49,12 @@ Three architectural decisions compound to determine an SSG site's TTFB, blast ra
 
 1. **Where the work happens.** Build-time rendering moves database queries, template expansion, and asset minification out of the request path. Origin servers shrink to file delivery and the CDN does the rest.
 2. **How releases are structured.** Versioned, immutable build prefixes in S3 make rollback a configuration change instead of a redeploy. Object-level S3 Versioning is the wrong tool for application rollback.
-3. **Where logic lives at the edge.** [CloudFront Functions](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/edge-functions-choosing.html) at $0.10 per 1M handle viewer-side rewrites; [Lambda@Edge](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/lambda-at-the-edge.html) at $0.60 per 1M handles anything that needs network access or the request body. Picking the wrong one wastes money or boxes you out of capabilities you'll need.
+3. **Where logic lives at the edge.** [CloudFront Functions](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/edge-functions-choosing.html) at $0.10 per 1M handle viewer-side rewrites; [Lambda@Edge](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/lambda-at-the-edge.html) at $0.60 per 1M handles anything that needs general network access or the request body. Picking the wrong one wastes money or boxes you out of capabilities you'll need.
 
 | Decision                        | Optimizes for                                  | You give up                                                                                |
 | ------------------------------- | ---------------------------------------------- | ------------------------------------------------------------------------------------------ |
 | Pre-compress at build (Brotli Q11) | Roughly 15–20% smaller bytes than Gzip -9 for text assets[^brotli] | Build CPU (seconds per file at Q11) and content-negotiation complexity                     |
-| Lambda@Edge over CloudFront Functions | Network access, request-body access,    longer compute (up to 30 s) | 6× per-invocation cost and a `us-east-1`-only deployment surface[^lambda-edge-restrict]   |
+| Lambda@Edge over CloudFront Functions | General network access, request-body access, longer compute (up to 30 s) | 6× per-invocation cost and a `us-east-1`-only deployment surface[^lambda-edge-restrict]   |
 | Versioned-prefix atomic deploys | Instant rollback, no partial state             | Storage for retained versions and a tiny CloudFront config-change loop                     |
 | CloudFront Continuous Deployment | Native blue/green and canary, observable in CloudWatch | Single-distribution constraint and limited traffic-split granularity[^cd]                  |
 | Origin Shield                   | Higher cache hit ratio, request collapsing     | Per-request surcharge and a second hop on cache misses                                     |
@@ -167,12 +167,12 @@ The two AWS edge compute primitives look interchangeable on a slide. They are no
 | Memory                 | 2 MB                               | 128 MB viewer / 128 MB – 10,240 MB origin[^lambda-edge-quotas] |
 | Code package           | 10 KB                              | 50 MB compressed (viewer and origin)[^lambda-edge-quotas] |
 | Languages              | JavaScript (`cloudfront-js-2.0`: ES 5.1 + selected ES6–ES12; `1.0`: ES 5.1)[^cff-runtime] | Node.js, Python                                |
-| Network access         | No                                 | Yes, any destination |
+| Network access         | One call per invocation, to an origin on the same distribution (Nov 2026)[^cff-network] | Yes, any destination |
 | Body access            | No request body                    | Request body; can replace, but not read, the origin response body |
 | Pricing                | $0.10 / 1M invocations             | $0.60 / 1M + $0.00005001 / GB-second           |
 | Free tier              | 2M invocations/month               | None                                           |
 
-A 6× cost gap may be invisible at 10M req/month ($1 vs $6 plus duration) but it shows up at 10B. More importantly, the capability split is asymmetric: anything that needs a network call (a DynamoDB read, say) or the request body forces Lambda@Edge. Neither option can read the response body returned by the origin.
+A 6× cost gap may be invisible at 10M req/month ($1 vs $6 plus duration) but it shows up at 10B. More importantly, the capability split is asymmetric: anything that needs more than one network call, a destination that is not an origin on the distribution (a DynamoDB read through the SDK), or the request body forces Lambda@Edge. Neither option can read the response body returned by the origin.
 
 ```mermaid
 %% Diagram: CloudFront Functions vs Lambda@Edge decision tree
@@ -180,7 +180,7 @@ A 6× cost gap may be invisible at 10M req/month ($1 vs $6 plus duration) but it
 %%{init: {'htmlLabels': false, 'flowchart': {'htmlLabels': false}}}%%
 flowchart TB
     entry(["Edge logic"])
-    q1{"Network\naccess?"}
+    q1{"General network\naccess?"}
     q2{"Body access?"}
     q3{"> 1 ms or\nnon-JS?"}
     cff["CloudFront Functions\n0.10 USD/1M\nsub-ms, JS, every POP"]
@@ -195,7 +195,7 @@ flowchart TB
     q3 -- no --> cff
 ```
 
-*If the logic needs network access, body access, or non-JS runtimes, you need Lambda@Edge. Otherwise CloudFront Functions wins on cost, latency, and footprint.*
+*If the logic needs general network access, body access, or non-JS runtimes, you need Lambda@Edge. Otherwise CloudFront Functions wins on cost, latency, and footprint.*
 
 ### Operational footguns
 
@@ -206,7 +206,7 @@ Other watchouts:
 
 - **CloudWatch logs land in the executing region**, not in `us-east-1`. Centralize log aggregation up front or you'll hunt for logs Region by Region during incident triage.
 - **Cold starts are real** for Lambda@Edge but bounded — replicas warm quickly under steady traffic. Build the cold-start latency into your p99 budget, not just p50.
-- **CloudFront Functions runs a restricted JavaScript runtime.** `cloudfront-js-2.0` adds `let`, `const`, arrow functions, template literals, `async`/`await` (inside `async` functions), `Object.assign`, `globalThis`, `atob`/`btoa`, and the `Buffer` module on top of ES 5.1; `cloudfront-js-1.0` is ES 5.1 plus a small ES6–ES9 sliver (including template literals and arrow functions) and lacks `let`/`const`, `async`/`await`, `atob`/`btoa`, and `Buffer`. Pin the runtime in your function metadata and lint against the documented feature list — there is no network access, file system, or `setTimeout`/`setInterval` in either version[^cff-runtime].
+- **CloudFront Functions runs a restricted JavaScript runtime.** `cloudfront-js-2.0` adds `let`, `const`, arrow functions, template literals, `async`/`await` (inside `async` functions), `Object.assign`, `globalThis`, `atob`/`btoa`, and the `Buffer` module on top of ES 5.1; `cloudfront-js-1.0` is ES 5.1 plus a small ES6–ES9 sliver (including template literals and arrow functions) and lacks `let`/`const`, `async`/`await`, `atob`/`btoa`, and `Buffer`. Pin the runtime in your function metadata and lint against the documented feature list — there is no file system and no `setTimeout`/`setInterval` in either version, and network access is limited to the 2.0 `cf.fetch()`/`cf.beacon()` helpers[^cff-runtime][^cff-network].
 
 ### Build-version routing example
 
@@ -279,7 +279,7 @@ CloudFront will compress on the fly. The catch list is long enough that pre-comp
 - **Best effort under load:** CloudFront documents that it may skip compression when stressed.
 - **No retroactive compression:** objects already in the cache are not compressed when you flip the toggle. You must invalidate them.
 
-Brotli vs Gzip in real numbers: in Cloudflare's published example, Brotli 11 produced a file **19% smaller** than Gzip -9[^brotli]. Expect roughly 15–20% on JS, HTML, and CSS, varying with content, with comparable decompression speed[^brotli-cf]. All current major browsers accept `br`[^brotli-caniuse], and older clients fall back to gzip.
+Brotli vs Gzip in real numbers: in Cloudflare's published example, Brotli 11 produced a file **19% smaller** than Gzip -9[^brotli]. Expect roughly 15–20% on JS, HTML, and CSS, varying with content, with comparable decompression speed[^brotli-cf]. About 97% of browsers accept `br`[^brotli-caniuse], and the long tail still falls back to gzip.
 
 Do not expect a multiple: text-heavy bundles shrink several-fold under either codec, and moving from Gzip -9 to Brotli Q11 adds the last 15–20%. On a page with 500 KB of gzipped text that is about 75–100 KB less on the wire per cold load.
 
@@ -381,7 +381,7 @@ Don't use it for:
 
 - Permanent multi-distribution traffic split (it's designed for promotion, not steady-state routing).
 - Geographic or per-user routing — those still belong in edge functions or in DNS-level routing (Route 53 weighted records, Global Accelerator).
-- Distributions with HTTP/3 enabled, which continuous deployment does not support.
+- Distributions with HTTP/3 enabled, which continuous deployment does not support. Functions that make `cf.fetch()` calls are not supported either.
 
 CloudFront can also send all traffic to the primary during service-wide peak hours[^cd-quotas].
 
@@ -677,11 +677,12 @@ Decisions worth making once and revisiting only on signal:
 [^cf-features]: [AWS — Amazon CloudFront features](https://aws.amazon.com/cloudfront/features/). The global footprint of POPs and regional edge caches.
 [^brotli-https]: [AWS docs — Serve compressed files](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/ServingCompressedFiles.html). Browsers send `Accept-Encoding: br` only over HTTPS; HTTP/1.0 disables compression entirely; only 200/403/404 responses are eligible.
 [^brotli-cf]: [Cloudflare — Results of experimenting with Brotli for dynamic web content](https://blog.cloudflare.com/results-experimenting-brotli/) (2015): max-level Brotli output averaged about 1.19× smaller than max-level zlib (1.38× for files under 1 KB).
-[^brotli-caniuse]: [Can I use — Brotli Accept-Encoding/Content-Encoding](https://caniuse.com/brotli) tracks browser support.
+[^brotli-caniuse]: [Can I use — Brotli Accept-Encoding/Content-Encoding](https://caniuse.com/brotli) reports ≈97% global support as of November 2026.
 [^layout-shift-sources]: [web.dev — Debug layout shifts](https://web.dev/articles/debug-layout-shifts) explicitly documents the five-element cap and the ranking by impact area; the underlying interface is described in [MDN — `LayoutShiftAttribution`](https://developer.mozilla.org/en-US/docs/Web/API/LayoutShiftAttribution).
 [^s3-rules]: [AWS docs — Configuring a webpage redirect](https://docs.aws.amazon.com/AmazonS3/latest/userguide/how-to-page-redirect.html). 50 routing rules per bucket; beyond that you need per-object `x-amz-website-redirect-location` metadata.
 [^oac-website]: [Stack Overflow — Missing functionality of AWS OAC when hosting a static website from S3](https://stackoverflow.com/questions/76068611/missing-functionality-of-aws-oac-when-hosting-a-static-web-site-from-s3) cross-references the AWS docs on OAC and confirms loss of S3 website features (default index resolution, routing rules) when switching from the website endpoint to the REST endpoint with OAC.
 [^header-caching]: [AWS docs — Cache content based on request headers](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/header-caching.html). Use `CloudFront-Is-*-Viewer` headers in the cache policy; never the raw `User-Agent` (it shreds the hit ratio).
-[^cff-runtime]: [AWS docs — JavaScript runtime 2.0 features for CloudFront Functions](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/functions-javascript-runtime-20.html) and [JavaScript runtime 1.0 features](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/functions-javascript-runtime-10.html). The `cloudfront-js-2.0` runtime is ES 5.1-compliant with selected ES6–ES12 features (notably `let`/`const`, arrow functions, template literals, `async`/`await`, `Object.assign`, numeric separators, `Buffer`); the `1.0` runtime is ES 5.1 with only a narrow ES6–ES9 sliver. Neither runtime exposes the file system, environment variables, or `setTimeout`/`setInterval`, and there is no network access.
+[^cff-runtime]: [AWS docs — JavaScript runtime 2.0 features for CloudFront Functions](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/functions-javascript-runtime-20.html) and [JavaScript runtime 1.0 features](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/functions-javascript-runtime-10.html). The `cloudfront-js-2.0` runtime is ES 5.1-compliant with selected ES6–ES12 features (notably `let`/`const`, arrow functions, template literals, `async`/`await`, `Object.assign`, numeric separators, `Buffer`); the `1.0` runtime is ES 5.1 with only a narrow ES6–ES9 sliver. Neither runtime exposes the file system, environment variables, or `setTimeout`/`setInterval`, and there is no general-purpose network access.
+[^cff-network]: [AWS — CloudFront Functions now supports network calls](https://aws.amazon.com/about-aws/whats-new/2026/11/cloudfront-functions-network-calls/) and [helper methods for network calls](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/helper-functions-network-calls.html). Runtime 2.0 only; one call per invocation to an origin on the same distribution, 1 s timeout, +$0.10 per 1M calls; not available on the free pricing plan or with continuous deployment.
 [^cd-quotas]: [AWS docs — Quotas and other considerations for continuous deployment](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/continuous-deployment-quotas-considerations.html). 15% maximum weight, 300–3600 s session-stickiness idle duration, no HTTP/3.
 [^lambda-edge-quotas]: [AWS docs — Quotas on Lambda@Edge](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/cloudfront-limits.html#limits-lambda-at-edge). Viewer-triggered functions are capped at 128 MB memory; origin-triggered functions allow standard Lambda memory (128 MB – 10,240 MB). Both allow a 50 MB compressed package and a 30 s timeout.
