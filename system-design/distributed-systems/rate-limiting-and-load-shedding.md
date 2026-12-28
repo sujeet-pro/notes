@@ -265,7 +265,7 @@ A bare `429` or `503` with no timing hint forces blind retries that keep the lim
 HTTP/1.1 429 Too Many Requests
 Retry-After: 12
 RateLimit-Policy: "checkout";q=1000;w=60, "burst";q=25;w=1
-RateLimit: "checkout";r=0;t=12
+RateLimit: "checkout";a=0;w=12
 Content-Type: application/problem+json
 
 {
@@ -280,8 +280,8 @@ Content-Type: application/problem+json
 | **`429 Too Many Requests`** | [RFC 6585 §4](https://www.rfc-editor.org/rfc/rfc6585) | Caller exceeded a quota or secondary rate rule. |
 | **`503 Service Unavailable`** | [RFC 9110 §15.6.4](https://www.rfc-editor.org/rfc/rfc9110#section-15.6.4) | Fleet or dependency overload (load shedding). |
 | **`Retry-After`** | [RFC 9110 §10.2.3](https://www.rfc-editor.org/rfc/rfc9110#section-10.2.3) | Prefer **delta-seconds** (`12`) over HTTP-date to eliminate client clock skew. |
-| **`RateLimit-Policy` / `RateLimit`** | [`draft-ietf-httpapi-ratelimit-headers-10`](https://datatracker.ietf.org/doc/html/draft-ietf-httpapi-ratelimit-headers-10) (active, dated `2025-09-27`, expires `2026-03-31`; [RFC 9651](https://www.rfc-editor.org/rfc/rfc9651) Structured Fields) | Separates policy (`q` quota, `w` window seconds) from current state (`r` remaining, `t` seconds until reset). It is still a draft, so field names can change. |
-| **`X-RateLimit-*` (legacy)** | De facto (GitHub, Discord, older SDKs) | Emit alongside the draft fields only when existing SDKs require it; document precedence clearly. |
+| **`RateLimit-Policy` / `RateLimit`** | [`draft-ietf-httpapi-ratelimit-headers-12`](https://datatracker.ietf.org/doc/draft-ietf-httpapi-ratelimit-headers/) (active, updated `2026-11-20`, expires `2027-05-24`; [RFC 9651](https://www.rfc-editor.org/rfc/rfc9651) Structured Fields) | Separates policy (`q` quota, `w` window seconds) from current state (`a` available, `w` effective window seconds). It is still a draft and field names have changed: draft-12 replaced the older `r` and `t` with `a` and `w`, and added a cost parameter (`c`) and a `RateLimit-Partition` field. |
+| **`X-RateLimit-*` (legacy)** | De facto (GitHub, Discord, older SDKs) | Emit alongside draft-12 only when existing SDKs require it; document precedence clearly. |
 
 The problem type in the example comes from the same draft, and the body format is [RFC 9457 problem details](https://www.rfc-editor.org/rfc/rfc9457).
 
@@ -289,7 +289,7 @@ The problem type in the example comes from the same draft, and the body format i
 
 1. Honor `Retry-After` strictly — never retry before the interval elapses.
 2. Add small random jitter (for example, `±10%` or full jitter) so synchronized callers do not wake up on the same millisecond.
-3. Read `RateLimit: ...;r=...;t=...` proactively and pace outbound concurrency *before* hitting `r=0`.
+3. Read `RateLimit: ...;a=...;w=...` proactively and pace outbound concurrency *before* hitting `a=0`.
 4. Cap retries per request (Google SRE: max 3 attempts) and enforce a **10% per-client retry budget** (`retries / (requests + retries) < 0.10`), retrying only one layer above the rejecting hop.
 
 ## Where to put the limits
@@ -372,7 +372,7 @@ Starting targets: checkout availability unaffected by catalog or bot surges, lim
 
 - [RFC 6585 — *Additional HTTP Status Codes* (§4 `429 Too Many Requests`)](https://www.rfc-editor.org/rfc/rfc6585) — Nottingham & Fielding (2012).
 - [RFC 9110 §10.2.3 — `Retry-After`](https://www.rfc-editor.org/rfc/rfc9110#section-10.2.3) and [§15.6.4 — `503 Service Unavailable`](https://www.rfc-editor.org/rfc/rfc9110#section-15.6.4) — HTTP Semantics.
-- [IETF `draft-ietf-httpapi-ratelimit-headers-10`](https://datatracker.ietf.org/doc/html/draft-ietf-httpapi-ratelimit-headers-10) — active WG draft defining `RateLimit-Policy` and `RateLimit` (dated `2025-09-27`, expires `2026-03-31`).
+- [IETF `draft-ietf-httpapi-ratelimit-headers-12`](https://datatracker.ietf.org/doc/draft-ietf-httpapi-ratelimit-headers/) — active WG draft defining `RateLimit-Policy` and `RateLimit` (updated `2026-11-20`, expires `2027-05-24`).
 - [RFC 9651 — *Structured Field Values for HTTP*](https://www.rfc-editor.org/rfc/rfc9651) — serialization format for IETF `RateLimit` headers.
 - [RFC 9457 — *Problem Details for HTTP APIs*](https://www.rfc-editor.org/rfc/rfc9457).
 - [RFC 8289 — *Controlled Delay (CoDel) Active Queue Management*](https://www.rfc-editor.org/rfc/rfc8289) — Nichols, Jacobson, McGregor, Iyengar (2018).
