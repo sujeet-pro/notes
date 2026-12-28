@@ -293,7 +293,7 @@ From [PostgreSQL 13.3 Table 13.3](https://www.postgresql.org/docs/current/explic
 ### Subtle PostgreSQL traps to know
 
 - **`READ COMMITTED` re-evaluation quirk:** when `UPDATE` / `DELETE` / `SELECT FOR UPDATE` waits on a row lock in `READ COMMITTED`, PostgreSQL re-evaluates the `WHERE` clause against the newly committed version of *that row*—not a fresh snapshot of other tables. A single `DELETE FROM website WHERE hits = 10` racing with a concurrent `UPDATE website SET hits = hits + 1` (initial rows: `hits=9` and `hits=10`) can skip both the old `9` and the updated `11`, deleting zero rows even though a row with `hits = 10` existed before and after ([PG 13.2](https://www.postgresql.org/docs/current/transaction-iso.html)).
-- **`INSERT ... ON CONFLICT` & `MERGE`:** under `READ COMMITTED`, `ON CONFLICT DO UPDATE` guarantees returning or updating the conflicting row. `ON CONFLICT DO NOTHING` may skip a row because of a committed conflicting row that its snapshot cannot see, and `MERGE` does not carry the same atomic insert-or-update guarantee under concurrent conflicts.
+- **`INSERT ... ON CONFLICT` & `MERGE`:** under `READ COMMITTED`, `ON CONFLICT DO UPDATE` (and `ON CONFLICT DO SELECT` in PostgreSQL 19+) guarantee returning or updating the conflicting row. `ON CONFLICT DO NOTHING` may skip a row because of a committed conflicting row that its snapshot cannot see, and `MERGE` does not carry the same atomic insert-or-update guarantee under concurrent conflicts.
 - **Advisory lock `LIMIT` pitfall:** PostgreSQL does not guarantee `LIMIT` executes before a locking function in the `SELECT` list. Wrap it in a subquery ([PG 13.3](https://www.postgresql.org/docs/current/explicit-locking.html)):
 
 ```sql
@@ -510,7 +510,7 @@ ORDER BY xact_start ASC;
 
 ## References
 
-The PostgreSQL links point at `current`, which moves with each major release. Verify version-specific defaults, lock behavior, and error codes against the manual matching your deployed engine version.
+The PostgreSQL links point at `current`, which moves with each major release (`ON CONFLICT DO SELECT`, for example, needs PostgreSQL 19). Verify version-specific defaults, lock behavior, and error codes against the manual matching your deployed engine version.
 
 ### PostgreSQL official documentation
 
