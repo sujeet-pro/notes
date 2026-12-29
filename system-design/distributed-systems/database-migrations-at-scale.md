@@ -545,7 +545,7 @@ After:
 
 ### 2. Foreign keys with gh-ost / Spirit
 
-**Failure mode.** gh-ost and Spirit refuse tables with foreign keys. Swapping tables underneath FK relationships would leave child tables pointing at the old table or silently drop the constraint.
+**Failure mode.** gh-ost refuses tables with foreign keys, and so does Spirit by default. Since v0.19.0, Spirit has an experimental flag, [`--enable-experimental-foreign-keys`](https://github.com/block/spirit/releases/tag/v0.19.0), for altering child tables on MySQL 9.7+; tables referenced by another table's foreign key are still refused. Swapping tables underneath FK relationships would leave child tables pointing at the old table or silently drop the constraint.
 
 **Mitigation.** Use pt-osc with `--alter-foreign-keys-method=auto`. If you must use a binlog tool, drop the FK before, run the migration, and recreate the FK after — accepting that referential integrity is application-enforced for the duration.
 
