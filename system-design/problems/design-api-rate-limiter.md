@@ -647,21 +647,22 @@ X-RateLimit-Remaining: 47
 X-RateLimit-Reset: 1706000100
 ```
 
-**IETF [draft-ietf-httpapi-ratelimit-headers](https://datatracker.ietf.org/doc/html/draft-ietf-httpapi-ratelimit-headers) (still an Internet-Draft as of `-11`, May 2026):**
+**IETF [draft-ietf-httpapi-ratelimit-headers](https://datatracker.ietf.org/doc/html/draft-ietf-httpapi-ratelimit-headers) (still an Internet-Draft as of `-12`, November 2026):**
 
 ```http
 RateLimit-Policy: "default";q=100;w=60, "writes";q=20;w=60
-RateLimit: "writes";r=0;t=42
+RateLimit: "writes";a=0;w=42
 Retry-After: 42
 ```
 
-The fields use [Structured Fields for HTTP (RFC 9651)](https://datatracker.ietf.org/doc/html/rfc9651) — note that earlier prose often cited the older RFC 8941; both encode the same syntax. Parameter set per draft `-11`:
+The fields use [Structured Fields for HTTP (RFC 9651)](https://datatracker.ietf.org/doc/html/rfc9651) — note that earlier prose often cited the older RFC 8941; both encode the same syntax. Parameter set per draft `-12`:
 
 - `RateLimit-Policy`: `q` (quota, required), `w` (window in seconds, optional), `qu` (quota unit, default `"requests"`, optional), `pk` (partition key, optional)
-- `RateLimit`: `r` (available quota, required), `t` (effective window in seconds, optional), `pk` (partition key, optional)
+- `RateLimit`: `a` (available quota, required), `w` (effective window in seconds, optional), `pk` (partition key, optional), `c` (cost of the request, optional)
+- `-12` also defines a `RateLimit-Partition` field that describes how quota is partitioned
 
 > [!NOTE]
-> The draft is still changing, so pin the revision you implement. The legacy `X-RateLimit-*` headers remain the de facto standard in the wild; ship both during transition. Per [RFC 9110 §10.2.3](https://www.rfc-editor.org/rfc/rfc9110#section-10.2.3), `Retry-After` accepts either delta-seconds or an HTTP-date; the draft adds that it SHOULD NOT point earlier than the end of the `RateLimit` effective window, and that it takes precedence when both are present.
+> The draft is still changing: the `RateLimit` parameters were `r` and `t` in `-10` and are `a` and `w` in `-12`, so pin the revision you implement. The legacy `X-RateLimit-*` headers remain the de facto standard in the wild; ship both during transition. Per [RFC 9110 §10.2.3](https://www.rfc-editor.org/rfc/rfc9110#section-10.2.3), `Retry-After` accepts either delta-seconds or an HTTP-date; the draft adds that it SHOULD NOT point earlier than the end of the `RateLimit` effective window, and that it takes precedence when both are present.
 
 **429 response (RFC 6585):**
 
@@ -670,7 +671,7 @@ HTTP/1.1 429 Too Many Requests
 Content-Type: application/json
 Retry-After: 42
 RateLimit-Policy: "writes";q=20;w=60
-RateLimit: "writes";r=0;t=42
+RateLimit: "writes";a=0;w=42
 
 {
   "error": {
@@ -1284,7 +1285,7 @@ Redis merged a native `GCRA` command during 8.8 development and [removed it befo
 
 - [RFC 6585 §4 — 429 Too Many Requests](https://datatracker.ietf.org/doc/html/rfc6585#section-4) — Defines the 429 status code
 - [RFC 9110 §10.2.3 — Retry-After](https://www.rfc-editor.org/rfc/rfc9110#section-10.2.3) — Current normative definition of `Retry-After` (supersedes RFC 7231 §7.1.3)
-- [IETF draft-ietf-httpapi-ratelimit-headers-11](https://datatracker.ietf.org/doc/html/draft-ietf-httpapi-ratelimit-headers) — Proposed `RateLimit` and `RateLimit-Policy` header fields (Internet-Draft, May 2026)
+- [IETF draft-ietf-httpapi-ratelimit-headers-12](https://datatracker.ietf.org/doc/html/draft-ietf-httpapi-ratelimit-headers) — Proposed `RateLimit` and `RateLimit-Policy` header fields (Internet-Draft, November 2026)
 - [AWS API Gateway — Throttle requests for better throughput](https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-request-throttling.html) — Token bucket model; default account limits (10,000 RPS steady, 5,000 burst; lower in some Regions) and per-method/usage-plan/stage hierarchy
 - [Envoy — Rate limit service (RLS) proto v3](https://www.envoyproxy.io/docs/envoy/latest/api-v3/service/ratelimit/v3/rls.proto) — `ShouldRateLimit` RPC, `RateLimitRequest`/`RateLimitResponse` schema
 - [ITU-T Recommendation I.371](https://www.itu.int/rec/T-REC-I.371) — GCRA specification for ATM traffic management (1993)
