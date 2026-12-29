@@ -781,7 +781,7 @@ State that survives a refresh or a browser restart. The stores differ mostly in 
 | `sessionStorage` | ~5 MB per origin                               | Tab lifetime | Wizard / multi-step flow state             |
 | IndexedDB        | Browser-managed; up to ~60% of disk per origin | Permanent    | Large datasets, offline-first apps         |
 | Cache API        | Same group quota as IndexedDB                  | Permanent    | Service-worker fetch caches                |
-| Cookies          | ~4 KB per cookie (RFC 6265)                   | Configurable | `HttpOnly` auth tokens, server-readable IDs |
+| Cookies          | ~4 KB per cookie (RFC 10025)                   | Configurable | `HttpOnly` auth tokens, server-readable IDs |
 
 Nothing here is readable on the server except cookies, which is why cookies are the way out of most [hydration mismatches](#where-hydration-goes-wrong).
 
@@ -793,14 +793,14 @@ Quotas are quirky and change between engine versions:
 | -------------------- | ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `localStorage`       | ~5 MB per origin[^storage-mdn]                                                                                      | ~5 MB per origin[^storage-mdn]                                                                                                                                                                                            |
 | IndexedDB / Cache API (combined Storage Standard quota) | Chromium: up to **60% of total disk per origin**. Firefox best-effort: smaller of 10% of disk or a 10 GiB per-site group limit; persistent: up to 50%, capped at 8 TiB[^storage-mdn] | Up to **60% of disk per origin** for browser apps (and home-screen web apps), ~80% of disk in total; **15% / 20%** for non-browser apps (third-party WebViews)[^webkit-storage] |
-| Cookies              | ~4 KB per cookie (name, value and attributes)[^rfc6265]                                 | Same                                                                                                                                                                                                                      |
+| Cookies              | ~4 KB per cookie (name + value ≤ 4096 bytes)[^rfc10025]                                 | Same                                                                                                                                                                                                                      |
 
 > [!IMPORTANT]
 > The widely-cited "Safari caps IndexedDB at 1 GB and the Cache API at 50 MB" figures are **legacy**. Since the [Safari 17 storage policy update](https://webkit.org/blog/14403/updates-to-storage-policy/), WebKit uses a percentage-of-disk model that matches the [Storage Standard](https://storage.spec.whatwg.org/). What still bites is **eviction**: with cross-site tracking prevention on (the default), Safari deletes script-writable storage after **7 days of browser use without user interaction** with the site, regardless of quota.
 
 [^storage-mdn]: [MDN — Storage quotas and eviction criteria](https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria) and [web.dev — Storage for the web](https://web.dev/articles/storage-for-the-web).
 [^webkit-storage]: [WebKit — Updates to Storage Policy](https://webkit.org/blog/14403/updates-to-storage-policy/), August 2023.
-[^rfc6265]: [RFC 6265 §6.1](https://www.rfc-editor.org/rfc/rfc6265#section-6.1): user agents should support at least 4096 bytes per cookie, measured as the sum of the name, value and attributes.
+[^rfc10025]: [RFC 10025](https://www.rfc-editor.org/rfc/rfc10025.html) (December 2026, obsoletes RFC 6265): user agents ignore a cookie whose name + value exceed 4096 octets, and ignore any attribute whose value exceeds 1024 octets.
 
 **Practical rule:** treat 5 MB of `localStorage`, about 50 MB of IndexedDB on the smallest device you target (a conservative design budget, not a browser limit) and Safari's **7-day eviction window** as the binding constraints. Anything beyond that needs an explicit data-warming or re-fetch strategy.
 
@@ -1191,7 +1191,7 @@ Browser storage:
 - [MDN — Storage quotas and eviction criteria](https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria).
 - [WebKit — Updates to Storage Policy](https://webkit.org/blog/14403/updates-to-storage-policy/) — current Safari quota model.
 - [web.dev — Storage for the web](https://web.dev/articles/storage-for-the-web).
-- [RFC 6265 — HTTP State Management Mechanism](https://www.rfc-editor.org/rfc/rfc6265) — cookie size and lifetime.
+- [RFC 10025 — Cookies: HTTP State Management Mechanism](https://www.rfc-editor.org/rfc/rfc10025.html) — cookie size and lifetime.
 
 Editorial and case studies:
 
