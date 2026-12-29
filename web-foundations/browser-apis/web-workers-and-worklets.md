@@ -603,7 +603,7 @@ Browser behaviour to be aware of:
 
 [`AnimationWorklet`](https://drafts.css-houdini.org/css-animation-worklet-1/) was Houdini's answer to scripted, jank-resistant animation: an animator class driven by a scroll or document timeline, setting `effect.localTime` directly, in principle off the main thread.
 
-It ran as an [origin trial starting in Chrome 71](https://chromestatus.com/feature/5762982487261184) and never shipped to stable, and no other engine implemented it. Its main use case, scroll-linked effects, is now covered declaratively by [CSS scroll-driven animations](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Scroll-driven_animations) (`animation-timeline`, `scroll-timeline`, `view-timeline`), supported in Chrome 115+ and Safari 26+, with Firefox still keeping them behind a flag. Treat Animation Worklet as history.
+It ran as an [origin trial starting in Chrome 71](https://chromestatus.com/feature/5762982487261184) and never shipped to stable, and no other engine implemented it. Its main use case, scroll-linked effects, is now covered declaratively by [CSS scroll-driven animations](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Scroll-driven_animations) (`animation-timeline`, `scroll-timeline`, `view-timeline`), supported in Chrome 115+, Safari 26+ and Firefox 159+. Treat Animation Worklet as history.
 
 The pattern is worth noticing: where a Houdini API stalled, a declarative feature that the browser can optimise without calling your script tended to take its place. Audio has no declarative equivalent, and Audio Worklet thrived.
 
