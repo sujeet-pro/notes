@@ -44,7 +44,7 @@ Four browser invariants constrain those decisions, all rooted in the [W3C File A
 1. **`Blob.slice()` is O(1)**: it returns a new `Blob` that references the same underlying bytes with new start/end positions[^slice]. Slicing a 10 GiB file does not copy 10 GiB.
 2. **`URL.createObjectURL()` leaks until you call `revokeObjectURL()`**[^revoke]. Long-running SPAs that re-create previews accumulate memory until reload.
 3. **`file.type` is a hint, never evidence.** It comes from the registered extension, not content sniffing[^filetype]. Server-side validation must read magic bytes.
-4. **Fetch has no upload-progress event.** Even with [streaming request bodies](https://developer.chrome.com/docs/capabilities/web-apis/fetch-streaming-requests) (`ReadableStream` + `duplex: 'half'`; Chromium only, from Chrome 105; HTTP/2 or HTTP/3 only), the bytes a stream has *enqueued* are not the bytes the network has *acked*; treating them as progress is misleading[^archibald]. `XMLHttpRequest`'s [`upload.progress`](https://xhr.spec.whatwg.org/#event-xhr-progress) is still the only first-party signal that tracks actual bytes-on-the-wire.
+4. **Fetch has no upload-progress event.** Even with [streaming request bodies](https://developer.chrome.com/docs/capabilities/web-apis/fetch-streaming-requests) (`ReadableStream` + `duplex: 'half'`; Chrome 105+, Firefox 162+, Safari 27.3+; HTTP/2 or HTTP/3 only), the bytes a stream has *enqueued* are not the bytes the network has *acked*; treating them as progress is misleading[^archibald]. `XMLHttpRequest`'s [`upload.progress`](https://xhr.spec.whatwg.org/#event-xhr-progress) is still the only first-party signal that tracks actual bytes-on-the-wire.
 
 These four facts dictate everything below: chunking is cheap because of (1), revoke discipline exists because of (2), server-side content sniffing exists because of (3), and the design defaults back to XHR because of (4).
 
@@ -70,7 +70,7 @@ These four facts dictate everything below: chunking is cheap because of (1), rev
 | `<form>` POST | None | No | Low (browser-managed) | No client control over progress, retries, or chunking |
 | `XMLHttpRequest` + `FormData` | `upload.progress` (lengthComputable) | No | Low for a `File` (read from disk as it is sent) | The default for sub-10 MB single uploads |
 | `fetch` + `FormData` / Blob body | None | No | Low for a `File` (read from disk as it is sent) | Simpler ergonomics than XHR but no progress |
-| `fetch` + `ReadableStream` body | None reliably[^archibald] | Yes (Chromium only, Chrome 105+; HTTP/2+ only, `duplex: 'half'`) | O(chunk) | Useful when you want a streaming source; *not* useful for progress |
+| `fetch` + `ReadableStream` body | None reliably[^archibald] | Yes (Chrome 105+, Firefox 162+, Safari 27.3+; HTTP/2+ only, `duplex: 'half'`) | O(chunk) | Useful when you want a streaming source; *not* useful for progress |
 
 Two practical takeaways from this table:
 
