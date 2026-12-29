@@ -93,10 +93,10 @@ serialize through a single region so the audit trail is unambiguous.
 > required *in addition* to a valid Art. 6 basis. The **ePrivacy
 > Regulation** that was meant to replace the 2002 Directive was withdrawn
 > by the European Commission in 2025; the Directive — and its 27 national
-> transpositions — therefore remains the operative law as of October 2026[^eprivacy-withdrawal].
+> transpositions — therefore remains the operative law as of early 2027[^eprivacy-withdrawal].
 > The Commission's **Digital Omnibus** (November 2025) proposes amending both
 > the GDPR and the Directive, including the cookie rules, but it has not been
-> adopted[^digital-omnibus].
+> adopted[^digital-omnibus]. The Council agreed its negotiating mandate on 21 October 2026: it keeps the cookie rule in Article 5(3) of the Directive, adds consent exceptions (including anonymous, aggregated audience measurement), requires a single-click way to refuse and bars asking again for the same purpose for at least four months[^council-mandate]. Parliament has not voted, so nothing changes yet.
 >
 > The **UK** has already diverged: see [Regulation Detection Service](#regulation-detection-service).
 
@@ -1682,7 +1682,7 @@ function generateTCString(
     consentScreen: 1,
     consentLanguage: "EN",
     vendorListVersion: gvl.vendorListVersion, // release number, not the "v3" format
-    tcfPolicyVersion: gvl.tcfPolicyVersion,   // 5 as of October 2026
+    tcfPolicyVersion: gvl.tcfPolicyVersion,   // 5 as of January 2027
     isServiceSpecific: true,                  // global-scope strings are not allowed
     useNonStandardStacks: false,
     purposeConsents: mapCategoryToTCFPurpose(consent.categories),
@@ -1849,6 +1849,7 @@ warnings, not a default offering.
 
 [^gdpr-art7]: [GDPR Article 7(3)](https://gdpr-info.eu/art-7-gdpr/) — "It shall be as easy to withdraw as to give consent."
 [^gdpr-storage]: [European Commission — Principles of the GDPR](https://commission.europa.eu/law/law-topic/data-protection/information-business-and-organisations/principles-gdpr_en) — storage limitation: keep personal data no longer than necessary for the purpose.
+[^council-mandate]: [Council of the EU, negotiating mandate, document 14756/26](https://data.consilium.europa.eu/doc/document/ST-14756-2026-INIT/en/pdf) (October 2026).
 [^duaa]: [Data (Use and Access) Act 2025, Schedule 12](https://www.legislation.gov.uk/ukpga/2025/18/schedule/12), in force 5 February 2026; see also [ICO, What are the exceptions?](https://ico.org.uk/for-organisations/direct-marketing-and-privacy-and-electronic-communications/guidance-on-the-use-of-storage-and-access-technologies/what-are-the-exceptions/).
 [^cnil-2022]: [CNIL, Cookies: fines for Google and Facebook](https://web.archive.org/web/20230103192349/https://www.cnil.fr/en/cookies-cnil-fines-google-total-150-million-euros-and-facebook-60-million-euros-non-compliance) (6 January 2022, archived copy).
 [^cnil-renewal]: [CNIL guidelines on cookies and other trackers](https://www.afslaw.com/perspectives/alerts/cnil-guidelines-cookies-and-other-trackers) — CNIL recommends ~6 months as a reasonable retention period for the user's consent decision before re-prompting.
@@ -1861,7 +1862,7 @@ warnings, not a default offering.
 [^gcm-v2]: [Google — Set up consent mode on websites](https://developers.google.com/tag-platform/security/guides/consent) and [Consent mode reference](https://support.google.com/google-ads/answer/13802165) — four signals: `ad_storage`, `ad_user_data`, `ad_personalization`, `analytics_storage`.
 [^onetrust-scale]: [OneTrust — 450M+ consent transactions per day](https://www.onetrust.com/blog/onetrusts-consent-and-preference-management-platform-captures-millions-of-consent-transactions-daily/).
 [^onetrust-cf]: [Cloudflare — OneTrust case study](https://www.cloudflare.com/case-studies/onetrust/) — about 64 billion hits a week; Workers halved latency and cut costs by 90%.
-[^cf-pops]: [AWS — CloudFront features](https://aws.amazon.com/cloudfront/features/) — global edge network of 750+ Points of Presence (the figure changes).
+[^cf-pops]: [AWS — CloudFront features](https://aws.amazon.com/cloudfront/features/) — global edge network of 750+ Points of Presence (checked January 2027; the figure changes).
 [^lae-quotas]: [AWS — CloudFront and Lambda@Edge quotas](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/cloudfront-limits.html) — viewer-event triggers are capped at 128 MB / 5 s; origin-event triggers follow standard Lambda quotas (up to 10,240 MB) with a 30 s Lambda@Edge timeout. Limits are also listed under [CloudFront endpoints and quotas](https://docs.aws.amazon.com/general/latest/gr/cf_region.html).
 [^eprivacy-withdrawal]: [European Parliament Legislative Train — e-Privacy Regulation](https://www.europarl.europa.eu/legislative-train/theme-connected-digital-single-market/file-jd-e-privacy-reform) — the 2017 ePrivacy Regulation proposal was withdrawn by the European Commission in 2025 (announced 11 February 2025; published in the OJEU on 6 October 2025) for lack of foreseeable agreement; Directive 2002/58/EC and its national transpositions therefore remain in force.
 [^gpc-w3c]: [W3C — Global Privacy Control](https://www.w3.org/TR/gpc/) — adopted by the W3C Privacy Working Group as an official work item in November 2024; defines the `Sec-GPC` request header and the `navigator.globalPrivacyControl` DOM property.
