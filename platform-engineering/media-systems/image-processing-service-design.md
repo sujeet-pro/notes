@@ -1173,9 +1173,9 @@ export default TransformEngine
 
 ### Format selection: AVIF encoding cost vs. WebP
 
-web.dev reports [savings of more than 50% against JPEG](https://web.dev/articles/compress-images-avif) for AVIF in its own and others' tests, and Google's [WebP study](https://developers.google.com/speed/webp/docs/webp_study) puts WebP at 25-34% smaller than JPEG at equivalent SSIM. Browser support is no longer the deciding factor: all current major browsers decode both [AVIF](https://caniuse.com/avif) and [WebP](https://caniuse.com/webp).
+web.dev reports [savings of more than 50% against JPEG](https://web.dev/articles/compress-images-avif) for AVIF in its own and others' tests, and Google's [WebP study](https://developers.google.com/speed/webp/docs/webp_study) puts WebP at 25-34% smaller than JPEG at equivalent SSIM. Browser support is no longer the deciding factor: [AVIF](https://caniuse.com/avif) is at 96.6% and [WebP](https://caniuse.com/webp) at 97.3% globally (late 2026).
 
-JPEG XL is the one to watch. [Chrome 145 shipped a decoder behind a flag](https://chromestatus.com/feature/5114042131808256) (February 2026), and Sharp's prebuilt binaries cannot encode it, so it is not in this design.
+JPEG XL is the one to watch. [Chrome 155 enabled decoding by default](https://developer.chrome.com/blog/jpeg-xl-in-chrome) (October 2026), but Sharp's prebuilt binaries cannot encode it, so it is not in this design yet.
 
 AVIF's compression win comes at a real CPU cost: it is usually the most expensive of the three to encode, often by a multiple. The exact ratio depends on encoder, `effort`, resolution, and hardware, so benchmark your own image mix. The gap used to be much wider: web.dev reported a 6.5× cut in `libaom` still-image encoder CPU between versions 2.0.0 and 3.1.0[^avif-libaom].
 
@@ -1880,10 +1880,11 @@ Not covered: video transcoding (see [Video transcoding pipeline design](./video-
 
 ### Browser Support and Format Comparison
 
-- [Can I Use: AVIF](https://caniuse.com/avif) - browser support
-- [Can I Use: WebP](https://caniuse.com/webp) - browser support
+- [Can I Use: AVIF](https://caniuse.com/avif) - 96.6% global support (late 2026)
+- [Can I Use: WebP](https://caniuse.com/webp) - 97.3% global support (late 2026)
 - [WebP Compression Study](https://developers.google.com/speed/webp/docs/webp_study) - WebP vs JPEG at equivalent SSIM
 - [JPEG XL decoding (image/jxl) in Blink](https://chromestatus.com/feature/5114042131808256) - decoder merged 13 January 2026, shipped in Chrome 145 (10 February 2026) behind `enable-jxl-image-format`
+- [Shipping JPEG XL in Chrome](https://developer.chrome.com/blog/jpeg-xl-in-chrome) - decoding enabled by default from Chrome 155 (October 2026)
 
 ### Cloud Provider SDKs
 
