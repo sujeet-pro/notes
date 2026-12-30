@@ -661,7 +661,7 @@ func main() {
 }
 ```
 
-**Why Go's design is confusing**: the `Push` and `Pop` methods on your type are for the heap package to call internally — you call `heap.Push(h, x)` and `heap.Pop(h)`. This indirection enables generic algorithms without generics (pre-Go 1.18 design), and `container/heap` has not been re-typed since generics landed[^dolthub-go-heaps]. A generic `container/heap/v2` [proposal](https://github.com/golang/go/issues/77397) is open.
+**Why Go's design is confusing**: the `Push` and `Pop` methods on your type are for the heap package to call internally — you call `heap.Push(h, x)` and `heap.Pop(h)`. This indirection enables generic algorithms without generics (pre-Go 1.18 design), and `container/heap` has not been re-typed since generics landed[^dolthub-go-heaps]. A generic replacement, first [proposed](https://github.com/golang/go/issues/77397) as `container/heap/v2`, was accepted in December 2026 as [`golang.org/x/exp/collection/heap`](https://pkg.go.dev/golang.org/x/exp/collection/heap); `container/heap` itself is unchanged.
 
 ### C++ and Java
 
