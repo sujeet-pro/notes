@@ -203,7 +203,7 @@ Each subsystem owns its own write path and is rate-limited / scaled independentl
 
 ### Resumable upload protocol
 
-The de-facto standard is [tus 1.0](https://tus.io/protocols/resumable-upload), an HTTP-based protocol with `Upload-Offset`, `Upload-Length`, and `Tus-Resumable` headers. The [IETF HTTP working group adopted a tus-derived draft](https://tus.io/blog/2023/08/09/resumable-uploads-ietf), `draft-ietf-httpbis-resumable-upload`, still a working-group draft. It is on track to subsume the core tus protocol; tus 1.x will likely remain the working spec for the next few years and a future tus 2.0 will hold extensions (Expiration, Concatenation) that the IETF draft omits.
+The de-facto standard is [tus 1.0](https://tus.io/protocols/resumable-upload), an HTTP-based protocol with `Upload-Offset`, `Upload-Length`, and `Tus-Resumable` headers. The [IETF HTTP working group adopted a tus-derived draft](https://tus.io/blog/2023/08/09/resumable-uploads-ietf), `draft-ietf-httpbis-resumable-upload`, which re-entered [working-group last call in November 2026](https://datatracker.ietf.org/doc/draft-ietf-httpbis-resumable-upload/history/). It is on track to subsume the core tus protocol; tus 1.x will likely remain the working spec for the next few years and a future tus 2.0 will hold extensions (Expiration, Concatenation) that the IETF draft omits.
 
 ```mermaid
 %% Diagram: Resumable upload sequence (tus)
@@ -370,7 +370,7 @@ A pragmatic ladder strategy:
 3. **Encode HEVC for Apple devices**, where hardware decode for it is long established.
 4. **Encode AV1 selectively**: trending content, popular catalog titles, mobile-cellular rungs. The 30%+ bitrate saving pays back the encode cost only after a non-trivial number of plays. YouTube has been progressively expanding AV1 to more videos as decoder availability grows.
 
-AV2, AV1's successor, [was released as a specification in June 2026](https://aomedia.org/press%20releases/Alliance-for-Open-Media-Releases-AV2-Codec/). Treat it as a watch item, not a ladder rung, until decoder support is broad.
+AV2, AV1's successor, [was released as a specification in June 2026](https://aomedia.org/press%20releases/Alliance-for-Open-Media-Releases-AV2-Codec/). YouTube, which reports that over 90% of its catalog by watch time was available in AV1 as of March 2026, [expects to stream AV2 on the web as early as 2027](https://aomedia.org/press%20releases/AOMedia-Rapid-AV2-Adoption-Across-the-Video-Ecosystem/). Treat it as a watch item, not a ladder rung, until decoder support is broad.
 
 ### Bitrate ladder
 
@@ -832,7 +832,7 @@ flowchart TB
 
 Counting rules in production:
 
-- What counts as a view is a product decision, and it moves. Since [24 August 2026](https://blog.youtube/inside-youtube/engaged-views-youtube-explained) YouTube counts a public view from the first frame in every format; the stricter measure lives on as an *engaged view*, which still drives earnings. Keep the raw playback events and derive each published counter from them under a versioned definition.
+- What counts as a view is a product decision, and it moves. Since [24 August 2026](https://blog.youtube/inside-youtube/engaged-views-youtube-explained) YouTube counts a public view from the first frame in every format; the stricter measure lives on as an *engaged view*, which still drives earnings. Keep the raw playback events and derive each published counter from them under a versioned definition. Since 16 November 2026 public counts also include [estimated co-views](https://developers.google.com/youtube/analytics/revision_history) on TV screens.
 - Per-video bloom filter on `hash(video_id, user_id, ip, ua)` over a rolling window suppresses replays — accept ~1% false-positive rate (slight under-count) in exchange for a small, fixed memory budget.
 - Same-IP / same-cookie bursts are rate-limited and cross-checked against ML fraud signals before being added to the public count.
 - Public counts are computed at lower precision than internal counters (rounded for high-traffic videos) to disincentivize gaming.
