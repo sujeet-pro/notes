@@ -103,7 +103,7 @@ Tags are not inherited: `wcag22aa` only selects the rules tagged `wcag22aa`, whi
 
 ## Tool deep-dive: axe-core
 
-axe-core ([4.11 in early 2026](https://github.com/dequelabs/axe-core/releases)) ships about a hundred rules: WCAG-mapped, best-practice, experimental, and a few deprecated ones. The set changes between releases, so query it with `axe.getRules()` and do not hard-code counts.
+axe-core ([4.14 at the end of 2026](https://github.com/dequelabs/axe-core/releases)) ships about 105 rules: WCAG-mapped, best-practice, experimental, and a few deprecated ones. The set changes between releases, so query it with `axe.getRules()` and do not hard-code counts.
 
 ### Integration surface
 
@@ -211,7 +211,7 @@ flowchart TB
 
 ## Tool deep-dive: Pa11y and HTML CodeSniffer
 
-[Pa11y](https://github.com/pa11y/pa11y) and [Pa11y-CI](https://github.com/pa11y/pa11y-ci) sit beside axe-core rather than replacing it. Their value is running two independent rule engines side by side: HTML CodeSniffer (the default) and axe-core. Pa11y 9 and Pa11y-CI 4, current in early 2026, need Node.js 20+ and bundle axe-core 4.10 or later.[^5]
+[Pa11y](https://github.com/pa11y/pa11y) and [Pa11y-CI](https://github.com/pa11y/pa11y-ci) sit beside axe-core rather than replacing it. Their value is running two independent rule engines side by side: HTML CodeSniffer (the default) and axe-core. Pa11y 10 and Pa11y-CI 5, current at the end of 2026, need Node.js 22.13+ or 24+ and bundle axe-core 4.13.[^5]
 
 ### Why run two engines
 
@@ -413,15 +413,15 @@ function handleRouteChange() {
 
 Screen readers reveal everything that the accessibility tree exposes — mislabelled fields, broken associations, missing live-region announcements. The matrix is platform-pinned.
 
-| Surface | Screen reader | Share (WebAIM #10, 2024) | When to test                                            |
+| Surface | Screen reader | Share (WebAIM #11, 2026) | When to test                                            |
 | ------- | ------------- | -----------------------: | ------------------------------------------------------- |
-| Windows | JAWS          |            40.5% primary | Required. Largest desktop share.                        |
-| Windows | NVDA          |            37.7% primary | Required. Free, and exposes structural defects.         |
-| macOS   | VoiceOver     |             9.7% primary | Required for Apple-skewed audiences.                    |
-| iOS     | VoiceOver     |      70.6% commonly used | Required for any consumer mobile flow.                  |
-| Android | TalkBack      |      34.7% commonly used | Required for any consumer mobile flow.                  |
+| Windows | JAWS          |            55.0% primary | Required. Largest desktop share.                        |
+| Windows | NVDA          |            32.9% primary | Required. Free, and exposes structural defects.         |
+| macOS   | VoiceOver     |             6.5% primary | Required for Apple-skewed audiences.                    |
+| iOS     | VoiceOver     |      72.2% commonly used | Required for any consumer mobile flow.                  |
+| Android | TalkBack      |      29.5% commonly used | Required for any consumer mobile flow.                  |
 
-Source: [WebAIM Screen Reader User Survey #10](https://webaim.org/projects/screenreadersurvey10/) (December 2023 – January 2024, 1,539 responses). The desktop and mobile columns are on different bases: desktop is the one primary screen reader, mobile is every screen reader the respondent commonly uses. Regional splits are large; NVDA is far ahead of JAWS in Asia, for example.
+Source: [WebAIM Screen Reader User Survey #11](https://webaim.org/projects/screenreadersurvey11/) (July–August 2026, 1,780 responses). The desktop and mobile columns are on different bases: desktop is the one primary screen reader, mobile is every screen reader the respondent commonly uses. Regional splits are large; NVDA is far ahead of JAWS in Asia, for example.
 
 > [!NOTE]
 > NVDA and JAWS do not behave identically: JAWS applies more heuristics to fill in missing information, which can hide a defect that NVDA exposes. Test on both.
@@ -713,7 +713,7 @@ Drop the threshold by one every time you fix a violation; never raise it.
 - [Deque: Automated testing identifies 57% of issues](https://www.deque.com/blog/automated-testing-study-identifies-57-percent-of-digital-accessibility-issues/) — headline and synopsis.
 - [The Automated Accessibility Coverage Report (Deque)](https://www.deque.com/automated-accessibility-coverage-report/) — full report.
 - [Accessible.org: What percentage of WCAG can be automated?](https://accessible.org/automated-scans-wcag/) — criteria-level analysis.
-- [WebAIM Screen Reader User Survey #10](https://webaim.org/projects/screenreadersurvey10/) — screen-reader usage.
+- [WebAIM Screen Reader User Survey #11](https://webaim.org/projects/screenreadersurvey11/) — screen-reader usage.
 - [WebAIM Million](https://webaim.org/projects/million/) — annual analysis of home-page accessibility.
 
 ### Tools
@@ -735,4 +735,4 @@ Drop the threshold by one every time you fix a violation; never raise it.
 
 [^6]: [DebugBear — Understanding Lighthouse accessibility audit reports](https://www.debugbear.com/blog/lighthouse-accessibility) and [Chrome for Developers — Lighthouse accessibility scoring](https://developer.chrome.com/docs/lighthouse/accessibility/scoring) describe the subset and the weighting. The audit count depends on the version.
 
-[^7]: [WebAIM Screen Reader User Survey #10 (January 2024)](https://webaim.org/projects/screenreadersurvey10/). Primary desktop screen reader: JAWS 40.5%, NVDA 37.7%, VoiceOver 9.7%. Commonly used mobile screen readers: VoiceOver 70.6%, TalkBack 34.7%.
+[^7]: [WebAIM Screen Reader User Survey #11 (2026)](https://webaim.org/projects/screenreadersurvey11/). Primary desktop screen reader: JAWS 55.0%, NVDA 32.9%, VoiceOver 6.5%. Commonly used mobile screen readers: VoiceOver 72.2%, TalkBack 29.5%.
