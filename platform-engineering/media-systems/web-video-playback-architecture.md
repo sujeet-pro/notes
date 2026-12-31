@@ -159,6 +159,20 @@ The other cost is compute. AV1 encoding needs far more work per frame than H.264
 [^yt-av1]: [Video Streaming with the AV1 Video Codec in Mobile Devices (Meta white paper, September 2025)](https://engineering.fb.com/wp-content/uploads/2025/09/Meta-AV1-White-Paper-FINAL.pdf).
 [^nflx-av1]: [AV1 — Now Powering 30% of Netflix Streaming (Netflix Tech Blog, December 2025)](https://netflixtechblog.com/av1-now-powering-30-of-netflix-streaming-02f592242d80).
 
+### Browser support
+
+Support as of January 2027, summarised from caniuse ([H.264](https://caniuse.com/mpeg4), [HEVC](https://caniuse.com/hevc), [AV1](https://caniuse.com/av1), [native HLS](https://caniuse.com/http-live-streaming), [MSE](https://caniuse.com/mediasource)). "Partial" usually means it depends on hardware or the operating system.
+
+| Feature            | Chrome          | Firefox          | Safari (macOS)              | Safari (iOS)                                 |
+| ------------------ | --------------- | ---------------- | --------------------------- | -------------------------------------------- |
+| H.264              | Yes             | Yes              | Yes                         | Yes                                          |
+| HEVC               | Partial, 107+   | Partial, 137+    | Yes, 13+                    | Yes, 11+                                     |
+| AV1                | Yes, 70+        | Yes, 67+         | Hardware decode only, 17+   | Hardware decode only, 17+                    |
+| Native HLS         | Yes, 142+       | No               | Yes                         | Yes                                          |
+| Media Source (MSE) | Yes             | Yes              | Yes                         | iPad 13+; iPhone via ManagedMediaSource, 17.1+ |
+
+No current mainstream browser plays DASH natively; it always goes through MSE. Treat the table as a starting point and feature-detect at runtime with `MediaSource.isTypeSupported()` or `navigator.mediaCapabilities.decodingInfo()`.
+
 ### Audio codecs
 
 | Attribute         | AAC                                                          | Opus                                                               |
