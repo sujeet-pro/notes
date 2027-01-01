@@ -1,0 +1,129 @@
+---
+import { getCollection } from 'astro:content';
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { DOMAIN_META, formatDomainLabel, formatSlugLabel } from '../../lib/site-meta.mjs';
+
+const docs = await getCollection('docs');
+
+const byDomain = new Map<string, Map<string, typeof docs>>();
+let folderCount = 0;
+
+for (const doc of docs) {
+  const parts = doc.id.split('/');
+  const domain = parts[0];
+  const folder = parts[1] ?? '_root';
+  const folders = byDomain.get(domain) ?? new Map<string, typeof docs>();
+  if (!folders.has(folder)) folderCount++;
+  const list = folders.get(folder) ?? [];
+  list.push(doc);
+  folders.set(folder, list);
+  byDomain.set(domain, folders);
+}
+
+const order = Object.keys(DOMAIN_META);
+const domains = Array.from(byDomain.entries())
+  .sort((a, b) => {
+    const ai = order.indexOf(a[0]);
+    const bi = order.indexOf(b[0]);
+    return (ai === -1 ? 99 : ai) - (bi === -1 ? 99 : bi);
+  })
+  .map(([domainSlug, folderMap]) => {
+    const folders = Array.from(folderMap.entries())
+      .sort((a, b) => a[0].localeCompare(b[0]))
+      .map(([folderSlug, items]) => ({
+        slug: folderSlug,
+        anchor: `${domainSlug}-${folderSlug}`,
+        label: formatSlugLabel(folderSlug),
+        href: `/${domainSlug}/${folderSlug}/`,
+        notes: [...items]
+          .sort((a, b) => a.data.title.localeCompare(b.data.title))
+          .map((d) => ({
+            title: d.data.title,
+            href: `/${d.id}/`,
+            date:
+              d.data.date instanceof Date && !Number.isNaN(d.data.date.getTime())
+                ? d.data.date.toISOString().slice(0, 10)
+                : undefined,
+            isDraft: Boolean((d.data as { isDraft?: boolean }).isDraft),
+          })),
+      }));
+
+    const totalNotes = folders.reduce((sum, f) => sum + f.notes.length, 0);
+    return {
+      slug: domainSlug,
+      label: formatDomainLabel(domainSlug),
+      desc: DOMAIN_META[domainSlug]?.desc ?? '',
+      href: `/${domainSlug}/`,
+      totalNotes,
+      folders,
+    };
+  });
+
+// Populate Starlight's right-hand "On this page" sidebar with domain (h2) and sub-topic (h3) entries
+const headings = domains.flatMap((domain) => [
+  { depth: 2, slug: domain.slug, text: `${domain.label} (${domain.totalNotes})` },
+  ...domain.folders.map((folder) => ({
+    depth: 3,
+    slug: folder.anchor,
+    text: `${folder.label} (${folder.notes.length})`,
+  })),
+]);
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Topics',
+    description: `All ${docs.length} engineering notes organized across ${domains.length} domains and ${folderCount} topic folders.`,
+    template: 'doc',
+    editUrl: false,
+    prev: false,
+    next: false,
+    tableOfContents: { minHeadingLevel: 2, maxHeadingLevel: 3 },
+  }}
+  headings={headings}
+>
+  <p class="index-lead">
+    Every note organized by domain and sub-topic — use the <em>On this page</em>{' '}
+    outline to jump directly to any section. Prefer chronological order? See{' '}
+    <a href="/articles/">all articles</a>.
+  </p>
+  <p class="index-count">
+    {domains.length} domains · {folderCount} topics · {docs.length} notes
+  </p>
+
+  {
+    domains.map((domain) => (
+      <section class="index-section">
+        <div class="index-section-head">
+          <h2 id={domain.slug}>
+            <a href={domain.href}>{domain.label}</a>
+          </h2>
+          <span>
+            {domain.totalNotes} {domain.totalNotes === 1 ? 'note' : 'notes'}
+          </span>
+        </div>
+        {domain.desc && <p class="topics-inline-desc">{domain.desc}</p>}
+
+        {domain.folders.map((folder) => (
+          <div class="by-topic-folder">
+            <h3 id={folder.anchor}>
+              <a href={folder.href}>{folder.label}</a>
+              <span class="by-topic-count">({folder.notes.length})</span>
+            </h3>
+            <ul class="index-list">
+              {folder.notes.map((note) => (
+                <li>
+                  <div class="article-row-title">
+                    <a href={note.href}>{note.title}</a>
+                    {note.isDraft && <span class="draft-badge">Draft</span>}
+                  </div>
+                  {note.date && <span class="recent-meta">{note.date}</span>}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </section>
+    ))
+  }
+</StarlightPage>

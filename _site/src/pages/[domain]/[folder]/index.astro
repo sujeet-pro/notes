@@ -1,0 +1,75 @@
+---
+import { getCollection } from 'astro:content';
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { formatDomainLabel, formatSlugLabel } from '../../../lib/site-meta.mjs';
+
+export async function getStaticPaths() {
+  const docs = await getCollection('docs');
+  const byKey = new Map<string, { domain: string; folder: string; items: typeof docs }>();
+
+  for (const doc of docs) {
+    const parts = doc.id.split('/');
+    if (parts.length < 3) continue;
+    const [domain, folder] = parts;
+    const key = `${domain}/${folder}`;
+    const bucket = byKey.get(key) ?? { domain, folder, items: [] };
+    bucket.items.push(doc);
+    byKey.set(key, bucket);
+  }
+
+  return Array.from(byKey.values()).map(({ domain, folder, items }) => ({
+    params: { domain, folder },
+    props: { domain, folder, items },
+  }));
+}
+
+const { domain, folder, items } = Astro.props;
+const domainLabel = formatDomainLabel(domain);
+const folderLabel = formatSlugLabel(folder);
+
+const notes = [...items]
+  .sort((a, b) => a.data.title.localeCompare(b.data.title))
+  .map((d) => ({
+    title: d.data.title,
+    description: d.data.description,
+    href: `/${d.id}/`,
+    date:
+      d.data.date instanceof Date && !Number.isNaN(d.data.date.getTime())
+        ? d.data.date.toISOString().slice(0, 10)
+        : undefined,
+    isDraft: Boolean((d.data as { isDraft?: boolean }).isDraft),
+  }));
+---
+
+<StarlightPage
+  frontmatter={{
+    title: folderLabel,
+    description: `${notes.length} notes under ${domainLabel} / ${folderLabel}.`,
+    template: 'doc',
+    editUrl: false,
+    prev: false,
+    next: false,
+  }}
+>
+  <p class="index-count">
+    {notes.length} {notes.length === 1 ? 'note' : 'notes'} in{' '}
+    <a href={`/${domain}/`}>{domainLabel}</a>
+  </p>
+
+  <ul class="index-list index-list--detailed">
+    {
+      notes.map((note) => (
+        <li>
+          <div class="index-item-head">
+            <div class="article-row-title">
+              <a href={note.href}>{note.title}</a>
+              {note.isDraft && <span class="draft-badge">Draft</span>}
+            </div>
+            {note.date && <span class="recent-meta">{note.date}</span>}
+          </div>
+          {note.description && <p class="index-item-desc">{note.description}</p>}
+        </li>
+      ))
+    }
+  </ul>
+</StarlightPage>

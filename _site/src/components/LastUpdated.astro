@@ -1,0 +1,25 @@
+---
+import { getGitLastUpdated } from '../lib/git-dates.mjs';
+
+const entry = Astro.locals.starlightRoute?.entry;
+const lang = Astro.locals.starlightRoute?.lang ?? 'en';
+const data = entry?.data as { template?: string } | undefined;
+const isSplash = data?.template === 'splash';
+
+const lastUpdated =
+  !isSplash && entry?.id ? getGitLastUpdated(`${entry.id}.md`) : undefined;
+---
+
+{
+  lastUpdated && (
+    <p>
+      {Astro.locals.t('page.lastUpdated')}{' '}
+      <time datetime={lastUpdated.toISOString()}>
+        {lastUpdated.toLocaleDateString(lang, {
+          dateStyle: 'medium',
+          timeZone: 'UTC',
+        })}
+      </time>
+    </p>
+  )
+}

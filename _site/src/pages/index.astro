@@ -1,0 +1,120 @@
+---
+import { getCollection } from 'astro:content';
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { DOMAIN_META, formatDomainLabel } from '../lib/site-meta.mjs';
+
+const docs = await getCollection('docs');
+
+const grouped = new Map<string, typeof docs>();
+const folders = new Set<string>();
+
+for (const doc of docs) {
+  const parts = doc.id.split('/');
+  const domain = parts[0];
+  if (parts.length >= 2) {
+    folders.add(parts.slice(0, -1).join('/'));
+  }
+  const bucket = grouped.get(domain) ?? [];
+  bucket.push(doc);
+  grouped.set(domain, bucket);
+}
+
+const domainOrder = Object.keys(DOMAIN_META);
+const domains = Array.from(grouped.entries())
+  .sort((a, b) => {
+    const ai = domainOrder.indexOf(a[0]);
+    const bi = domainOrder.indexOf(b[0]);
+    return (ai === -1 ? 99 : ai) - (bi === -1 ? 99 : bi);
+  })
+  .map(([slug, items]) => ({
+    slug,
+    label: formatDomainLabel(slug),
+    desc: DOMAIN_META[slug]?.desc ?? '',
+    count: items.length,
+    href: `/${slug}/`,
+  }));
+
+const recent = [...docs]
+  .filter((d) => d.data.date instanceof Date && !Number.isNaN(d.data.date.getTime()))
+  .sort((a, b) => (b.data.date?.getTime() ?? 0) - (a.data.date?.getTime() ?? 0))
+  .slice(0, 10)
+  .map((d) => ({
+    title: d.data.title,
+    href: `/${d.id}/`,
+    date: d.data.date!.toISOString().slice(0, 10),
+    domain: formatDomainLabel(d.id.split('/')[0]),
+    isDraft: Boolean((d.data as { isDraft?: boolean }).isDraft),
+  }));
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Engineering Notes by Sujeet',
+    description:
+      'An evolving Idea Ground of engineering notes, architecture deep-dives, case studies, and references by Sujeet Jaiswal.',
+    template: 'splash',
+    hero: {
+      title: "Sujeet's Notes",
+      tagline:
+        'Engineering notes, system design deep-dives, case studies, and references — indexed directly from plain GitHub Flavored Markdown.',
+      actions: [
+        {
+          text: 'Explore Topics',
+          link: '#topics',
+          icon: 'right-arrow',
+          variant: 'primary',
+        },
+        {
+          text: 'Latest Notes',
+          link: '#recent',
+          variant: 'minimal',
+        },
+      ],
+    },
+  }}
+>
+  <div class="home-wrap">
+    <div class="home-stats">
+      <span><strong>{docs.length}</strong> notes</span>
+      <span><strong>{domains.length}</strong> domains</span>
+      <span><strong>{folders.size}</strong> topic folders</span>
+      <span class="home-quick-links">
+        <a href="/articles/">All Articles</a>
+        <a href="/topics/">Topics</a>
+      </span>
+    </div>
+
+    <h2 id="topics">Browse by Domain</h2>
+    <div class="domain-grid">
+      {domains.map((domain) => (
+        <a class="domain-card" href={domain.href}>
+          <div class="domain-card-head">
+            <h3>{domain.label}</h3>
+            <span class="domain-count">
+              {domain.count} {domain.count === 1 ? 'note' : 'notes'}
+            </span>
+          </div>
+          {domain.desc && <p>{domain.desc}</p>}
+        </a>
+      ))}
+    </div>
+
+    <div class="section-head-row">
+      <h2 id="recent">Recently Written</h2>
+      <a class="section-head-link" href="/articles/">View all →</a>
+    </div>
+    <ul class="recent-list">
+      {recent.map((item) => (
+        <li>
+          <div class="article-row-title">
+            <a href={item.href}>{item.title}</a>
+            {item.isDraft && <span class="draft-badge">Draft</span>}
+          </div>
+          <span class="recent-meta">
+            {item.domain} · {item.date}
+          </span>
+        </li>
+      ))}
+    </ul>
+  </div>
+</StarlightPage>

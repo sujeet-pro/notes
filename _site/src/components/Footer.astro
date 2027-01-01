@@ -1,0 +1,121 @@
+---
+import Default from '@astrojs/starlight/components/Footer.astro';
+import { SOCIAL_LINKS } from '../lib/social-links.mjs';
+---
+
+<Default />
+
+<div class="site-footer" data-pagefind-ignore>
+  {
+    SOCIAL_LINKS.length > 0 && (
+      <nav class="site-footer-links" aria-label="Elsewhere">
+        {SOCIAL_LINKS.map((item) => (
+          <a href={item.href} target="_blank" rel="noopener">
+            {item.label}
+          </a>
+        ))}
+      </nav>
+    )
+  }
+  <p class="idea-ground-footer">
+    Idea Ground — ideation notes that may contain inaccuracies; periodically
+    fact-checked.{' '}
+    <a href="/notice/">About these notes, and how to object</a>
+    {' · '}
+    <a
+      href="https://github.com/sujeet-pro/notes/commits/main"
+      target="_blank"
+      rel="noopener"
+    >
+      History
+    </a>
+  </p>
+</div>
+
+<script>
+  const blocks = document.querySelectorAll<HTMLElement>('.mermaid-block');
+
+  if (blocks.length > 0) {
+    let mermaidPromise: Promise<typeof import('mermaid').default> | null = null;
+
+    const getTheme = () =>
+      document.documentElement.getAttribute('data-theme') === 'light'
+        ? 'default'
+        : 'dark';
+
+    const renderAll = async () => {
+      if (!mermaidPromise) {
+        mermaidPromise = import('mermaid').then((m) => m.default);
+      }
+      const mermaid = await mermaidPromise;
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: getTheme(),
+        securityLevel: 'loose',
+      });
+
+      const list = Array.from(blocks);
+      for (let i = 0; i < list.length; i++) {
+        const el = list[i];
+        const source = el.getAttribute('data-mermaid-source');
+        if (!source) continue;
+        try {
+          const { svg } = await mermaid.render(`mermaid-svg-${i}-${Date.now()}`, source);
+          el.innerHTML = svg;
+        } catch (err) {
+          el.innerHTML = '';
+          const pre = document.createElement('pre');
+          pre.className = 'mermaid-fallback';
+          pre.textContent = source;
+          el.appendChild(pre);
+          console.warn('Mermaid render failed:', err);
+        }
+      }
+    };
+
+    renderAll();
+
+    let lastTheme = getTheme();
+    const observer = new MutationObserver(() => {
+      const nextTheme = getTheme();
+      if (nextTheme !== lastTheme) {
+        lastTheme = nextTheme;
+        renderAll();
+      }
+    });
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme'],
+    });
+  }
+</script>
+
+<script>
+  const links = document.querySelectorAll<HTMLAnchorElement>('a.note-image');
+
+  if (links.length > 0) {
+    const dialog = document.createElement('dialog');
+    dialog.className = 'image-zoom';
+    dialog.innerHTML =
+      '<button type="button" class="image-zoom-close" aria-label="Close">×</button><div class="image-zoom-stage"><img alt=""></div>';
+    document.body.append(dialog);
+
+    const image = dialog.querySelector('img')!;
+    image.addEventListener('click', () => dialog.classList.toggle('is-actual-size'));
+    dialog.querySelector('button')!.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', (event) => {
+      if (event.target !== image) dialog.close();
+    });
+
+    for (const link of links) {
+      link.addEventListener('click', (event) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+        event.preventDefault();
+        image.src = link.href;
+        image.alt = link.querySelector('img')?.alt ?? '';
+        dialog.classList.remove('is-actual-size');
+        dialog.showModal();
+      });
+    }
+  }
+</script>

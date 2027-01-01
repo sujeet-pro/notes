@@ -1,0 +1,101 @@
+/**
+ * All 46 URLs discovered from the existing GitBook sitemap:
+ *   https://notes.sujeet.pro/architecture/sitemap-pages.xml
+ *
+ * Rendered by Astro as static redirect HTML pages with <meta http-equiv="refresh">
+ * and <link rel="canonical"> so existing links keep working on GitHub Pages.
+ */
+export const legacyRedirects = {
+  '/architecture': '/',
+  '/architecture/system-design/about-system-design':
+    '/system-design/fundamentals/about-system-design/',
+  '/architecture/system-design/non-functional-system-characterstics':
+    '/system-design/fundamentals/non-functional-system-characteristics/',
+  '/architecture/system-design/back-of-the-envelope-calculations':
+    '/system-design/fundamentals/system-design-process-notes/',
+  '/architecture/system-design/dns':
+    '/web-foundations/networking/dns-records-ttl-and-caching/',
+  '/architecture/system-design/load-balancers':
+    '/system-design/fundamentals/load-balancers-architecture/',
+  '/architecture/system-design/databases':
+    '/system-design/fundamentals/choosing-storage-sql-vs-nosql/',
+  '/architecture/system-design/key-value-store':
+    '/system-design/problems/design-key-value-store/',
+  '/architecture/system-design/cdn':
+    '/web-foundations/networking/http-caching-cdns-and-invalidation/',
+  '/architecture/system-design/sequencer':
+    '/system-design/fundamentals/unique-id-generation/',
+  '/architecture/system-design/distributed-monitoring':
+    '/system-design/fundamentals/distributed-monitoring/',
+  '/architecture/system-design/distributed-monitoring/monitoring-server-side-errors':
+    '/platform-engineering/observability/logging-metrics-tracing/',
+  '/architecture/system-design/distributed-monitoring/monitoring-client-side-errors':
+    '/platform-engineering/observability/performance-monitoring-client/',
+  '/architecture/system-design/distributed-cache':
+    '/system-design/fundamentals/distributed-cache-design/',
+  '/architecture/system-design/distributed-cache/introduction':
+    '/system-design/fundamentals/distributed-cache-design/',
+  '/architecture/system-design/distributed-cache/high-level-design':
+    '/system-design/fundamentals/distributed-cache-design/',
+  '/architecture/system-design/distributed-messaging-queues':
+    '/system-design/distributed-systems/queues-pubsub-and-backpressure/',
+  '/architecture/system-design/pub-sub-system':
+    '/system-design/distributed-systems/queues-pubsub-and-backpressure/',
+  '/architecture/system-design/rate-limiter':
+    '/system-design/problems/design-api-rate-limiter/',
+  '/architecture/system-design/blob-store':
+    '/system-design/fundamentals/blob-storage-design/',
+  '/architecture/system-design/distributed-search':
+    '/system-design/fundamentals/distributed-search-engine/',
+  '/architecture/system-design/distributed-logging':
+    '/system-design/fundamentals/distributed-logging-system/',
+  '/architecture/system-design/distributed-task-scheduler':
+    '/system-design/fundamentals/task-scheduler-design/',
+  '/architecture/system-design/shared-counter':
+    '/system-design/fundamentals/sharded-counters/',
+  '/architecture/design-problems/design-youtube':
+    '/system-design/problems/design-youtube-video-platform/',
+  // No standalone Quora note exists in this repo; send to system-design overview.
+  '/architecture/design-problems/design-quora':
+    '/system-design/fundamentals/about-system-design/',
+  '/architecture/design-problems/design-google-maps':
+    '/system-design/problems/design-google-maps/',
+  '/architecture/design-problems/design-yelp':
+    '/system-design/problems/design-yelp-proximity-service/',
+  '/architecture/design-problems/design-uber':
+    '/system-design/problems/design-uber-ride-hailing/',
+  '/architecture/design-problems/design-twitter':
+    '/system-design/case-studies/twitter-timeline-architecture/',
+  '/architecture/design-problems/design-newsfeed-system':
+    '/system-design/problems/design-social-feed/',
+  '/architecture/design-problems/design-instagram':
+    '/system-design/problems/design-instagram-photo-sharing/',
+  '/architecture/design-problems/design-tiny-url':
+    '/system-design/problems/url-shortener-design/',
+  '/architecture/design-problems/design-web-crawler':
+    '/system-design/problems/design-web-crawler/',
+  '/architecture/design-problems/design-whatsapp':
+    '/system-design/problems/design-real-time-chat-messaging/',
+  '/architecture/design-problems/design-typeahead':
+    '/system-design/problems/design-search-autocomplete/',
+  '/architecture/design-problems/design-google-docs':
+    '/system-design/problems/design-google-docs-collaboration/',
+  '/architecture/design-patterns/monads':
+    '/computer-science/design-patterns/monads/',
+  '/architecture/design-patterns/singleton':
+    '/computer-science/design-patterns/singleton-pattern/',
+  '/architecture/topics/cap-theorem':
+    '/system-design/distributed-systems/consistency-models-cap-pacelc/',
+  '/architecture/topics/acid':
+    '/system-design/fundamentals/transactions-isolation-and-acid/',
+  '/architecture/topics/consistency':
+    '/system-design/distributed-systems/consistency-models-cap-pacelc/',
+  '/architecture/topics/failure-models':
+    '/system-design/distributed-systems/failure-modes-and-resilience/',
+  '/architecture/misc/preparing-for-sdi':
+    '/leadership-and-career/interviews/preparing-for-system-design-interviews/',
+  '/architecture/misc/public-apis':
+    '/research-and-reference/misc/public-apis-reference/',
+  '/architecture/misc/glossary':
+    '/research-and-reference/misc/tech-glossary/',
+};

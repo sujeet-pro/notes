@@ -1,0 +1,35 @@
+---
+import { Icon } from '@astrojs/starlight/components';
+
+const entry = Astro.locals.starlightRoute?.entry;
+const data = entry?.data as { template?: string } | undefined;
+const isSplash = data?.template === 'splash';
+const id = entry?.id;
+const editUrl =
+  !isSplash && id
+    ? `https://github.com/sujeet-pro/notes/edit/main/${id}.md`
+    : undefined;
+---
+
+{
+  editUrl && (
+    <a href={editUrl} class="sl-flex print:hidden" target="_blank" rel="noopener">
+      <Icon name="pencil" size="1.2em" />
+      {Astro.locals.t('page.editLink')}
+    </a>
+  )
+}
+
+<style>
+  @layer starlight.core {
+    a {
+      gap: 0.5rem;
+      align-items: center;
+      text-decoration: none;
+      color: var(--sl-color-gray-3);
+    }
+    a:hover {
+      color: var(--sl-color-white);
+    }
+  }
+</style>

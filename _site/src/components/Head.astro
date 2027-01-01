@@ -1,0 +1,31 @@
+---
+const { head, entry } = Astro.locals.starlightRoute;
+const isHome = Astro.url.pathname === '/' || Astro.url.pathname === '';
+const isDraft = Boolean((entry?.data as { isDraft?: boolean } | undefined)?.isDraft);
+
+const processedHead = head.map((item) => {
+  if (isHome && item.tag === 'title') {
+    return { ...item, content: 'Engineering Notes by Sujeet' };
+  }
+  if (isHome && item.tag === 'meta' && item.attrs?.property === 'og:title') {
+    return {
+      ...item,
+      attrs: { ...item.attrs, content: 'Engineering Notes by Sujeet' },
+    };
+  }
+  if (item.tag === 'meta' && item.attrs?.name === 'robots') {
+    return {
+      ...item,
+      attrs: {
+        ...item.attrs,
+        content: isDraft ? 'noindex, nofollow' : 'index, follow',
+      },
+    };
+  }
+  return item;
+});
+---
+
+{processedHead.map(({ tag: Tag, attrs, content }) => (
+  <Tag {...attrs} set:html={content} />
+))}

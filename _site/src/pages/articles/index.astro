@@ -1,0 +1,90 @@
+---
+import { getCollection } from 'astro:content';
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { formatDomainLabel, formatSlugLabel } from '../../lib/site-meta.mjs';
+
+const docs = await getCollection('docs');
+
+const items = [...docs]
+  .map((d) => {
+    const parts = d.id.split('/');
+    const domain = parts[0];
+    const folder = parts[1];
+    const dateObj =
+      d.data.date instanceof Date && !Number.isNaN(d.data.date.getTime())
+        ? d.data.date
+        : undefined;
+    return {
+      title: d.data.title,
+      href: `/${d.id}/`,
+      date: dateObj ? dateObj.toISOString().slice(0, 10) : undefined,
+      year: dateObj ? String(dateObj.getUTCFullYear()) : 'Undated',
+      ts: dateObj ? dateObj.getTime() : 0,
+      domainLabel: formatDomainLabel(domain),
+      folderLabel: folder ? formatSlugLabel(folder) : undefined,
+      isDraft: Boolean((d.data as { isDraft?: boolean }).isDraft),
+    };
+  })
+  .sort((a, b) => b.ts - a.ts || a.title.localeCompare(b.title));
+
+const byYear = new Map<string, typeof items>();
+for (const item of items) {
+  const bucket = byYear.get(item.year) ?? [];
+  bucket.push(item);
+  byYear.set(item.year, bucket);
+}
+
+const years = Array.from(byYear.entries());
+const headings = years.map(([year, list]) => ({
+  depth: 2,
+  slug: `year-${year.toLowerCase()}`,
+  text: `${year} (${list.length})`,
+}));
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'All Articles',
+    description: `All ${items.length} engineering notes sorted by published date.`,
+    template: 'doc',
+    editUrl: false,
+    prev: false,
+    next: false,
+    tableOfContents: { minHeadingLevel: 2, maxHeadingLevel: 2 },
+  }}
+  headings={headings}
+>
+  <p class="index-lead">
+    Every note sorted chronologically by published date (newest first). Looking for a topical view? Browse{' '}
+    <a href="/topics/">topics</a>.
+  </p>
+  <p class="index-count">{items.length} total articles</p>
+
+  {
+    years.map(([year, list]) => (
+      <section class="index-section">
+        <div class="index-section-head">
+          <h2 id={`year-${year.toLowerCase()}`}>{year}</h2>
+          <span>
+            {list.length} {list.length === 1 ? 'note' : 'notes'}
+          </span>
+        </div>
+        <ul class="index-list">
+          {list.map((note) => (
+            <li>
+              <div class="article-row-title">
+                <a href={note.href}>{note.title}</a>
+                {note.isDraft && <span class="draft-badge">Draft</span>}
+                <span class="article-row-topic">
+                  {note.domainLabel}
+                  {note.folderLabel ? ` / ${note.folderLabel}` : ''}
+                </span>
+              </div>
+              {note.date && <span class="recent-meta">{note.date}</span>}
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))
+  }
+</StarlightPage>

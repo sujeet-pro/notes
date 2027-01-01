@@ -1,0 +1,96 @@
+---
+import { getCollection } from 'astro:content';
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { DOMAIN_META, formatDomainLabel, formatSlugLabel } from '../../lib/site-meta.mjs';
+
+export async function getStaticPaths() {
+  const docs = await getCollection('docs');
+  const byDomain = new Map<string, typeof docs>();
+
+  for (const doc of docs) {
+    const domain = doc.id.split('/')[0];
+    const bucket = byDomain.get(domain) ?? [];
+    bucket.push(doc);
+    byDomain.set(domain, bucket);
+  }
+
+  return Array.from(byDomain.entries()).map(([domain, items]) => ({
+    params: { domain },
+    props: { domain, items },
+  }));
+}
+
+const { domain, items } = Astro.props;
+const domainLabel = formatDomainLabel(domain);
+const domainDesc = DOMAIN_META[domain]?.desc ?? `Notes under ${domainLabel}.`;
+
+const byFolder = new Map<string, typeof items>();
+for (const doc of items) {
+  const folder = doc.id.split('/')[1] ?? '_root';
+  const bucket = byFolder.get(folder) ?? [];
+  bucket.push(doc);
+  byFolder.set(folder, bucket);
+}
+
+const folders = Array.from(byFolder.entries())
+  .sort((a, b) => a[0].localeCompare(b[0]))
+  .map(([slug, docs]) => ({
+    slug,
+    label: formatSlugLabel(slug),
+    href: `/${domain}/${slug}/`,
+    notes: [...docs]
+      .sort((a, b) => a.data.title.localeCompare(b.data.title))
+      .map((d) => ({
+        title: d.data.title,
+        href: `/${d.id}/`,
+        date:
+          d.data.date instanceof Date && !Number.isNaN(d.data.date.getTime())
+            ? d.data.date.toISOString().slice(0, 10)
+            : undefined,
+        isDraft: Boolean((d.data as { isDraft?: boolean }).isDraft),
+      })),
+  }));
+---
+
+<StarlightPage
+  frontmatter={{
+    title: domainLabel,
+    description: domainDesc,
+    template: 'doc',
+    editUrl: false,
+    prev: false,
+    next: false,
+  }}
+>
+  <p class="index-lead">{domainDesc}</p>
+  <p class="index-count">
+    {items.length} {items.length === 1 ? 'note' : 'notes'} across{' '}
+    {folders.length} {folders.length === 1 ? 'topic' : 'topics'}
+  </p>
+
+  {
+    folders.map((folder) => (
+      <section class="index-section">
+        <div class="index-section-head">
+          <h2>
+            <a href={folder.href}>{folder.label}</a>
+          </h2>
+          <span>
+            {folder.notes.length} {folder.notes.length === 1 ? 'note' : 'notes'}
+          </span>
+        </div>
+        <ul class="index-list">
+          {folder.notes.map((note) => (
+            <li>
+              <div class="article-row-title">
+                <a href={note.href}>{note.title}</a>
+                {note.isDraft && <span class="draft-badge">Draft</span>}
+              </div>
+              {note.date && <span class="recent-meta">{note.date}</span>}
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))
+  }
+</StarlightPage>

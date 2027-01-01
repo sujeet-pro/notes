@@ -1,0 +1,120 @@
+---
+import Default from '@astrojs/starlight/components/PageTitle.astro';
+import { formatDomainLabel, formatSlugLabel } from '../lib/site-meta.mjs';
+
+const entry = Astro.locals.starlightRoute?.entry;
+const data = entry?.data as
+  | {
+      title?: string;
+      date?: Date;
+      lastVerified?: Date;
+      tags?: string[];
+      template?: string;
+      isDraft?: boolean;
+    }
+  | undefined;
+
+const pathname = Astro.url.pathname.replace(/^\/|\/$/g, '');
+const pathParts = pathname ? pathname.split('/') : [];
+const isHome = pathParts.length === 0;
+const isSplash = data?.template === 'splash';
+const isNote = pathParts.length >= 3 && !isSplash;
+const isDraft = Boolean(data?.isDraft);
+
+const TOP_PAGE_LABELS: Record<string, string> = {
+  articles: 'All Articles',
+  topics: 'Topics',
+};
+
+const crumbs: Array<{ label: string; href?: string }> = [];
+if (!isHome) {
+  crumbs.push({ label: 'Home', href: '/' });
+  if (pathParts.length >= 1) {
+    const first = pathParts[0];
+    crumbs.push({
+      label: TOP_PAGE_LABELS[first] ?? formatDomainLabel(first),
+      href: pathParts.length > 1 ? `/${first}/` : undefined,
+    });
+  }
+  if (pathParts.length >= 2) {
+    const domain = pathParts[0];
+    const folder = pathParts[1];
+    crumbs.push({
+      label: formatSlugLabel(folder),
+      href: pathParts.length > 2 ? `/${domain}/${folder}/` : undefined,
+    });
+  }
+  if (pathParts.length >= 3) {
+    crumbs.push({
+      label: data?.title ?? formatSlugLabel(pathParts[pathParts.length - 1]),
+    });
+  }
+}
+
+const formattedDate =
+  isNote && data?.date instanceof Date && !Number.isNaN(data.date.getTime())
+    ? data.date.toISOString().slice(0, 10)
+    : undefined;
+const verified =
+  isNote && data?.lastVerified instanceof Date && !Number.isNaN(data.lastVerified.getTime())
+    ? data.lastVerified.toISOString().slice(0, 10)
+    : undefined;
+const tags = isNote && Array.isArray(data?.tags) ? data.tags : [];
+---
+
+{
+  isDraft && (
+    <div class="draft-notice" role="note" data-pagefind-ignore>
+      <strong>Draft:</strong> This note is still a work in progress and is excluded from search engine indexing.
+    </div>
+  )
+}
+
+{
+  crumbs.length > 0 && (
+    <nav class="note-breadcrumb" aria-label="Breadcrumb" data-pagefind-ignore>
+      <ol>
+        {crumbs.map((crumb, idx) => (
+          <li>
+            {idx > 0 && (
+              <span class="crumb-sep" aria-hidden="true">
+                /
+              </span>
+            )}
+            {crumb.href ? (
+              <a href={crumb.href}>{crumb.label}</a>
+            ) : (
+              <span aria-current="page">{crumb.label}</span>
+            )}
+          </li>
+        ))}
+      </ol>
+    </nav>
+  )
+}
+
+<Default />
+
+{
+  isNote && (formattedDate || tags.length > 0) && (
+    <div class="note-meta">
+      {formattedDate && (
+        <span class="note-meta-date" title="Original note date">
+          Written {formattedDate}
+        </span>
+      )}
+      {verified && (
+        <span class="note-meta-date" title="Claims last checked">
+          Verified {verified}
+        </span>
+      )}
+      {tags.length > 0 && (
+        <div class="note-meta-tags">
+          {tags.map((tag) => (
+            <span class="note-tag">#{tag}</span>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
