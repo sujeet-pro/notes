@@ -460,7 +460,7 @@ Default to form-level state because it is the simplest mental model. Move to sub
 
 ### State dimensions every form library tracks
 
-Form state is not just `{ values, errors }`. The libraries that scale expose much the same handful of orthogonal flags so the UI can answer "should I show the error yet?" without lying. The names below are generic; React Hook Form spells them `isDirty`/`dirtyFields`, `touchedFields`, `isSubmitting`, `submitCount`, `isValidating`[^rhf-formstate] and has no `visited` flag (Final Form does). Other libraries differ in spelling and coverage:
+Form state is not just `{ values, errors }`. The libraries that scale expose much the same handful of orthogonal flags so the UI can answer "should I show the error yet?" without lying. The names below are generic; React Hook Form spells them `isDirty`/`dirtyFields`, `touchedFields`, `isSubmitting`, `submitCount`, `isValidating` ([docs][rhf-formstate]) and has no `visited` flag (Final Form does). Other libraries differ in spelling and coverage:
 
 | Flag           | Becomes true when                              | Used to drive                            |
 | -------------- | ---------------------------------------------- | ---------------------------------------- |
@@ -1513,7 +1513,7 @@ function LoginForm() {
 }
 ```
 
-## References
+## Further reading
 
 - [JSON Schema specification (Draft 2020-12)][json-schema-spec] — data shape and validation constraints.
 - [JSON Schema conditional validation][json-schema-conditionals] — `if` / `then` / `else` semantics.
@@ -1534,21 +1534,14 @@ function LoginForm() {
 - [Adrian Roselli — Exposing field errors][adrian-roselli] — accessible error patterns.
 - [Smashing — accessible form validation guide][smashing-a11y] — WCAG-compliant validation patterns.
 - [MDN — IndexedDB API][mdn-idb] — client-side storage for drafts.
-- [MDN — Storage quotas and eviction][mdn-storage-quotas] — quota model and `navigator.storage`.
-- [web.dev — Storage for the web][web-dev-storage] — practical quota numbers per browser.
 - [web.dev — RAIL model][web-dev-rail] — the 16 ms / 50 ms / 100 ms budgets.
-- [web.dev — Interaction to Next Paint][web-dev-inp] — current responsiveness Core Web Vital.
-- [W3C — Long Tasks API][long-tasks-w3c] — surfacing tasks ≥ 50 ms.
-- [web.dev — Web workers off the main thread][web-dev-workers] — moving validation off the UI thread.
 - [`localForage`][localforage] — wrapper over IndexedDB.
 - [`react-window`][react-window] — list virtualization.
 - [Typeform Developer Platform][typeform-create-api] — Create API and Logic Jumps.
 - [Form.io open source][formio-os] — schema-driven enterprise builder.
 - [Form.io renderer guide][formio-renderer] — embedded JS SDK that consumes the schema.
 - [RFC 9457 — Problem Details for HTTP APIs][rfc-9457] — server error envelope; obsoletes RFC 7807.
-- [RFC 6901 — JSON Pointer][rfc-6901] — addressing nested fields in submissions and errors.
 - [IETF `Idempotency-Key` header draft][idempotency-draft] — safe retries for `POST` submissions.
-- [Stripe — Idempotent requests][stripe-idempotency] — production reference implementation.
 - [WAI-ARIA Authoring Practices — Combobox][apg-combobox] — autocomplete, listbox, and search-in-select patterns.
 - [Zod — Customizing errors][zod-errors] — per-rule messages, locales, and error maps.
 - [zod-i18n-map][zod-i18n-map] — translate Zod's default messages with `i18next`.
@@ -1599,7 +1592,6 @@ function LoginForm() {
 [zod-i18n-map]: https://github.com/aiji42/zod-i18n
 [mongo-versioning]: https://www.mongodb.com/docs/manual/data-modeling/design-patterns/data-versioning/schema-versioning/
 [tus]: https://tus.io/
-
 [^web-workers]: [web.dev — Use web workers to run JavaScript off the browser's main thread](https://web.dev/articles/off-main-thread). Workers cannot touch the DOM but can run pure validators (Zod, AJV) without stalling input.
 [^long-tasks]: [W3C — Long Tasks API Level 1](https://www.w3.org/TR/longtasks-1/). Tasks ≥ 50 ms are reported via `PerformanceObserver` with `entryType: "longtask"`.
 [^mdn-quotas]: [MDN — Storage quotas and eviction criteria](https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria). `localStorage` is capped at 5 MiB per origin.

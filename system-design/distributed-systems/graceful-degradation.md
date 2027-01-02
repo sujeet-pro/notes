@@ -752,7 +752,7 @@ The blog also emphasizes an "awareness phase" — surface the impending trip to 
 
 Beyond pods, Shopify's open-sourced [Semian](https://github.com/Shopify/semian) library provides per-resource circuit breakers for MySQL, Redis and Memcached [^shopify-cb-misconfig], and [Toxiproxy](https://github.com/Shopify/toxiproxy) injects network failures in development and test environments, so failure paths run before production runs them for you. Non-essential features such as recommendations, recently viewed items and wish lists are the natural candidates to shed before checkout.
 
-The scale numbers are useful as a forcing function. Shopify's BFCM 2024 infrastructure recap reported peak sales of $4.6 M/min, peak app-server traffic of 80 M req/min, and 12 TB/min of data on Black Friday [^shopify-bfcm-2024]; BFCM 2025 numbers were higher still — peak sales of $5.1 M/min and 489 M req/min at the edge [^shopify-bfcm-2025]. None of that is achievable without aggressive degradation rules.
+The scale numbers are useful as a forcing function. Shopify's BFCM 2024 infrastructure recap reported peak sales of \$4.6 M/min, peak app-server traffic of 80 M req/min, and 12 TB/min of data on Black Friday [^shopify-bfcm-2024]; BFCM 2025 numbers were higher still — peak sales of \$5.1 M/min and 489 M req/min at the edge [^shopify-bfcm-2025]. None of that is achievable without aggressive degradation rules.
 
 ### Discord: backpressure and request coalescing
 
@@ -853,8 +853,6 @@ A service mesh is the quickest start for a mixed-language estate, since it needs
 - [ ] **Run failure-mode tests** (Toxiproxy, Chaos Monkey, fault injection) before production.
 - [ ] **Document recovery.** How does an operator confirm health and re-promote a service?
 
-## References
-
 [^releaseit]: Michael Nygard. *Release It! Design and Deploy Production-Ready Software*, 2nd ed. (Pragmatic Bookshelf, 2018). <https://pragprog.com/titles/mnee2/release-it-second-edition/>
 [^sre-overload]: Alejandro Forero Cuervo et al. "Handling Overload," *Site Reliability Engineering* (O'Reilly / Google, 2016), Ch. 21. <https://sre.google/sre-book/handling-overload/>
 [^aws-jitter]: Marc Brooker. "Timeouts, retries and backoff with jitter," AWS Builders' Library. <https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/>
@@ -871,8 +869,8 @@ A service mesh is the quickest start for a mixed-language estate, since it needs
 [^shopify-pods]: Xavier Denis. "A Pods Architecture To Allow Shopify To Scale," Shopify Engineering, 2018-03-02. <https://shopify.engineering/a-pods-architecture-to-allow-shopify-to-scale>
 [^aws-cells-faq]: AWS. "FAQ," Reducing the Scope of Impact with Cell-Based Architecture. <https://docs.aws.amazon.com/wellarchitected/latest/reducing-scope-of-impact-with-cell-based-architecture/faq.html>
 [^shopify-cb-misconfig]: Shopify Engineering. "Your Circuit Breaker is Misconfigured." <https://shopify.engineering/circuit-breaker-misconfigured>
-[^shopify-bfcm-2024]: Shopify. "BFCM 2024 by the numbers" — peak $4.6 M/min, 80 M app-server req/min, 12 TB/min on Black Friday. <https://www.shopify.com/news/bfcm-data-2024>
-[^shopify-bfcm-2025]: Shopify. "Shopify Merchants Achieve Record-Breaking $14.6 Billion in BFCM 2025" — peak $5.1 M/min, 489 M edge req/min. <https://www.shopify.com/investors/press-releases/shopify-merchants-achieve-record-breaking-14-6-billion-in-black-friday-cyber-monday-sales>
+[^shopify-bfcm-2024]: Shopify. "BFCM 2024 by the numbers" — peak \$4.6 M/min, 80 M app-server req/min, 12 TB/min on Black Friday. <https://www.shopify.com/news/bfcm-data-2024>
+[^shopify-bfcm-2025]: Shopify. "Shopify Merchants Achieve Record-Breaking \$14.6 Billion in BFCM 2025" — peak \$5.1 M/min, 489 M edge req/min. <https://www.shopify.com/investors/press-releases/shopify-merchants-achieve-record-breaking-14-6-billion-in-black-friday-cyber-monday-sales>
 [^discord-genstage]: Discord. "How Discord Handles Push Request Bursts of Over a Million per Minute with Elixir's GenStage." <https://discord.com/blog/how-discord-handles-push-request-bursts-of-over-a-million-per-minute-with-elixirs-genstage>
 [^discord-data]: Discord. "How Discord Stores Trillions of Messages," 2023-03-06 — data services and request coalescing. <https://discord.com/blog/how-discord-stores-trillions-of-messages>
 [^posthog-resilience]: PostHog. "How we made feature flags faster and more reliable." <https://posthog.com/blog/how-we-improved-feature-flags-resiliency>

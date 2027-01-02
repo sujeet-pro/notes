@@ -578,9 +578,8 @@ dig example.com RRSIG +dnssec +multiline | grep -A1 "RRSIG"
 - For full hostname privacy, layer **ECH** over DoH/DoT — with the explicit caveat that ECH's privacy property is only as good as the DNS lookup that fetched its key.
 - Treat root key changes as planned events: the KSK rollover happened in October 2026, KSK-2017 is due to be revoked in January 2027, and an RSA to ECDSA algorithm change is planned after that. Validators with stale trust anchors answer `SERVFAIL`.
 
-## References
+## Further reading
 
-- [RFC 4033 — DNSSEC Introduction and Requirements](https://datatracker.ietf.org/doc/html/rfc4033)
 - [RFC 4034 — DNSSEC Resource Records](https://datatracker.ietf.org/doc/html/rfc4034)
 - [RFC 4035 — DNSSEC Protocol Modifications](https://datatracker.ietf.org/doc/html/rfc4035)
 - [RFC 5011 — Automated Updates of DNSSEC Trust Anchors](https://datatracker.ietf.org/doc/html/rfc5011)

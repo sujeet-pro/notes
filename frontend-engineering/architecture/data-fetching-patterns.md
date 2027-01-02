@@ -1084,27 +1084,20 @@ Where they differ in practice:
 - **Gate prefetch on Network Information.** `connection.saveData` and `connection.effectiveType` exist for a reason; ignoring them turns an optimisation into a regression on metered links.
 - **Scope SSR caches per request.** Fresh client per request is the only safe default; sharing one across requests is how you leak `User:1` from one user to the next.
 
-## References
+## Further reading
 
 **Specifications**
 
-- [RFC 9110 — HTTP Semantics](https://www.rfc-editor.org/rfc/rfc9110.html)
 - [RFC 9111 — HTTP Caching](https://www.rfc-editor.org/rfc/rfc9111.html)
 - [RFC 9113 — HTTP/2](https://www.rfc-editor.org/rfc/rfc9113.html) and [RFC 9114 — HTTP/3](https://www.rfc-editor.org/rfc/rfc9114.html)
-- [RFC 5861 — Cache-Control extensions for stale content](https://www.rfc-editor.org/rfc/rfc5861.html)
 - [RFC 8297 — 103 Early Hints](https://www.rfc-editor.org/rfc/rfc8297.html)
 - [RFC 6455 — The WebSocket Protocol](https://www.rfc-editor.org/rfc/rfc6455.html)
 - [WHATWG Fetch](https://fetch.spec.whatwg.org/), [Streams](https://streams.spec.whatwg.org/) and [Server-Sent Events](https://html.spec.whatwg.org/multipage/server-sent-events.html)
 - [W3C WebTransport](https://www.w3.org/TR/webtransport/)
 - [GraphQL specification](https://spec.graphql.org/) and [JSON-RPC 2.0](https://www.jsonrpc.org/specification)
-- [draft-ietf-httpapi-idempotency-key-header](https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/) (Working Group draft)
 
 **Libraries and engineering**
 
 - [React: `Suspense`](https://react.dev/reference/react/Suspense), [`use`](https://react.dev/reference/react/use), [`useTransition`](https://react.dev/reference/react/useTransition)
-- [Next.js caching guide](https://nextjs.org/docs/app/guides/caching-without-cache-components)
-- [TanStack Query](https://tanstack.com/query/v5/docs/framework/react/guides/important-defaults), [SWR](https://swr.vercel.app/docs/api), [Apollo Client](https://www.apollographql.com/docs/react/caching/cache-configuration), [Relay](https://relay.dev/docs/guides/persisted-queries/), [RTK Query](https://redux-toolkit.js.org/rtk-query/usage/cache-behavior)
 - [tRPC](https://trpc.io/docs), [Connect](https://connectrpc.com/), [gRPC-Web](https://grpc.io/blog/state-of-grpc-web/)
-- [AWS Builders' Library: Timeouts, retries, and backoff with jitter](https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/)
-- [Markus Winand: Use The Index, Luke, on paging without offset](https://use-the-index-luke.com/no-offset)
 - [MDN: HTTP caching](https://developer.mozilla.org/en-US/docs/Web/HTTP/Caching) and [conditional requests](https://developer.mozilla.org/en-US/docs/Web/HTTP/Conditional_requests)

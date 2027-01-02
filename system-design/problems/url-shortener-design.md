@@ -1366,44 +1366,21 @@ Each redirect carries a trace ID propagated through CDN → LB → service → c
 | CDN                    | Content Delivery Network — edge caching for global low latency              |
 | Hot key                | A cache key receiving disproportionate traffic (viral links)                |
 
-### References
+### Further reading
 
-- [Bitly — Lessons Learned Building a Distributed System That Handles 6 Billion Clicks a Month (2014)](https://highscalability.com/bitly-lessons-learned-building-a-distributed-system-that-han/) — primary source for scale numbers and SOA architecture pattern.
 - [Bitly — NSQ: realtime distributed message processing at scale](https://word.bitly.com/post/33232969144/nsq) — origin of NSQ; useful baseline for async messaging design.
-- [Twitter Engineering — Announcing Snowflake (2010)](https://blog.x.com/engineering/en_us/a/2010/announcing-snowflake) — original Snowflake design.
-- [Snowflake ID — Wikipedia](https://en.wikipedia.org/wiki/Snowflake_ID) — concise reference for the 64-bit layout.
-- [RFC 9110 — HTTP Semantics, §15.4.2 (301), §15.4.3 (302)](https://www.rfc-editor.org/rfc/rfc9110.html#name-301-moved-permanently)
-- [RFC 9111 — HTTP Caching, §4.2.2 (Calculating Heuristic Freshness)](https://www.rfc-editor.org/rfc/rfc9111.html#name-calculating-heuristic-fresh)
-- [Apache Cassandra — Counter columns (`COUNTER` data type)](https://cassandra.apache.org/doc/latest/cassandra/developing/cql/types.html)
-- [Apache Cassandra — Leveled Compaction Strategy](https://cassandra.apache.org/doc/latest/cassandra/managing/operating/compaction/lcs.html)
-- [Google Web Risk API — Quotas and limits](https://docs.cloud.google.com/web-risk/quotas)
-- [ClickHouse — Use materialized views](https://clickhouse.com/docs/best-practices/use-materialized-views) and [Choosing a partitioning key](https://clickhouse.com/docs/best-practices/choosing-a-partitioning-key)
-- [AWS Database Blog — DynamoDB partitions, hot keys, and split-for-heat](https://aws.amazon.com/blogs/database/part-2-scaling-dynamodb-how-partitions-hot-keys-and-split-for-heat-impact-performance/)
 
 [^bitly-scale]: [Bitly: Lessons Learned Building a Distributed System That Handles 6 Billion Clicks a Month](https://highscalability.com/bitly-lessons-learned-building-a-distributed-system-that-han/), High Scalability summary of a Bitly engineering presentation, July 2014.
-
 [^snowflake-2010]: [Announcing Snowflake](https://blog.x.com/engineering/en_us/a/2010/announcing-snowflake), Twitter (now X) Engineering Blog, June 2010. The original announcement of the design.
-
 [^snowflake-wiki]: [Snowflake ID](https://en.wikipedia.org/wiki/Snowflake_ID), Wikipedia: bit layout and Twitter's custom epoch.
-
 [^discord-snowflake]: [Discord Developer Documentation — Snowflakes](https://discord.com/developers/docs/reference#snowflakes).
-
 [^rfc9111-302]: [RFC 9111 §4.2.2 (Calculating Heuristic Freshness)](https://www.rfc-editor.org/rfc/rfc9111.html#name-calculating-heuristic-fresh) and [RFC 9110 §15.4.3 (302 Found)](https://www.rfc-editor.org/rfc/rfc9110.html#status.302). 301 responses are heuristically cacheable; 302 responses are cacheable only when the response includes explicit freshness information (e.g. `Cache-Control: max-age` or `Expires`).
-
 [^cassandra-counter]: [Apache Cassandra — Data Types: counter](https://cassandra.apache.org/doc/latest/cassandra/developing/cql/types.html) on counter limitations; [Cassandra counter columns: nice in theory, hazardous in practice](https://ably.com/blog/cassandra-counter-columns-nice-in-theory-hazardous-in-practice), Ably Engineering, for a production-experience perspective on retry and replica-failure semantics.
-
 [^cassandra-lcs]: [Apache Cassandra — Leveled Compaction Strategy](https://cassandra.apache.org/doc/latest/cassandra/managing/operating/compaction/lcs.html). Note that Cassandra 5.0 introduces UCS (Unified Compaction Strategy); LCS remains valid for read-dominant workloads.
-
 [^web-risk]: [Google Web Risk — Quotas and limits](https://docs.cloud.google.com/web-risk/quotas) and [Safe Browsing APIs (v4) Overview](https://developers.google.com/safe-browsing/v4) on the non-commercial restriction.
-
 [^bloom-sizing]: Bloom-filter bit count $m = -\frac{n \ln p}{(\ln 2)^2}$ and optimal hash count $k = \frac{m}{n} \ln 2$. For $n = 10^9$ and $p = 0.001$: $m \approx 1.44 \times 10^{10}$ bits ($\approx 1.7$ GB), $k = 10$. See [Bloom filter calculator](https://hur.st/bloomfilter/) and the [Redis Bloom filter docs](https://redis.io/docs/latest/develop/data-types/probabilistic/bloom-filter/) bits-per-element table.
-
 [^clickhouse-mv]: See [ClickHouse — Use materialized views](https://clickhouse.com/docs/best-practices/use-materialized-views) and the engine-specific docs for [`SummingMergeTree`](https://clickhouse.com/docs/engines/table-engines/mergetree-family/summingmergetree) and `AggregatingMergeTree`. `SummingMergeTree` only sums numeric columns on merge; non-additive aggregates such as `uniqExact` belong in `AggregatingMergeTree` with `*State` / `*Merge` functions.
-
 [^clickhouse-best]: [Choosing a partitioning key](https://clickhouse.com/docs/best-practices/choosing-a-partitioning-key), ClickHouse documentation.
-
 [^scylla-vs-cassandra]: [ScyllaDB vs. Apache Cassandra](https://www.scylladb.com/compare/scylladb-vs-apache-cassandra/), ScyllaDB. Vendor source — values are indicative, not independent benchmarks.
-
 [^ddb-hot-partition]: [Scaling DynamoDB: how partitions, hot keys, and split-for-heat impact performance](https://aws.amazon.com/blogs/database/part-2-scaling-dynamodb-how-partitions-hot-keys-and-split-for-heat-impact-performance/), AWS Database Blog.
-
 [^menlo-shortener-abuse]: [URL shortening allows threats to evade URL filtering and categorization tools](https://www.menlosecurity.com/blog/url-shortening-allows-threats-to-evade-url-filtering-and-categorization-tools), Menlo Security.

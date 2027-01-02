@@ -248,7 +248,7 @@ Cache tags are not part of HTTP. Each vendor has its own header, limits and API.
 
 | Provider | Tag header and limits | Soft purge | Speed and limits |
 | --- | --- | --- | --- |
-| **Amazon CloudFront** | Header named in `CacheTagConfig`; 50 tags per object, 256 characters each, case-insensitive | No: invalidation evicts | 1,000 free paths or tags a month, then $0.005 each |
+| **Amazon CloudFront** | Header named in `CacheTagConfig`; 50 tags per object, 256 characters each, case-insensitive | No: invalidation evicts | 1,000 free paths or tags a month, then \$0.005 each |
 | **Cloudflare** | `Cache-Tag`, comma-separated, case-insensitive; up to 1,024 bytes per tag, 100 tags per API request | Yes: [Invalidate](https://developers.cloudflare.com/cache/guides/invalidate-cache/) marks content stale | Under 150 ms at the median |
 | **Fastly** | `Surrogate-Key`, space-separated; 1,024 B per key, 16,384 B in total | Yes: `Fastly-Soft-Purge: 1` | About 150 ms |
 | **Akamai** | `Edge-Cache-Tag`, comma-separated, case-sensitive; 128 tags of up to 128 characters, 8,192 B header by default | Yes: Fast Purge `Invalidate` (as opposed to `Delete`) | Seconds to minutes; token-bucket limits, listed below |

@@ -412,8 +412,6 @@ Practical levers:
 - [Critical Rendering Path: Paint](crp-paint.md): display-item recording and paint chunks, which consume Prepaint's outputs.
 - [Critical Rendering Path: Compositing](crp-composit.md): how `cc` mutates the property trees off the main thread to scroll and animate.
 
-## References
-
 [^paint-readme]: Blink rendering team. [`third_party/blink/renderer/core/paint/README.md`](https://chromium.googlesource.com/chromium/src/+/HEAD/third_party/blink/renderer/core/paint/README.md). The authoritative source on PrePaintTreeWalk, paint property trees, isolation boundaries, the dirty-bit system, and the quick-update path.
 [^platform-paint]: Blink rendering team. [`third_party/blink/renderer/platform/graphics/paint/README.md`](https://chromium.googlesource.com/chromium/src/+/HEAD/third_party/blink/renderer/platform/graphics/paint/README.md). Paint property tree nodes and the two levels of raster invalidation.
 [^renderingng-data]: Chris Harrelson and Stefan Zager. [Key data structures in RenderingNG](https://developer.chrome.com/docs/chromium/renderingng-data-structures). Chrome for Developers. Defines the four property trees, the PropertyTreeState 4-tuple, the scope of each tree, and why scrolling uses a separate tree from visual effects.

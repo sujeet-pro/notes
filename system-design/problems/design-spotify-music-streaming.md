@@ -898,7 +898,7 @@ Alternating least squares solves it: fix the track vectors and every user become
 
 ### Content and text
 
-Spotify bought [The Echo Nest in March 2014](https://techcrunch.com/2014/03/07/spotify-echo-nest-100m/) (reportedly for $100 million). Its style of analysis is visible in the [audio features](https://developer.spotify.com/documentation/web-api/reference/get-audio-features) the public Web API documented:
+Spotify bought [The Echo Nest in March 2014](https://techcrunch.com/2014/03/07/spotify-echo-nest-100m/) (reportedly for \$100 million). Its style of analysis is visible in the [audio features](https://developer.spotify.com/documentation/web-api/reference/get-audio-features) the public Web API documented:
 
 | Feature | Range | Meaning |
 | :--- | :--- | :--- |
@@ -1240,7 +1240,7 @@ Active-active for reads is straightforward. For writes, give each user a home re
 
 ### The real migration
 
-Spotify [announced the move to Google Cloud in February 2016](https://cloud.google.com/blog/products/gcp/spotify-chooses-google-cloud-platform-to-power-data-infrastructure), with a [reported $450 million commitment over three years](https://www.computerworld.com/article/1655983/how-spotify-migrated-everything-from-on-premise-to-google-cloud-platform.html). That 2018 account of the teams' conference talk is worth reading for the method:
+Spotify [announced the move to Google Cloud in February 2016](https://cloud.google.com/blog/products/gcp/spotify-chooses-google-cloud-platform-to-power-data-infrastructure), with a [reported \$450 million commitment over three years](https://www.computerworld.com/article/1655983/how-spotify-migrated-everything-from-on-premise-to-google-cloud-platform.html). That 2018 account of the teams' conference talk is worth reading for the method:
 
 - **Services.** Nearly 1,200 microservices moved in week-long sprints of 50 to 70. Moving the services and moving user traffic were separate roadmaps, so traffic could shift gradually. The migration team induced failures in the new environment to check that owners noticed.
 - **Data.** About 20,000 daily jobs, too entangled for one cutover: even at 160 Gbps, copying the Hadoop cluster would have taken two months. Teams copied their inputs, ported the job, and copied outputs back while downstream consumers were still on premises.

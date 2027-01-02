@@ -500,15 +500,10 @@ These reduce to a small number of rules; each one maps directly to a step in the
 | **CompositeAfterPaint (CAP)** | Architecture (M94+) where layerization runs after paint                          |
 | **Hit-test opaqueness**       | Whether the compositor can handle hit testing without the main thread            |
 
-### References
+### Further reading
 
-- [Chromium Blink compositing README](https://chromium.googlesource.com/chromium/src/+/HEAD/third_party/blink/renderer/platform/graphics/compositing/README.md) — Layerization algorithm and PendingLayer mechanics.
-- [Chromium platform paint README](https://chromium.googlesource.com/chromium/src/+/HEAD/third_party/blink/renderer/platform/graphics/paint/README.md) — Paint chunks, `PaintArtifactCompositor`, and the fast paths.
 - [Chromium core paint README](https://chromium.googlesource.com/chromium/src/+/HEAD/third_party/blink/renderer/core/paint/README.md) — Paint-to-compositing workflow.
 - [Chromium: How `cc` Works](https://chromium.googlesource.com/chromium/src/+/lkgr/docs/how_cc_works.md) — Compositor architecture and `cc::Layer` subclasses.
-- [Chromium: RenderingNG architecture](https://developer.chrome.com/docs/chromium/renderingng-architecture) — Pipeline overview and stage responsibilities.
-- [Chromium: RenderingNG data structures](https://developer.chrome.com/docs/chromium/renderingng-data-structures) — Paint chunks, property trees, composited layers.
 - [Chromium: BlinkNG](https://developer.chrome.com/docs/chromium/blinkng) — CompositeAfterPaint rationale and pipeline phasing.
 - [Chromium: GPU Accelerated Compositing in Chrome](https://www.chromium.org/developers/design-documents/gpu-accelerated-compositing-in-chrome/) — Compositing reasons and layer squashing.
 - [Chromium: Slimming Paint](https://www.chromium.org/blink/slimming-paint/) — Historical evolution and CAP launch metrics.
-- [Chrome DevTools: Layers panel](https://developer.chrome.com/docs/devtools/layers) — Inspecting cc::Layers in production.

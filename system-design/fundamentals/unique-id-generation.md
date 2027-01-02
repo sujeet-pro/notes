@@ -435,11 +435,10 @@ For a new system on a modern stack:
 
 Time-ordered keys are usually a cheap win for write-heavy Postgres or MySQL tables that use UUID v4 primary keys today. Measure on your own workload: Buildkite's ~50% WAL reduction included other changes too.
 
-## References
+## Further reading
 
 ### Specifications
 
-- [RFC 9562 — Universally Unique IDentifiers (UUIDs)](https://www.rfc-editor.org/rfc/rfc9562.html) — IETF Standards Track, May 2024. Obsoletes RFC 4122; defines v1, v3, v4, v5, v6, v7, v8 and the monotonicity Methods 1/2/3.
 - [ulid/spec](https://github.com/ulid/spec) — ULID community specification (Crockford Base32, 48-bit ms timestamp, 80-bit randomness, monotonic factory).
 - [segmentio/ksuid](https://github.com/segmentio/ksuid) — KSUID reference implementation and rationale.
 
@@ -448,8 +447,6 @@ Time-ordered keys are usually a cheap win for write-heavy Postgres or MySQL tabl
 - [Twitter's Snowflake README (2010)](https://github.com/twitter-archive/snowflake/tree/snowflake-2010) — original requirements, layout, and clock-skew posture.
 - [Announcing Snowflake — Twitter Engineering](https://web.archive.org/web/20240422012321/https://blog.twitter.com/engineering/en_us/a/2010/announcing-snowflake) (archived copy) — introductory blog post.
 - [X developer docs — X IDs](https://docs.x.com/fundamentals/x-ids) — Snowflake IDs in the current API.
-- [Sharding & IDs at Instagram](https://medium.com/instagram-engineering/sharding-ids-at-instagram-1cf5a71e5a5c) — 41+13+10 layout; PL/pgSQL implementation.
-- [Discord API reference — Snowflakes](https://docs.discord.com/developers/reference#snowflakes) — 42+5+5+12 layout, 2015-01-01 epoch.
 - [Ticket Servers: Distributed Unique Primary Keys on the Cheap (Flickr, 2010)](https://code.flickr.net/2010/02/08/ticket-servers-distributed-unique-primary-keys-on-the-cheap/) — `REPLACE INTO` two-server pattern.
 
 ### Performance and migration evidence
@@ -457,7 +454,6 @@ Time-ordered keys are usually a cheap win for write-heavy Postgres or MySQL tabl
 - [Goodbye integers, hello UUIDv7 — Buildkite (Sept 2023)](https://buildkite.engineering/goodbye-integers-hello-uuids/) — time-ordered UUID experiment and UUIDv7 adoption.
 - [A deeper look at UUIDv4 vs UUIDv7 in PostgreSQL 18 — credativ](https://www.credativ.de/en/blog/postgresql-en/a-deeper-look-at-old-uuidv4-vs-new-uuidv7-in-postgresql-18/) — synthetic benchmark.
 - [PostgreSQL 18 release announcement (2025-09-25)](https://www.postgresql.org/about/news/postgresql-18-released-3142/).
-- [PostgreSQL 18 — UUID Functions](https://www.postgresql.org/docs/18/functions-uuid.html) — `uuidv7()`, `uuid_extract_timestamp()`, `uuid_extract_version()`.
 
 ### Related primary-source background
 

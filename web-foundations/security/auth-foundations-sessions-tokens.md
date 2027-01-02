@@ -474,11 +474,10 @@ This article deliberately stops short of OAuth/OIDC mechanics, the full CSRF/COR
 
 A note on **Zero Trust**: the slogan "never trust, always verify", worked out in [NIST SP 800-207](https://csrc.nist.gov/publications/detail/sp/800-207/final), is an architectural posture for the whole network and identity plane, not an authentication primitive. The pieces in this article — short-lived tokens, sender-constraining, continuous verification via reuse detection and anomaly signals, default-deny ABAC — are how you implement Zero Trust at the application layer. The framework deserves its own deep dive elsewhere.
 
-## References
+## Further reading
 
 **Specifications and standards**
 
-- [RFC 10025](https://www.rfc-editor.org/rfc/rfc10025.html) — HTTP cookies, including `SameSite`, `Secure`, `HttpOnly` and the name prefixes.
 - [RFC 6238](https://datatracker.ietf.org/doc/html/rfc6238) — TOTP.
 - [RFC 6749](https://datatracker.ietf.org/doc/html/rfc6749) — OAuth 2.0 Authorization Framework.
 - [RFC 6750](https://datatracker.ietf.org/doc/html/rfc6750) — Bearer Token Usage.
@@ -489,11 +488,9 @@ A note on **Zero Trust**: the slogan "never trust, always verify", worked out in
 - [RFC 8705](https://datatracker.ietf.org/doc/html/rfc8705) — Mutual-TLS sender-constrained tokens.
 - [RFC 9068](https://datatracker.ietf.org/doc/html/rfc9068) — JWT profile for OAuth 2.0 access tokens.
 - [RFC 9449](https://datatracker.ietf.org/doc/html/rfc9449) — DPoP.
-- [RFC 9700](https://datatracker.ietf.org/doc/html/rfc9700) — OAuth 2.0 Security BCP (January 2025).
 - [RFC 9864](https://www.rfc-editor.org/rfc/rfc9864.html) — fully specified JOSE and COSE algorithm identifiers.
 - [RFC 10017](https://www.rfc-editor.org/rfc/rfc10017.html) — OAuth 2.0 for Browser-Based Applications.
 - [OAuth 2.1](https://datatracker.ietf.org/doc/draft-ietf-oauth-v2-1/) — Internet-Draft, not yet an RFC.
-- [WebAuthn Level 3](https://www.w3.org/TR/webauthn-3/) — W3C Recommendation, August 2026.
 - [OpenID Connect Core 1.0](https://openid.net/specs/openid-connect-core-1_0.html).
 
 **NIST**
@@ -505,13 +502,10 @@ A note on **Zero Trust**: the slogan "never trust, always verify", worked out in
 
 **OWASP**
 
-- [Password Storage Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html).
 - [Authentication Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html).
 - [Authorization Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html).
 
 **Practitioner references**
 
-- [Auth0 — Refresh Token Rotation](https://auth0.com/docs/secure/tokens/refresh-tokens/refresh-token-rotation).
 - [PortSwigger Web Security Academy — JWT attacks](https://portswigger.net/web-security/jwt).
-- [FIDO Alliance — Credential Exchange Specifications](https://fidoalliance.org/specifications-credential-exchange-specifications/).
 - [MDN — Partitioned cookies (CHIPS)](https://developer.mozilla.org/en-US/docs/Web/Privacy/Guides/Privacy_sandbox/Partitioned_cookies).

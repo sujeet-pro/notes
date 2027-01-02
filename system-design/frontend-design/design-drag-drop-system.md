@@ -1458,9 +1458,8 @@ Use a library by default: dnd-kit for Pointer-Events-first React stacks, React A
 
 And build the single-pointer alternative from the start. It is the requirement that is easiest to forget.
 
-## References
+## Further reading
 
-- [WHATWG HTML: Drag and drop](https://html.spec.whatwg.org/multipage/dnd.html): the normative API, including the drag data store modes.
 - [Pointer Events Level 3](https://www.w3.org/TR/pointerevents3/) (Recommendation) and [Level 4](https://www.w3.org/TR/pointerevents/) (Working Draft).
 - [Touch Events Level 2, Community Group Final Report](https://www.w3.org/community/reports/touchevents/CG-FINAL-touch-events-20240704/).
 - [WCAG 2.5.7 Dragging Movements](https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html) and [WCAG 2.1.1 Keyboard](https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html).
@@ -1470,14 +1469,9 @@ And build the single-pointer alternative from the start. It is the requirement t
 - [Pragmatic drag and drop](https://atlassian.design/components/pragmatic-drag-and-drop) and [Atlassian's "Designed for delight, built for performance"](https://www.atlassian.com/blog/design/designed-for-delight-built-for-performance).
 - [React Aria: drag and drop](https://react-aria.adobe.com/dnd) and ["Taming the dragon"](https://react-aria.adobe.com/blog/drag-and-drop).
 - [Figma: Realtime editing of ordered sequences](https://www.figma.com/blog/realtime-editing-of-ordered-sequences/).
-- [Notion: The data model behind Notion](https://www.notion.com/blog/data-model-behind-notion).
 
 [^touch-dnd]: Support data from [Can I use: Drag and Drop](https://caniuse.com/dragndrop): iOS Safari 15+ and Chrome for Android (Android 7+) support it; Firefox for Android does not. Older write-ups such as ["HTML5 Drag & Drop — Not the API You're Looking For" (sam.today)](https://www.sam.today/blog/html5-dnd-the-api-that-is-gaslighting-you) predate this. The [Pragmatic drag and drop README](https://github.com/atlassian/pragmatic-drag-and-drop) claims full native-DnD feature support on iOS and Android, and [React Aria](https://react-aria.adobe.com/blog/drag-and-drop) uses native DnD for both mouse and touch.
-
 [^datastore]: See ["Working with the drag data store" — MDN](https://developer.mozilla.org/en-US/docs/Web/API/HTML_Drag_and_Drop_API/Drag_data_store) for the user-facing summary and the [WHATWG drag data store mode definition](https://html.spec.whatwg.org/multipage/dnd.html#concept-dnd-rw) for the normative description of read/write, protected, and read-only modes.
-
 [^drop-order]: In the [WHATWG drag-and-drop processing model](https://html.spec.whatwg.org/multipage/dnd.html#drag-and-drop-processing-model), a successful drag fires `drop` at the current target element before `dragend` at the source node. A cancelled drag fires `dragleave` and `dragend` with no `drop`.
-
 [^wcag-257-test]: See the [W3C Understanding 2.5.7 document](https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html): keyboard equivalence does not automatically meet this criterion unless the equivalent operation also provides controls that can be clicked or tapped with a pointer.
-
 [^notion-collab]: Transactions, `/saveTransactions`, and the WebSocket update service are described in Notion's [data model post](https://www.notion.com/blog/data-model-behind-notion) (2021); the CRDT migration for offline pages is described in [How we made Notion available offline](https://www.notion.com/blog/how-we-made-notion-available-offline) (December 2025).

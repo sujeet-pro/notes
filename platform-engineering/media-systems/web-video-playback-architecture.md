@@ -925,13 +925,11 @@ Two things interact with the rest of the pipeline:
 - `ManagedMediaSource` (the eviction-aware MSE variant Safari shipped in 2023) only enters the `open` state if the page either provides an HLS AirPlay alternative **or** sets `video.disableRemotePlayback = true`. Players that rely on `ManagedMediaSource` must make this choice explicitly.[^mms]
 - DRM policy travels with the stream, not the surface. A license issued for the local CDM is not automatically valid on the remote receiver; production players either re-acquire on remote start or disable remote playback for protected content via `disableRemotePlayback`.
 
-## References
+## Further reading
 
 ### Specifications
 
-- [RFC 8216 - HTTP Live Streaming](https://datatracker.ietf.org/doc/html/rfc8216) - HLS protocol specification
 - [draft-pantos-hls-rfc8216bis](https://datatracker.ietf.org/doc/html/draft-pantos-hls-rfc8216bis) - HLS protocol version 13 (in progress)
-- [ISO/IEC 23009-1:2026 - MPEG-DASH](https://www.iso.org/standard/89027.html) - DASH specification (6th edition)
 - [ISO/IEC 23000-19:2024 - CMAF](https://www.iso.org/standard/85623.html) - Common Media Application Format
 - [ISO/IEC 23001-7:2023 - CENC](https://www.iso.org/standard/84637.html) - Common Encryption standard
 - [ITU-T H.264](https://www.itu.int/rec/T-REC-H.264) - Advanced Video Coding specification
@@ -946,8 +944,6 @@ Two things interact with the rest of the pipeline:
 
 ### Documentation
 
-- [Apple HLS Authoring Specification](https://developer.apple.com/documentation/http-live-streaming/hls-authoring-specification-for-apple-devices) - Apple's HLS requirements
-- [Apple Low-Latency HLS](https://developer.apple.com/documentation/http-live-streaming/enabling-low-latency-http-live-streaming-hls) - LL-HLS implementation guide
 - [DASH-IF Implementation Guidelines](https://dashif.org/guidelines/) - DASH interoperability guidelines
 - [DASH-IF Timing Model](https://dashif.org/Guidelines-TimingModel/) - DASH timing and synchronization
 - [Widevine DRM](https://www.widevine.com/) - Google's DRM documentation

@@ -531,9 +531,9 @@ Short TTLs are enough because clients reconcile through the journal anyway: a st
 
 ## Magic Pocket: the data plane
 
-The block service is a thin shim. The thing behind it — Dropbox's content-addressable storage system, **Magic Pocket** — is the part worth designing carefully. It's an immutable block store: blocks go in, never change, eventually get garbage-collected when no SFJ row references them. Capacity is multi-exabyte, durability is 12 nines on paper[^durability], and Dropbox's S-1 filing attributes roughly **$75 M in lower infrastructure costs** across 2016–2017 to its "Infrastructure Optimization", chiefly the move of most user data off a third-party provider[^s1].
+The block service is a thin shim. The thing behind it — Dropbox's content-addressable storage system, **Magic Pocket** — is the part worth designing carefully. It's an immutable block store: blocks go in, never change, eventually get garbage-collected when no SFJ row references them. Capacity is multi-exabyte, durability is 12 nines on paper[^durability], and Dropbox's S-1 filing attributes roughly **\$75 M in lower infrastructure costs** across 2016–2017 to its "Infrastructure Optimization", chiefly the move of most user data off a third-party provider[^s1].
 
-[^s1]: [Dropbox Form S-1 (SEC, 2018)](https://www.sec.gov/Archives/edgar/data/1467623/000119312518055809/d451946ds1.htm) — infrastructure costs fell by a net $39.5 M in 2016 and a further $35.1 M in 2017.
+[^s1]: [Dropbox Form S-1 (SEC, 2018)](https://www.sec.gov/Archives/edgar/data/1467623/000119312518055809/d451946ds1.htm) — infrastructure costs fell by a net \$39.5 M in 2016 and a further \$35.1 M in 2017.
 
 ```mermaid
 %% Diagram: Magic Pocket — multi-zone, cell-internal layout
@@ -746,18 +746,3 @@ The move was forced by platforms retiring kernel-extension integrations, but it 
 - **Don't pitch a custom KV store for the Block Index.** Magic Pocket runs sharded MySQL on purpose. Pick the boring option the team already operates.
 - **Don't conflate the metadata plane and the data plane.** Say the split out loud: it is the load-bearing simplification, and it puts caching, sharding and dedup on the right side.
 - **Pick one or two depth dives** (three trees and chunking, or Magic Pocket, or the block protocol and notification fan-out). Covering everything turns a design into a tour.
-
-## References
-
-- [Dropbox: Streaming File Synchronization (2014)](https://dropbox.tech/infrastructure/streaming-file-synchronization) — block protocol, SFJ, blocklist, streaming sync optimisation.
-- [Dropbox: Inside the Magic Pocket (2016)](https://dropbox.tech/infrastructure/inside-the-magic-pocket) — exabyte-scale block storage architecture.
-- [Dropbox: Inside LAN Sync (2015)](https://dropbox.tech/infrastructure/inside-lan-sync) — peer-to-peer block protocol with per-namespace mTLS.
-- [Dropbox: Rewriting the heart of our sync engine (2020)](https://dropbox.tech/infrastructure/rewriting-the-heart-of-our-sync-engine) — Nucleus rewrite, three-tree model, Rust.
-- [Dropbox: Testing sync at Dropbox (2020)](https://dropbox.tech/infrastructure/-testing-our-new-sync-engine) — definitive description of the three-tree planner and CanopyCheck / Trinity testing.
-- [Dropbox: Broccoli — Syncing faster by syncing less (2020)](https://dropbox.tech/infrastructure/-broccoli--syncing-faster-by-syncing-less) — Brotli variant and rollout metrics.
-- [Dropbox Form S-1 (2018)](https://www.sec.gov/Archives/edgar/data/1467623/000119312518055809/d451946ds1.htm) — Infrastructure Optimization cost figures.
-- [Dropbox: Extending Magic Pocket Innovation with the first petabyte-scale SMR drive deployment (2018)](https://dropbox.tech/infrastructure/extending-magic-pocket-innovation-with-the-first-petabyte-scale-smr-drive-deployment) — durability targets and SMR adoption.
-- [Xia et al., FastCDC: A Fast and Efficient Content-Defined Chunking Approach for Data Deduplication, USENIX ATC '16](https://www.usenix.org/system/files/conference/atc16/atc16-paper-xia.pdf) — Gear hash, normalised chunking, ~10× speed-up over Rabin.
-- [Muthitacharoen, Chen, Mazières, A Low-bandwidth Network File System, SOSP '01](https://pdos.csail.mit.edu/papers/lbfs:sosp01/lbfs.pdf) — original Rabin-fingerprint CDC for network file systems.
-- [Tridgell & Mackerras, The rsync algorithm (1996)](https://rsync.samba.org/tech_report/) — rolling-checksum delta sync.
-- [IANA Service Name and Transport Protocol Port Number Registry](https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=17500) — port 17500 = `db-lsp` (TCP) / `db-lsp-disc` (UDP).

@@ -751,27 +751,19 @@ The decision tree: use core hooks by default. Reach for specialized hooks when y
 | **Hydration**            | Attaching event handlers to server-rendered HTML on the client                           |
 | **Suspense**             | React feature that shows fallback UI while async content loads                           |
 
-### References
+### Further reading
 
 - [React Documentation: useTransition](https://react.dev/reference/react/useTransition) - Official API reference and examples
-- [React Documentation: useDeferredValue](https://react.dev/reference/react/useDeferredValue) - Deferred value patterns
 - [React Documentation: useLayoutEffect](https://react.dev/reference/react/useLayoutEffect) - Effect timing and SSR caveats
 - [React Documentation: useInsertionEffect](https://react.dev/reference/react/useInsertionEffect) - CSS-in-JS use case
 - [React Documentation: useSyncExternalStore](https://react.dev/reference/react/useSyncExternalStore) - External store subscription
-- [React Documentation: use](https://react.dev/reference/react/use) - Promise and context consumption (React 19)
 - [React Documentation: useId](https://react.dev/reference/react/useId) - Stable ID generation
 - [React Documentation: startTransition](https://react.dev/reference/react/startTransition) - Standalone transition API and async caveats
 - [React 18 Release: Concurrent Features](https://react.dev/blog/2022/03/29/react-v18) - Concurrent rendering introduction
-- [React 19 Release](https://react.dev/blog/2024/12/05/react-19) - Actions, async transitions, and the `use` hook
 
 [^effect-timing]: Yang, "When do `useEffect()` callbacks get run? Before paint or after paint?" — [jser.dev, 2023](https://jser.dev/2023-08-09-effects-run-paint/). The post traces React fiber's commit phase and shows the cases where `useEffect` is flushed before paint.
-
 [^tearing]: React WG, ["useMutableSource → useSyncExternalStore"](https://github.com/reactwg/react-18/discussions/86). The original RFC discussion that introduced the consistency check semantics now used by `useSyncExternalStore`.
-
 [^react-19]: React team, ["React v19" release notes](https://react.dev/blog/2024/12/05/react-19) (December 2024) — the *Actions* section documents async `startTransition` and the new lifetime of `isPending`.
-
 [^deferred-initial]: React docs, [`useDeferredValue` reference](https://react.dev/reference/react/useDeferredValue) — see the "Indicating that the content is stale" and `initialValue` parameter sections.
-
 [^use-conditional]: React docs, [`use` reference](https://react.dev/reference/react/use): "Despite its name, `use` is not a Hook. Unlike Hooks, it can be called inside loops and conditional statements like `if`."
-
 [^useid-internal]: Yang, ["How does useId() work internally in React?"](https://jser.dev/2023-04-25-how-does-useid-work/) — walkthrough of the Fiber `mountId` function showing that the generated identifier is built from the component's path through the tree. The official reference also describes the "parent path" mechanism, but the public guarantee is stability across server and client, so treat the "tree position" framing as an implementation detail rather than a public contract.

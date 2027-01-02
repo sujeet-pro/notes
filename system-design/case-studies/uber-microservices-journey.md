@@ -465,14 +465,10 @@ Places to start:
 3. **Add gateways** at the busiest cross-team boundaries first. Even one makes later changes safer.
 4. **Measure** deployment frequency, lead time, time to recovery and cross-team coordination, which show whether the architecture is serving the organisation.
 
-## References
+## Further reading
 
 - [Service-Oriented Architecture: Scaling the Uber Engineering Codebase As We Grow](https://www.uber.com/blog/service-oriented-architecture/) - Uber Engineering Blog, September 2015
 - [Introducing Domain-Oriented Microservice Architecture](https://www.uber.com/en-US/blog/microservice-architecture/) - Adam Gluck, Uber Engineering Blog, July 2020
-- [What Comes After Microservices? (QCon SF 2016)](https://www.infoq.com/presentations/microservices-future/) - Matt Ranney, InfoQ
-- [Scaling Uber to 1,000 Services (2016)](https://www.infoq.com/presentations/uber-scalability-services/) - Matt Ranney, InfoQ
-- [Lessons Learned from Scaling Uber to 2000 Engineers, 1000 Services, and 8000 Git Repositories](https://highscalability.com/lessons-learned-from-scaling-uber-to-2000-engineers-1000-ser/) - High Scalability
-- [The Uber Engineering Tech Stack, Part I: The Foundation](https://www.uber.com/blog/tech-stack-part-one-foundation/) - Uber Engineering Blog
 - [The Uber Engineering postgres-to-MySQL account](https://www.uber.com/blog/postgres-to-mysql-migration/) - Evan Klitzke, July 2016
 - [Designing Schemaless, Uber Engineering's Scalable Datastore Using MySQL](https://www.uber.com/blog/schemaless-part-one-mysql-datastore/) - Uber Engineering Blog
 - [Evolving Distributed Tracing at Uber Engineering](https://www.uber.com/blog/distributed-tracing/) - Yuri Shkuro, Uber Engineering Blog

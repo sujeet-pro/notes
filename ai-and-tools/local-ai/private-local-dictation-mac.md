@@ -26,7 +26,7 @@ Cloud dictation tools like [Wispr Flow](https://wisprflow.ai/) ship fast, low-fr
 | | Wispr Flow (cloud) | This local setup (Mac) |
 | :--- | :--- | :--- |
 | Where audio & text go | Processed on vendor servers; internet required | Stays on `127.0.0.1`; works offline |
-| Cost (as of `2026-12-28`) | Free: 2,000 words/week (desktop); Pro: $15/mo monthly or $12/mo billed annually ($144/yr) ([pricing](https://wisprflow.ai/pricing)) | Free (open-source Handy + local weights; ~8.2 GB disk) |
+| Cost (as of `2026-12-28`) | Free: 2,000 words/week (desktop); Pro: \$15/mo monthly or \$12/mo billed annually (\$144/yr) ([pricing](https://wisprflow.ai/pricing)) | Free (open-source Handy + local weights; ~8.2 GB disk) |
 | Mixed English + Hindi → English | Supported across 100+ languages | Works with `Auto` language + LLM translation prompt |
 | Custom jargon | Personal dictionary & snippets | ~25 ASR hints + unbounded LLM spelling list |
 | Typical clean-up latency | Sub-second cloud turnaround | 1.4 s warm LLM clean-up; ~12 s cold reload after idle unload |

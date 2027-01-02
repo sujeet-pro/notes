@@ -726,11 +726,8 @@ Splunk's classic architecture splits into forwarders, indexers, and search heads
 - **Treat the buffer as load-shedding infrastructure.** Kafka or Kinesis between agents and storage exists primarily to keep an outage on one side from cascading to the other; design consumer back-pressure (`pause`/`resume`, bounded thread pools, manual commits) accordingly.
 - **Pay the trace-ID propagation tax early.** It is cheap to add when the service count is small and very expensive to retrofit when it is not.
 
-## References
+## Further reading
 
-- [How Netflix optimized its petabyte-scale logging system with ClickHouse](https://clickhouse.com/blog/netflix-petabyte-scale-logging) — 5 PB/day deployment, lexer / native-protocol / sharded-tag-map optimizations.
-- [Compressing nginx logs 170× with column storage](https://clickhouse.com/blog/log-compression-170x) — anatomy of a 178× compression result.
-- [Cardinality in Grafana Loki](https://grafana.com/docs/loki/latest/get-started/labels/cardinality/) and [label best practices](https://grafana.com/docs/loki/latest/get-started/labels/bp-labels/).
 - [Elasticsearch — size your shards](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/size-shards) and the [Elasticsearch LogsDB write-up](https://www.elastic.co/observability-labs/blog/elasticsearch-logsdb-storage-evolution).
 - [Splunk SmartStore architecture overview](https://help.splunk.com/en/data-management/manage-splunk-enterprise-indexers/9.4/implement-smartstore-to-reduce-local-storage-requirements/smartstore-architecture-overview).
 - [Datadog BYOC Logs (formerly CloudPrem)](https://www.datadoghq.com/blog/introducing-datadog-byoc-logs/) and its [architecture docs](https://docs.datadoghq.com/byoc-logs/introduction/architecture/).

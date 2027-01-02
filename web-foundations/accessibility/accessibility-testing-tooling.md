@@ -688,7 +688,7 @@ Drop the threshold by one every time you fix a violation; never raise it.
 - **incomplete (axe-core)** — a check the engine could not decide; not a definite violation.
 - **Quality gate** — an automated check that blocks a merge or deploy when a threshold is breached.
 
-## References
+## Further reading
 
 ### Specifications
 
@@ -707,14 +707,10 @@ Drop the threshold by one every time you fix a violation; never raise it.
 - [eslint-plugin-jsx-a11y repository](https://github.com/jsx-eslint/eslint-plugin-jsx-a11y) — rule list and configs.
 - [Playwright accessibility testing](https://playwright.dev/docs/accessibility-testing) — `@axe-core/playwright`.
 - [Cypress Accessibility documentation](https://docs.cypress.io/accessibility/get-started/introduction) — the Cloud product.
-- [Lighthouse accessibility scoring](https://developer.chrome.com/docs/lighthouse/accessibility/scoring) — weighting model.
 
 ### Research
 
 - [Deque: Automated testing identifies 57% of issues](https://www.deque.com/blog/automated-testing-study-identifies-57-percent-of-digital-accessibility-issues/) — headline and synopsis.
-- [The Automated Accessibility Coverage Report (Deque)](https://www.deque.com/automated-accessibility-coverage-report/) — full report.
-- [Accessible.org: What percentage of WCAG can be automated?](https://accessible.org/automated-scans-wcag/) — criteria-level analysis.
-- [WebAIM Screen Reader User Survey #11](https://webaim.org/projects/screenreadersurvey11/) — screen-reader usage.
 - [WebAIM Million](https://webaim.org/projects/million/) — annual analysis of home-page accessibility.
 
 ### Tools
@@ -725,15 +721,9 @@ Drop the threshold by one every time you fix a violation; never raise it.
 - [JAWS](https://www.freedomscientific.com/products/software/jaws/) — commercial Windows screen reader.
 
 [^1]: The full report — *The Automated Accessibility Coverage Report* — analyzes anonymized audit data from 2,000+ audits across 13,000+ pages and ~300,000 issues, with axe-core as the engine. The headline figure is 57.38% of issues by volume. [Deque](https://www.deque.com/automated-accessibility-coverage-report/).
-
 [^2]: [Accessible.org's analysis](https://accessible.org/automated-scans-wcag/) of WCAG 2.2 AA's 55 success criteria splits them into 7 (~13%) flagged with mostly accurate detection, 25 (~45%) partially detectable, and 23 (~42%) not detectable by automation.
-
 [^3]: [axe-core README — About axe (manifesto)](https://github.com/dequelabs/axe-core?tab=readme-ov-file#about-axe).
-
 [^4]: [Deque: axe-core 4.1 release notes](https://www.deque.com/blog/deque-releases-axe-core-4-1/). The post calls it "our well known mantra".
-
 [^5]: [Pa11y-CI migration notes](https://github.com/pa11y/pa11y-ci/blob/main/MIGRATION.md) and [Pa11y migration notes](https://github.com/pa11y/pa11y/blob/main/MIGRATION.md).
-
 [^6]: [DebugBear — Understanding Lighthouse accessibility audit reports](https://www.debugbear.com/blog/lighthouse-accessibility) and [Chrome for Developers — Lighthouse accessibility scoring](https://developer.chrome.com/docs/lighthouse/accessibility/scoring) describe the subset and the weighting. The audit count depends on the version.
-
 [^7]: [WebAIM Screen Reader User Survey #11 (2026)](https://webaim.org/projects/screenreadersurvey11/). Primary desktop screen reader: JAWS 55.0%, NVDA 32.9%, VoiceOver 6.5%. Commonly used mobile screen readers: VoiceOver 72.2%, TalkBack 29.5%.

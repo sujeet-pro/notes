@@ -1036,8 +1036,6 @@ SpeedCurve and Calibre are hosted specialist products. Grafana Faro and a do-it-
 | Specific element render timing        | `PerformanceElementTiming`                                   |
 | JS errors                             | `window.onerror` + `unhandledrejection` + capture-phase `error` |
 
-## References
-
 [^cwv-thresholds]: [How the Core Web Vitals metrics thresholds were defined](https://web.dev/articles/defining-core-web-vitals-thresholds) — web.dev.
 [^lcp]: [Largest Contentful Paint (LCP)](https://web.dev/articles/lcp) — web.dev. Spec: [W3C Largest Contentful Paint](https://w3c.github.io/largest-contentful-paint/).
 [^lcp-stop]: [LCP — When LCP stops](https://web.dev/articles/lcp#when_is_lcp_reported) — web.dev.

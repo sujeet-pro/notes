@@ -479,7 +479,7 @@ Why not export straight from the SDK to the backend:
 
 ## Sampling and cost control
 
-Keeping every trace stops making sense quickly. A system taking 100K requests per second with 5 spans each produces 43 billion spans a day. At an assumed $1 per million spans, that is about $43,000 a day.
+Keeping every trace stops making sense quickly. A system taking 100K requests per second with 5 spans each produces 43 billion spans a day. At an assumed \$1 per million spans, that is about \$43,000 a day.
 
 ### Head sampling
 
@@ -533,14 +533,14 @@ flowchart LR
 
 That cap is the catch. Only about 10% of error and slow traces survive, because a head sampler cannot know a span will fail before it starts. If errors must not be missed, raise the head ratio, up to 100% into the Collector, and pay for buffering everything.
 
-A worked model for the example above, assuming 1% of traces are errors or slow and $1 per million stored spans:
+A worked model for the example above, assuming 1% of traces are errors or slow and \$1 per million stored spans:
 
 | Strategy                      | Spans stored per day | Storage cost per day | Error and slow traces kept |
 | :---------------------------- | -------------------: | -------------------: | :------------------------- |
-| Keep everything               |               43.2 B |              $43,200 | All                        |
-| Head 10%                      |                4.3 B |               $4,320 | ~10%                       |
-| Head 10% + tail (errors + 5%) |               0.26 B |                 $257 | ~10%                       |
-| Head 100% + tail (errors + 5%) |              2.57 B |               $2,571 | All                        |
+| Keep everything               |               43.2 B |              \$43,200 | All                        |
+| Head 10%                      |                4.3 B |               \$4,320 | ~10%                       |
+| Head 10% + tail (errors + 5%) |               0.26 B |                 \$257 | ~10%                       |
+| Head 100% + tail (errors + 5%) |              2.57 B |               \$2,571 | All                        |
 
 The last two rows exclude the Collector fleet that does the buffering, which is not free.
 
@@ -637,7 +637,7 @@ Pick the cheapest signal that can answer the question.
 
 The cost ordering (metrics, then traces, then logs) gives the rule of thumb: instrument metrics generously, sample traces hard, and log what the other two cannot reconstruct.
 
-## References
+## Further reading
 
 - [OpenTelemetry Specification](https://opentelemetry.io/docs/specs/otel/) — Authoritative specification for traces, metrics, logs, and baggage.
 - [OpenTelemetry Versioning and Stability](https://opentelemetry.io/docs/specs/otel/versioning-and-stability/) — Per-signal lifecycle and per-language SDK stability matrix.

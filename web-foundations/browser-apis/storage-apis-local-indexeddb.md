@@ -784,13 +784,11 @@ The unifying constraint is the per-origin quota: every script-writable byte exce
 - **Quota** is per-origin and calculated from total disk: Chrome up to ~60% of disk, Firefox `min(10% disk, 10 GiB group)` best-effort, Safari 17+ ~60% of disk in browser apps. `navigator.storage.persist()` requests eviction protection.
 - **Storage partitioning** (Chrome 115+, Firefox 103+, Safari) isolates third-party storage by top-level site, breaking cross-site storage sharing.
 
-## References
+## Further reading
 
 ### Specifications
 
 - [Storage Standard](https://storage.spec.whatwg.org/) — WHATWG Living Standard (quota model, storage buckets, persistence)
-- [Web Storage — HTML Standard](https://html.spec.whatwg.org/multipage/webstorage.html) — WHATWG (localStorage, sessionStorage)
-- [Indexed Database API 3.0](https://www.w3.org/TR/IndexedDB-3/) — W3C (transactions, object stores, indexes, versioning)
 - [File System Standard](https://fs.spec.whatwg.org/) — WHATWG (OPFS, FileSystemSyncAccessHandle)
 - [Service Worker Specification — Cache interface](https://w3c.github.io/ServiceWorker/#cache-interface) — W3C
 - [Structured clone algorithm](https://html.spec.whatwg.org/multipage/structured-data.html#structuredserializeinternal) — HTML Standard
@@ -799,20 +797,13 @@ The unifying constraint is the per-origin quota: every script-writable byte exce
 
 - [Storage quotas and eviction criteria — MDN](https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria)
 - [IndexedDB API — MDN](https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API)
-- [IDBTransaction — MDN](https://developer.mozilla.org/en-US/docs/Web/API/IDBTransaction)
 - [Web Storage API — MDN](https://developer.mozilla.org/en-US/docs/Web/API/Web_Storage_API)
 - [Origin Private File System — MDN](https://developer.mozilla.org/en-US/docs/Web/API/File_System_API/Origin_private_file_system)
-- [FileSystemSyncAccessHandle — MDN](https://developer.mozilla.org/en-US/docs/Web/API/FileSystemSyncAccessHandle)
 - [Storage Access API — MDN](https://developer.mozilla.org/en-US/docs/Web/API/Storage_Access_API)
 
 ### Vendor engineering
 
 - [Storage for the Web — web.dev](https://web.dev/articles/storage-for-the-web)
-- [A change to the default durability mode in IndexedDB — Chrome blog](https://developer.chrome.com/blog/indexeddb-durability-mode-now-defaults-to-relaxed)
-- [Storage Partitioning — Chrome Privacy Sandbox](https://privacysandbox.google.com/cookies/storage-partitioning)
-- [Updates to Storage Policy — WebKit blog](https://webkit.org/blog/14403/updates-to-storage-policy/)
-- [Full Third-Party Cookie Blocking and More — WebKit blog](https://webkit.org/blog/10218/full-third-party-cookie-blocking-and-more/)
-- [State Partitioning — MDN](https://developer.mozilla.org/en-US/docs/Web/Privacy/Guides/State_Partitioning)
 - [SQLite Wasm](https://sqlite.org/wasm) — official SQLite WebAssembly build
 - [`idb` library — Jake Archibald](https://github.com/jakearchibald/idb)
 - [Dexie.js](https://dexie.org/)

@@ -1169,7 +1169,7 @@ The complexity exists because the threat model is real. Authorization code inter
 | **Refresh Token**      | Long-lived credential for obtaining new access tokens without user interaction        |
 | **Sender-Constraint**  | Binding a token to the client that requested it, preventing use by others             |
 
-### References
+### Further reading
 
 **Core specifications:**
 

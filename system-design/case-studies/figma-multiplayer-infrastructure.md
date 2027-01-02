@@ -578,14 +578,13 @@ When Figma introduced code layers for Figma Sites — which require actual text/
 
 The sign that the original choice was sound is how little it changed while everything around it (language, persistence, database sharding) did. When the problem changed to editing code, Figma picked a different algorithm instead of stretching this one.
 
-## References
+## Further reading
 
 - [How Figma's multiplayer technology works](https://www.figma.com/blog/how-figmas-multiplayer-technology-works/) — Evan Wallace, October 2019
 - [Multiplayer Editing in Figma](https://www.figma.com/blog/multiplayer-editing-in-figma/) — Evan Wallace, September 2016
 - [Realtime Editing of Ordered Sequences](https://www.figma.com/blog/realtime-editing-of-ordered-sequences/) — Evan Wallace, March 2017
 - [Rust in Production at Figma](https://www.figma.com/blog/rust-in-production-at-figma/) — Evan Wallace, May 2018
 - [Making multiplayer more reliable](https://www.figma.com/blog/making-multiplayer-more-reliable/) — Darren Tsung, October 2022
-- [Supporting Faster File Load Times with Memory Optimizations in Rust](https://www.figma.com/blog/supporting-faster-file-load-times-with-memory-optimizations-in-rust/) — Raghav Anand, June 2025
 - [LiveGraph: real-time data fetching at Figma](https://www.figma.com/blog/livegraph-real-time-data-fetching-at-figma/) — Rudi Chen and Slava Kim, 2021
 - [Keeping It 100(x) With Real-time Data At Scale](https://www.figma.com/blog/livegraph-real-time-data-at-scale/) — Arushi Bandi, May 2024
 - [How Figma's Databases Team Lived to Tell the Scale](https://www.figma.com/blog/how-figmas-databases-team-lived-to-tell-the-scale/) — Figma Engineering, 2024

@@ -1335,14 +1335,14 @@ flowchart TB
 
 | Service     | Configuration                  | Cost (order of magnitude) |
 | ----------- | ------------------------------ | ------------------------- |
-| ECS Fargate | 10 tasks × 16 vCPU, 120 GB RAM | ~$8,600/month             |
-| ElastiCache | r6g.xlarge × 6 nodes (cluster) | ~$1,800/month             |
-| CloudFront  | ~1 trillion HTTPS requests/month | ~$1M/month at list price |
-| S3          | 500 GB storage                 | ~$12/month                |
-| EMR         | m5.xlarge × 10 (weekly job)    | ~$200/month               |
+| ECS Fargate | 10 tasks × 16 vCPU, 120 GB RAM | ~\$8,600/month             |
+| ElastiCache | r6g.xlarge × 6 nodes (cluster) | ~\$1,800/month             |
+| CloudFront  | ~1 trillion HTTPS requests/month | ~\$1M/month at list price |
+| S3          | 500 GB storage                 | ~\$12/month                |
+| EMR         | m5.xlarge × 10 (weekly job)    | ~\$200/month               |
 
 > [!NOTE]
-> Compute, cache, storage and the batch job come to roughly **$11K/month** (us-east-1 on-demand). CDN request charges dwarf that: 35B requests a day is about a trillion a month, and CloudFront lists US HTTPS requests at about $1 per million, before data transfer and committed-use discounts. At this volume, browser caching, client debouncing and a negotiated CDN rate matter more than server sizing. The server rows were sized for ~500K QPS; load-test and scale them for the 1.2M peak. Treat the table as a planning prior, not a commitment.
+> Compute, cache, storage and the batch job come to roughly **\$11K/month** (us-east-1 on-demand). CDN request charges dwarf that: 35B requests a day is about a trillion a month, and CloudFront lists US HTTPS requests at about \$1 per million, before data transfer and committed-use discounts. At this volume, browser caching, client debouncing and a negotiated CDN rate matter more than server sizing. The server rows were sized for ~500K QPS; load-test and scale them for the 1.2M peak. Treat the table as a planning prior, not a commitment.
 
 ### Deployment strategy
 
@@ -1430,23 +1430,12 @@ If you serve autocomplete for many products, customers, or business units from o
 | Hot shard from celebrity query   | One shard at 95% CPU               | Replica burst, prefix-range split, optional CDN cache pin        |
 | Personalization service down     | All traffic falls back to generic  | Tight timeout + fallback path; never block the query             |
 
-## References
+## Further reading
 
-- [LinkedIn Engineering — Cleo: open source typeahead](https://www.linkedin.com/blog/engineering/open-source/cleo-open-source-technology-behind-linkedins-typeahead-search) — inverted-index and Bloom-filter design behind LinkedIn's typeahead
 - [Twitter Engineering — Typeahead.js: You Autocomplete Me](https://blog.x.com/engineering/en_us/a/2013/twitter-typeaheadjs-you-autocomplete-me) — client-side typeahead library design
 - [Microsoft Research — Learning to Personalize Query Auto-Completion](https://www.microsoft.com/en-us/research/wp-content/uploads/2013/01/SIGIR2013-Shokouhi-PersonalizedQAC.pdf) — personalization impact on MRR (~9% lift)
-- [Amazon — Deep Pairwise Learning To Rank For Search Autocomplete](https://arxiv.org/abs/2108.04976) — DeepPLTR vs LambdaMART on production traffic
-- [SIGIR 2022 — Counterfactual Learning To Rank for Utility-Maximizing Query Autocompletion](https://arxiv.org/abs/2204.10936) — counterfactual ranking of suggestions by downstream result quality
-- [EMNLP 2024 — Diversity Aware Listwise Ranking for Query Auto-Complete](https://aclanthology.org/2024.emnlp-industry.87.pdf) — DiAL listwise ranker
-- [Bing Search Blog — A Deeper Look at Autosuggest](https://blogs.bing.com/search/March-2013/A-Deeper-Look-at-Autosuggest) — Bing's trie and refresh cadence (2013)
 - [Elasticsearch Labs — autocomplete: search-as-you-type, query time, and more](https://www.elastic.co/search-labs/blog/elasticsearch-autocomplete-search) — completion suggester and edge n-gram comparison
-- [Mike McCandless — Using Finite State Transducers in Lucene](https://blog.mikemccandless.com/2010/12/using-finite-state-transducers-in.html) — FST internals from the implementer
-- [Mike McCandless — Lucene's FuzzyQuery is 100 times faster in 4.0](https://blog.mikemccandless.com/2011/03/lucenes-fuzzyquery-is-100-times-faster.html) — Levenshtein automaton ⊗ FST
 - [Lucene API — `FSTCompletion`](https://lucene.apache.org/core/8_1_1/suggest/org/apache/lucene/search/suggest/fst/FSTCompletion.html) and [`FuzzyQuery`](https://lucene.apache.org/core/8_3_1/core/org/apache/lucene/search/FuzzyQuery.html)
-- [Algolia — Inside the Algolia Engine, Part 1](https://www.algolia.com/blog/engineering/inside-the-algolia-engine-part-1-indexing-vs-search) and [Part 2](https://www.algolia.com/blog/engineering/inside-the-algolia-engine-part-2-the-indexing-challenge-of-instant-search) — C++/NGINX engine, indexing-vs-search separation, radix tree
-- [Algolia — Typo tolerance](https://algolia.com/doc/guides/managing-results/optimize-search-results/typo-tolerance) — Damerau-Levenshtein bounds and configuration
-- [Typesense — Query Suggestions](https://typesense.org/docs/guide/query-suggestions.html) and [FAQ](https://typesense.org/docs/guide/faqs.html) — in-memory index, restart behavior, infix mode
 - [WAI-ARIA APG — Combobox with list autocomplete](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/examples/combobox-autocomplete-list/) — canonical pattern for accessible autocomplete
-- [Algolia — debouncing autocomplete sources](https://www.algolia.com/doc/ui-libraries/autocomplete/guides/debouncing-sources) — recommended debounce delay
 - [Google — How autocomplete predictions work](https://support.google.com/websearch/answer/7368877) — signals and policy filtering
 - [RFC 9111 — HTTP caching](https://www.rfc-editor.org/rfc/rfc9111) — `Cache-Control`, `ETag`, `Vary` semantics

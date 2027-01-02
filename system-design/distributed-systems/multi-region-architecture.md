@@ -1052,20 +1052,13 @@ flowchart TB
 > [!CAUTION]
 > "Just have both sides keep accepting writes and reconcile later" is only safe if every data type is a CRDT or your application explicitly tolerates lost concurrent writes. For anything resembling a financial balance, this is not a strategy — it is a future incident report.
 
-## References
+## Further reading
 
 **Architecture Patterns:**
 
 - [AWS Well-Architected: Multi-Region Active-Active](https://aws.amazon.com/blogs/architecture/disaster-recovery-dr-architecture-on-aws-part-iv-multi-site-active-active/) - AWS multi-region DR patterns
 - [AWS Well-Architected: Cell-Based Architecture](https://docs.aws.amazon.com/wellarchitected/latest/reducing-scope-of-impact-with-cell-based-architecture/what-is-a-cell-based-architecture.html) - Cell-based architecture guidance
 - [Azure Multi-Region Design](https://learn.microsoft.com/en-us/azure/well-architected/reliability/redundancy) - Azure multi-region strategies
-
-**Production Case Studies:**
-
-- [Netflix Active-Active for Multi-Regional Resiliency](https://netflixtechblog.com/active-active-for-multi-regional-resiliency-c47719f6685b) - Netflix's active-active architecture
-- [Slack's Migration to Cellular Architecture](https://slack.engineering/slacks-migration-to-a-cellular-architecture/) - Slack's cell-based transformation
-- [Uber's HiveSync for Cross-Region Data](https://www.uber.com/us/en/blog/building-ubers-data-lake-batch-data-replication-using-hivesync/) - Uber's data replication system
-- [Uber's Kafka Disaster Recovery](https://www.uber.com/us/en/blog/kafka/) - uReplicator for multi-region Kafka
 
 **Database Multi-Region:**
 

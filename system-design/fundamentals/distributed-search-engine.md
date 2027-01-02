@@ -227,7 +227,7 @@ $$
 \text{BM25}(D, Q) = \sum_{i=1}^{|Q|} \text{IDF}(q_i) \cdot \frac{f(q_i, D) \cdot (k_1 + 1)}{f(q_i, D) + k_1 \cdot \left(1 - b + b \cdot \frac{|D|}{\text{avgdl}}\right)}
 $$
 
-Where $f(q_i, D)$ is the term frequency, $|D|$ is the document length in tokens, $\text{avgdl}$ is the average document length, and $k_1$ and $b$ are tuning parameters. Lucene's [`BM25Similarity`](https://lucene.apache.org/core/9_0_0/core/org/apache/lucene/search/similarities/BM25Similarity.html) defaults to $k_1 = 1.2$ and $b = 0.75$, inside the ranges Robertson and Zaragoza report as reasonable in many circumstances ($1.2 < k_1 < 2$, $0.5 < b < 0.8$).
+Where $f(q_i, D)$ is the term frequency, $|D|$ is the document length in tokens, $\text{avgdl}$ is the average document length, and $k_1$ and $b$ are tuning parameters. Lucene's [`BM25Similarity`](https://lucene.apache.org/core/9_0_0/core/org/apache/lucene/search/similarities/BM25Similarity.html) defaults to $k_1 = 1.2$ and $b = 0.75$, inside the ranges Robertson and Zaragoza report as reasonable in many circumstances ($1.2 < k_1 < 2$, \$0.5 < b < 0.8$).
 
 Two reasons BM25 beats raw TF-IDF:
 
@@ -682,7 +682,7 @@ Merges run in the background; the symptom (slow search, high I/O) is downstream.
 5. **Optimise the read path with cheap moves first.** Adaptive replica selection (free), custom routing for tenant-locked queries, cursor pagination, and avoiding `from + size` past 10,000 fix more incidents than re-architecting your cluster.
 6. **Custom search engines pay back only at scale.** Twitter, Uber, DoorDash and Yelp built their own serving layers (on Lucene) because one specific bottleneck, usually document replication, commit semantics or operability, became too expensive. For most teams, managed Elasticsearch or OpenSearch is the right default.
 
-## References
+## Further reading
 
 ### Foundational papers
 
@@ -690,13 +690,11 @@ Merges run in the background; the symptom (slow search, high I/O) is downstream.
 - Pibiri, G. & Venturini, R. — [Techniques for Inverted Index Compression](https://dl.acm.org/doi/10.1145/3415148), *ACM Computing Surveys*, 2020.
 - Spärck Jones, K. — [A statistical interpretation of term specificity and its application in retrieval](https://www.staff.city.ac.uk/~sbrp622/papers/foundations_bm25_review.pdf) (cited within the Robertson & Zaragoza review), *Journal of Documentation*, 1972.
 - Barroso, L. A., Dean, J. and Hölzle, U. — [Web Search for a Planet: The Google Cluster Architecture](https://research.google.com/archive/googlecluster-ieee.pdf), *IEEE Micro*, 2003.
-- Busch, M. et al. — [Earlybird: Real-Time Search at Twitter](https://stephenholiday.com/notes/earlybird/), *ICDE 2012*.
 
 ### Official documentation
 
 - [Apache Lucene API documentation](https://lucene.apache.org/core/) — `BM25Similarity`, `TieredMergePolicy`, `Lucene90PostingsFormat`.
 - [Elasticsearch reference](https://www.elastic.co/docs/reference/elasticsearch/) — index settings, translog, search APIs.
-- [OpenSearch documentation](https://docs.opensearch.org/latest/) — segment replication, shard allocation, k-NN.
 - [OpenSearch — k-NN methods and engines](https://docs.opensearch.org/latest/mappings/supported-field-types/knn-methods-engines/) — HNSW, IVF, PQ, Lucene/FAISS/NMSLIB engine matrix.
 - [FAISS wiki](https://github.com/facebookresearch/faiss/wiki) — index types, training, GPU acceleration.
 - [ScaNN paper (Guo et al., ICML 2020)](https://arxiv.org/abs/1908.10396) — anisotropic vector quantization.
@@ -717,5 +715,4 @@ Merges run in the background; the symptom (slow search, high I/O) is downstream.
 - Manning, C., Raghavan, P., & Schütze, H. — [Introduction to Information Retrieval](http://web.archive.org/web/20260619134636/https://nlp.stanford.edu/IR-book/), Cambridge University Press, 2008. The standard IR textbook; the link is an archived copy of its free online edition.
 
 [^docpart]: Document-based partitioning is the default in [Elasticsearch](https://www.elastic.co/docs/reference/elasticsearch/index-settings/index-modules), [OpenSearch](https://docs.opensearch.org/latest/), and Apache Solr; Twitter's [Earlybird paper](https://stephenholiday.com/notes/earlybird/) explicitly hashes tweets across shards by tweet ID. Term-based partitioning has been studied extensively in the research literature.
-
 [^esdefaults]: Sourced from the current [Elasticsearch index-settings reference](https://www.elastic.co/docs/reference/elasticsearch/index-settings/index-modules), [translog settings](https://www.elastic.co/docs/reference/elasticsearch/index-settings/translog), and [search-idle behavior](https://www.elastic.co/docs/reference/elasticsearch/index-settings/index-modules). Defaults occasionally shift between major versions (`flush_threshold_size` was the most recent example) — re-verify against the version you actually run.

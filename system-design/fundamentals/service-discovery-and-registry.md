@@ -680,13 +680,11 @@ Service discovery is infrastructure — invisible when it works, catastrophic wh
 - **Separate the three Kubernetes probes.** `/healthz` for liveness (process), `/readyz` for readiness (dependencies), `/startupz` for slow boot. One endpoint cannot answer all three questions.
 - **Design for stale discovery.** Use timeouts, retries with jittered backoff, and circuit breakers. Discovery tells you *where services might be*; your application has to handle when they aren't.
 
-## References
+## Further reading
 
 - [Microservices.io — Client-side discovery pattern](https://microservices.io/patterns/client-side-discovery.html)
 - [Microservices.io — Server-side discovery pattern](https://microservices.io/patterns/server-side-discovery.html)
-- [etcd API guarantees](https://etcd.io/docs/v3.5/learning/api_guarantees/) and [etcd lease mechanism](https://etcd.io/docs/v3.4/learning/api/)
 - [Consul gossip protocol](https://developer.hashicorp.com/consul/docs/concept/gossip) and [Lifeguard enhancements](https://www.hashicorp.com/en/blog/making-gossip-more-robust-with-lifeguard)
-- [Netflix Eureka — Server Self-Preservation Mode](https://github.com/Netflix/eureka/wiki/Server-Self-Preservation-Mode)
 - [Kubernetes DNS for Services and Pods](https://kubernetes.io/docs/concepts/services-networking/dns-pod-service/)
 - [Kubernetes Liveness, Readiness, and Startup Probes](https://kubernetes.io/docs/concepts/workloads/pods/probes/)
 - [CoreDNS kubernetes plugin](https://coredns.io/plugins/kubernetes/) and [cache plugin](https://coredns.io/plugins/cache/)

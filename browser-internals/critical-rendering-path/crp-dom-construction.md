@@ -731,11 +731,10 @@ The DOM tree built here is joined with the [CSSOM](crp-cssom-construction.md) in
 - **Foster Parenting**: Error recovery for content misplaced inside `<table>` elements
 - **DCL (DOMContentLoaded)**: Event fired when HTML parsing and deferred scripts complete
 
-### References
+### Further reading
 
 - [WHATWG HTML Spec: Parsing HTML documents](https://html.spec.whatwg.org/multipage/parsing.html) — canonical parsing algorithm, tokenization states, tree construction rules
 - [WHATWG HTML Spec: Scripting](https://html.spec.whatwg.org/multipage/scripting.html) — script element behavior, async/defer/module semantics
-- [Chrome for Developers: Intervening against `document.write()`](https://developer.chrome.com/blog/removing-document-write) — Chrome 55 intervention conditions and field-trial numbers
 - [web.dev: Don't fight the browser preload scanner](https://web.dev/articles/preload-scanner) — preload scanner patterns and anti-patterns
 - [web.dev: Modulepreload](https://web.dev/articles/modulepreload) — ES module preloading mechanics
 - [Mozilla Hacks: Building the DOM faster — speculative parsing, async, defer and preload](https://hacks.mozilla.org/2017/09/building-the-dom-faster-speculative-parsing-async-defer-and-preload/) — engine-level view of speculative parsing

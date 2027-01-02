@@ -7,7 +7,7 @@ tags: ["system-design", "interview-prep", payments, "fraud-detection", "pci-dss"
 ---
 # Design a Payment System
 
-A payment platform has to take one customer intent — "charge $99.99 for order 12345" — and turn it into a settled, reconciled, audit-ready movement of money across the merchant, an acquirer, a card network, and an issuer, while never charging twice and never losing a cent. This article designs that platform end-to-end, with the constraints that actually drive the architecture: PCI scope, idempotency, fraud-scoring latency, the network's authorization-to-clearing window, double-entry accounting, and reconciliation against external settlement reports.
+A payment platform has to take one customer intent — "charge \$99.99 for order 12345" — and turn it into a settled, reconciled, audit-ready movement of money across the merchant, an acquirer, a card network, and an issuer, while never charging twice and never losing a cent. This article designs that platform end-to-end, with the constraints that actually drive the architecture: PCI scope, idempotency, fraud-scoring latency, the network's authorization-to-clearing window, double-entry accounting, and reconciliation against external settlement reports.
 
 ```mermaid
 %% Diagram: Payment system architecture
@@ -215,7 +215,7 @@ flowchart TB
 - PCI scope reduced to SAQ A, if you meet its eligibility criteria (see [PCI SSC on SAQ A](https://blog.pcisecuritystandards.org/important-updates-announced-for-merchants-validating-to-self-assessment-questionnaire-a))
 - Built-in fraud (Stripe Radar, Adyen Uplift)
 - Broad coverage of cards, wallets, BNPL, local methods
-- Higher per-transaction fee — Stripe's [posted US standard rate is 2.9% + $0.30](https://stripe.com/pricing) for online card payments
+- Higher per-transaction fee — Stripe's [posted US standard rate is 2.9% + \$0.30](https://stripe.com/pricing) for online card payments
 - Less control over routing; vendor lock-in on tokens and APIs
 
 ### Path C: Orchestration (multi-PSP)
@@ -726,7 +726,7 @@ Transaction: VOID-001
 └── CREDIT accounts_receivable  $100.00
 ```
 
-**Chargeback** (the processor takes the amount plus a fee out of the next payout; the $15 fee is illustrative):
+**Chargeback** (the processor takes the amount plus a fee out of the next payout; the \$15 fee is illustrative):
 
 ```text
 Transaction: DSP-001
@@ -1053,7 +1053,7 @@ Fraud scoring sits next to a separate but adjacent control plane: AML (anti-mone
 | Control                | Trigger                          | Latency        | Authority                                                                                                                                                                                                                |
 | ---------------------- | -------------------------------- | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Sanctions screening    | Every payment, every payout      | Inline (< 100 ms) | [OFAC SDN list](https://ofac.treasury.gov/sanctions-list-service), EU consolidated list, UN — match the buyer, the seller, the bank, and the IP geolocation against the lists at every fund movement.                  |
-| Transaction monitoring | All transactions, post-auth      | Near-real-time | FinCEN BSA / [Suspicious Activity Report (SAR)](https://www.fincen.gov/resources/filing-information): the threshold for suspected illicit funds, structuring, or no apparent lawful purpose is [$5,000 for banks](https://www.ecfr.gov/current/title-31/subtitle-B/chapter-X/part-1020/subpart-C/section-1020.320) and [$2,000 for money services businesses](https://www.ecfr.gov/current/title-31/subtitle-B/chapter-X/part-1022/subpart-C/section-1022.320). Sanctions hits are reported to OFAC. |
+| Transaction monitoring | All transactions, post-auth      | Near-real-time | FinCEN BSA / [Suspicious Activity Report (SAR)](https://www.fincen.gov/resources/filing-information): the threshold for suspected illicit funds, structuring, or no apparent lawful purpose is [\$5,000 for banks](https://www.ecfr.gov/current/title-31/subtitle-B/chapter-X/part-1020/subpart-C/section-1020.320) and [\$2,000 for money services businesses](https://www.ecfr.gov/current/title-31/subtitle-B/chapter-X/part-1022/subpart-C/section-1022.320). Sanctions hits are reported to OFAC. |
 | KYC / CIP              | Account opening, onboarding      | Out of band    | FinCEN Customer Identification Program rule (US, covered institutions); EU AML Directives as transposed nationally, with the directly applicable AML Regulation (2024/1624) from 10 July 2027; varies by jurisdiction.                                                                                                            |
 
 Marketplaces and Connect-style platforms can fall under money-transmission or money-services-business rules when they control funds on behalf of third parties. Using the PSP's marketplace product usually leaves the underlying KYC with the PSP, but confirm with counsel and the contract who screens outbound payouts. Treat the sanctions check as part of the authorization-time critical path, not a batch job.
@@ -1599,7 +1599,7 @@ export async function initiateACHPayment(
 }
 ```
 
-[Nacha's Same-Day ACH program runs three processing windows](https://www.frbservices.org/resources/resource-centers/same-day-ach/fedach-processing-schedule.html); the per-payment limit has been $1 million since March 2022 and [rises to $10 million on September 17, 2027](https://www.nacha.org/news/same-day-ach-payment-limit-increase-10-million):
+[Nacha's Same-Day ACH program runs three processing windows](https://www.frbservices.org/resources/resource-centers/same-day-ach/fedach-processing-schedule.html); the per-payment limit has been \$1 million since March 2022 and [rises to \$10 million on September 17, 2027](https://www.nacha.org/news/same-day-ach-payment-limit-increase-10-million):
 
 | Window | ODFI submission cutoff (ET) | Settlement (ET) |
 | ------ | --------------------------- | --------------- |
@@ -1627,8 +1627,8 @@ Real-time rails settle in seconds, around the clock, with finality, and mostly u
 
 | Rail                    | Region | Per-payment limit | Notes |
 | ----------------------- | ------ | ----------------- | ----- |
-| RTP                     | US     | [$10M since Feb 9, 2025](https://www.theclearinghouse.org/payment-systems/Articles/2025/02/BNY_$10M_Payment_RTP-Network_02-10-2025) (was $1M) | Run by The Clearing House |
-| FedNow                  | US     | [$10M since November 2025](https://www.frbservices.org/news/press-releases/090525-fednow-transaction-limit-increase/); institutions can set lower | Federal Reserve, launched July 2023 with a $100,000 default limit |
+| RTP                     | US     | [\$10M since Feb 9, 2025](https://www.theclearinghouse.org/payment-systems/Articles/2025/02/BNY_$10M_Payment_RTP-Network_02-10-2025) (was \$1M) | Run by The Clearing House |
+| FedNow                  | US     | [\$10M since November 2025](https://www.frbservices.org/news/press-releases/090525-fednow-transaction-limit-increase/); institutions can set lower | Federal Reserve, launched July 2023 with a \$100,000 default limit |
 | SEPA Instant (SCT Inst) | EU/EEA | The €100,000 scheme maximum was [removed in October 2025](https://cashmanagement.bnpparibas.com/sites/default/files/2025-03/FAQ%20Instant%20Payment%20Regulation%20%20VoP.pdf); PSPs may set their own | Euro-area PSPs had to receive from Jan 9, 2025 and send from Oct 9, 2025; [non-euro EU states](https://www.ecb.europa.eu/paym/retail/instant_payments/html/instant_payments_regulation.en.html) follow on Jan 9 and Jul 9, 2027 |
 | UPI                     | India  | Set by NPCI; varies by transaction category | NPCI-operated |
 | Pix                     | Brazil | No scheme-level cap; banks set per-customer limits | Run by the central bank (BCB) |
@@ -1790,11 +1790,11 @@ A dispute moves money backwards without your consent. [The network debits the am
 - [Visa: 3D Secure 2 — your guide to safer transactions](https://corporate.visa.com/en/solutions/visa-protect/insights/3d-secure.html) — 3DS 2 overview.
 - [Visa Canada: 3-D Secure 2.0 infographic](https://www.visa.ca/dam/VCOM/regional/na/canada/security/security-documents/3ds-2-0-infographic.pdf) — 70% / 85% figures from a risk-based-authentication case study.
 - [Adyen: Intelligent Payment Routing — US debit](https://www.adyen.com/press-and-media/adyens-intelligent-payment-routing-usdebit) — 26% / 0.22% pilot results, 52–55% top-end savings.
-- [Nacha: Same Day ACH limit increase to $10 million](https://www.nacha.org/news/same-day-ach-payment-limit-increase-10-million) — $1M since March 2022, $10M from September 17, 2027.
+- [Nacha: Same Day ACH limit increase to \$10 million](https://www.nacha.org/news/same-day-ach-payment-limit-increase-10-million) — \$1M since March 2022, \$10M from September 17, 2027.
 - [Federal Reserve: FedACH processing schedule](https://www.frbservices.org/resources/resource-centers/same-day-ach/fedach-processing-schedule.html) — submission and settlement times.
 - [Nacha: How ACH Payments Work](https://www.nacha.org/content/how-ach-payments-work) — ACH network specifications.
 - [Visa Annual Report FY2024](https://s29.q4cdn.com/385744025/files/doc_downloads/2024/Visa-Fiscal-2024-Annual-Report.pdf) — 233.8B network transactions in FY2024.
 - [Visa Inc. fact sheet](https://www.visa.co.uk/dam/VCOM/download/corporate/media/visanet-technology/aboutvisafactsheet.pdf) — 65,000+ TPS peak network capacity.
 - [Stripe Engineering: 99.999% uptime with zero-downtime data migrations](https://stripe.dev/blog/how-stripes-document-databases-supported-99.999-uptime-with-zero-downtime-data-migrations) — published historical uptime.
-- [Stripe pricing](https://stripe.com/pricing) — 2.9% + $0.30 standard US online card fee.
+- [Stripe pricing](https://stripe.com/pricing) — 2.9% + \$0.30 standard US online card fee.
 - [Martin Fowler: Accounting patterns](https://martinfowler.com/eaaDev/AccountingNarrative.html) — double-entry accounting patterns.

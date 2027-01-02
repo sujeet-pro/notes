@@ -7,7 +7,7 @@ tags: ["case-study", storage, "distributed-systems", infrastructure, migrations,
 ---
 # Dropbox Magic Pocket: Building Exabyte-Scale Blob Storage
 
-How Dropbox moved over 90% of its users' data, more than 500 petabytes in total by early 2016, from AWS S3 onto its own infrastructure, and what that cost and saved. Its filings credit an infrastructure optimisation programme, mainly this migration, with $74.6 million in savings. Magic Pocket is a content-addressable, immutable block store [originally built by a team of fewer than six engineers](https://dropbox.tech/infrastructure/inside-the-magic-pocket), and underpins a service with [700+ million registered users](https://documents.westerndigital.com/content/dam/doc-library/en_us/assets/public/western-digital/collateral/case-study/case-study-dropbox-magic-pocket-achieves-exabyte-scale-with-smr-hdds.pdf) (Western Digital case study, January 2026), on [more than 600,000 storage drives](https://www.infoq.com/articles/dropbox-magic-pocket-exabyte-storage/) as of 2023.
+How Dropbox moved over 90% of its users' data, more than 500 petabytes in total by early 2016, from AWS S3 onto its own infrastructure, and what that cost and saved. Its filings credit an infrastructure optimisation programme, mainly this migration, with \$74.6 million in savings. Magic Pocket is a content-addressable, immutable block store [originally built by a team of fewer than six engineers](https://dropbox.tech/infrastructure/inside-the-magic-pocket), and underpins a service with [700+ million registered users](https://documents.westerndigital.com/content/dam/doc-library/en_us/assets/public/western-digital/collateral/case-study/case-study-dropbox-magic-pocket-achieves-exabyte-scale-with-smr-hdds.pdf) (Western Digital case study, January 2026), on [more than 600,000 storage drives](https://www.infoq.com/articles/dropbox-magic-pocket-exabyte-storage/) as of 2023.
 
 ```mermaid
 %%{init: {'htmlLabels': false}}%%
@@ -76,7 +76,7 @@ Dropbox's core product is file synchronization and storage. By early 2016 it [re
 
 Storage is Dropbox's core product, not a supporting service, so the premium for renting it grows with the business. Three things drove the decision:
 
-1. **Cost.** [Dropbox's S-1 filing](https://www.sec.gov/Archives/edgar/data/1467623/000119312518055809/d451946ds1.htm) attributes year-over-year infrastructure cost decreases of $39.5 million (2016) and $35.1 million (2017), **$74.6 million combined**, to its "Infrastructure Optimization": mainly this migration, but also closing long-inactive accounts and other usage optimisations. In 2016, third-party data-center expense fell by $92.5 million, offset by a $53.0 million increase in depreciation, facility and support costs.
+1. **Cost.** [Dropbox's S-1 filing](https://www.sec.gov/Archives/edgar/data/1467623/000119312518055809/d451946ds1.htm) attributes year-over-year infrastructure cost decreases of \$39.5 million (2016) and \$35.1 million (2017), **\$74.6 million combined**, to its "Infrastructure Optimization": mainly this migration, but also closing long-inactive accounts and other usage optimisations. In 2016, third-party data-center expense fell by \$92.5 million, offset by a \$53.0 million increase in depreciation, facility and support costs.
 2. **Control.** Owning the stack allows hardware and software to be designed together for one workload: immutable blobs of up to 4 MB that are written once and rarely read.
 3. **Performance.** Network, disk I/O and encoding can be tuned end to end, which a general-purpose service cannot do for one tenant.
 
@@ -520,9 +520,9 @@ This was not a simulated failover — it was a real disconnection of production 
 
 | Year      | Gross third-party data-center savings | New infra costs (depreciation + facilities + support) | Net savings |
 | --------- | ----------------- | ------------------------------------------ | ----------- |
-| 2016      | $92.5M            | $53.0M                                     | $39.5M      |
-| 2017      | —                 | —                                          | $35.1M (vs. 2016) |
-| **Total** | —                 | —                                          | **$74.6M**  |
+| 2016      | \$92.5M            | \$53.0M                                     | \$39.5M      |
+| 2017      | —                 | —                                          | \$35.1M (vs. 2016) |
+| **Total** | —                 | —                                          | **\$74.6M**  |
 
 Source: [Dropbox S-1 filing, 2018](https://www.sec.gov/Archives/edgar/data/1467623/000119312518055809/d451946ds1.htm).
 

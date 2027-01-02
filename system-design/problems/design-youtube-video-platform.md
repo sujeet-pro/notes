@@ -1199,7 +1199,7 @@ A short tour of what breaks, how it shows up, and how to mitigate:
 | **VCU**         | Video Coding Unit — Google's custom encoding ASIC ("Argos") for YouTube                     |
 | **LL-HLS / LL-DASH** | Low-latency variants for live and near-live streaming                                  |
 
-### References
+### Further reading
 
 - [tus 1.0 protocol — Resumable Uploads](https://tus.io/protocols/resumable-upload)
 - [IETF draft — `draft-ietf-httpbis-resumable-upload`](https://datatracker.ietf.org/doc/draft-ietf-httpbis-resumable-upload/)
@@ -1211,21 +1211,10 @@ A short tour of what breaks, how it shows up, and how to mitigate:
 - [BOLA — Near-Optimal Bitrate Adaptation for Online Videos (Spiteri et al.)](https://arxiv.org/abs/1601.06748)
 - [`dash.js` ABR settings](https://dashif.org/dash.js/pages/usage/abr/settings.html)
 - [Netflix per-title encoding](https://netflixtechblog.com/per-title-encode-optimization-7e99442b62a2)
-- [Netflix per-shot ("Dynamic Optimizer") encoding](https://netflixtechblog.com/optimized-shot-based-encodes-now-streaming-4b9464204830)
-- [Netflix VMAF: the journey continues](https://netflixtechblog.com/vmaf-the-journey-continues-44b51ee9ed12)
-- [Netflix microservice video pipeline (Cosmos)](https://netflixtechblog.com/rebuilding-netflix-video-processing-pipeline-with-microservices-4e5e6310e359)
-- [YouTube Argos VCU — Reimagining video infrastructure](https://blog.youtube/inside-youtube/new-era-video-infrastructure/)
 - [AWS CloudFront Origin Shield](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/origin-shield.html)
 - [Fastly — Origin offload as a CDN-efficiency metric](https://www.fastly.com/blog/origin-offload-a-measure-of-cdn-efficiency-for-reducing-egress-cost)
 - [Google Media CDN overview](https://cloud.google.com/media-cdn/docs/overview)
-- [Meta Engineering — AV1 beats x264 and libvpx-vp9 in practical use](https://engineering.fb.com/2018/04/10/video-engineering/av1-beats-x264-and-libvpx-vp9-in-practical-use-case/)
 - [Inside Facebook's video delivery system](https://engineering.fb.com/2024/12/10/video-engineering/inside-facebooks-video-delivery-system/)
-- [Vitess — Scaling MySQL at YouTube (USENIX LISA '12)](https://www.usenix.org/conference/lisa12/vitess-scaling-mysql-youtube-using-go)
-- [Vitess docs — Sharding](https://vitess.io/docs/24.0/reference/features/sharding/)
-- [Covington, Adams, Sargin — Deep Neural Networks for YouTube Recommendations (RecSys 2016)](https://research.google/pubs/deep-neural-networks-for-youtube-recommendations/)
-- [YouTube Help — How Content ID works](https://support.google.com/youtube/answer/2797370)
-- [Apple — Enabling Low-Latency HTTP Live Streaming](https://developer.apple.com/documentation/http-live-streaming/enabling-low-latency-http-live-streaming-hls)
-- [DASH-IF — Low-latency modes for DASH](https://dashif.org/docs/CR-Low-Latency-Live-r8.pdf)
 
 [^scale-users]: [YouTube for Press](https://blog.youtube/press/): billions of monthly logged-in users and more than 20 million videos uploaded daily.
 [^scale-uploads]: [How YouTube Search works](https://www.youtube.com/howyoutubeworks/product-features/search/): more than 500 hours of content uploaded every minute.

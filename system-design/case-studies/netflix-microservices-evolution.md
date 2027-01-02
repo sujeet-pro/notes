@@ -60,11 +60,11 @@ The phase boundaries are approximate and overlap. Adrian Cockcroft's [early-2012
 
 ### The system in 2008
 
-- **Scale**: about 9.4 million subscribers and $1.36 billion in annual revenue.[^netflix-2008-10k]
+- **Scale**: about 9.4 million subscribers and \$1.36 billion in annual revenue.[^netflix-2008-10k]
 - **Architecture**: a monolithic Java application serving client requests, over a few large Oracle servers in [one data center (later a pair of small ones)](https://www.usenix.org/system/files/login/articles/cockcroft_0.pdf).
 - **Business**: mostly DVD-by-mail, with streaming launched in January 2007.
 
-[^netflix-2008-10k]: [Netflix 2008 Annual Report (Form 10-K)](https://s22.q4cdn.com/959853165/files/doc_financials/annual_reports/Final_AR_10K.pdf): 9.39 million subscribers as of 31 December 2008; 2008 revenue $1,364,661 thousand.
+[^netflix-2008-10k]: [Netflix 2008 Annual Report (Form 10-K)](https://s22.q4cdn.com/959853165/files/doc_financials/annual_reports/Final_AR_10K.pdf): 9.39 million subscribers as of 31 December 2008; 2008 revenue \$1,364,661 thousand.
 
 ### The trigger
 
@@ -590,34 +590,14 @@ Where each tool ended up:
 - **The organisation has to match.** Services that share a database or a release pipeline are not independent. Netflix paired team ownership with a "paved road" of supported tooling that teams are encouraged, not required, to use.
 - **Do not copy the architecture without the reason.** Netflix did this because streaming demand was outgrowing a data center. Its monolith had carried 9.4 million subscribers. A modular monolith is the better choice while teams can still ship without blocking each other, and microservices without tracing, logging and per-service metrics are harder to debug than what they replaced.
 
-## References
+## Further reading
 
 ### Netflix engineering
 
-- [Completing the Netflix Cloud Migration](https://about.netflix.com/en/news/completing-the-netflix-cloud-migration) - Official announcement of migration completion, January 2016
-- [A Closer Look at the Christmas Eve Outage](https://netflixtechblog.com/a-closer-look-at-the-christmas-eve-outage-d7b409a529ee) - Post-mortem of the December 2012 AWS ELB outage
 - [NoSQL at Netflix](https://netflixtechblog.com/nosql-at-netflix-e937b660b4c) - Why Netflix chose SimpleDB, HBase and Cassandra, January 2011
 - [Active-Active for Multi-Regional Resiliency](https://netflixtechblog.medium.com/active-active-for-multi-regional-resiliency-c47719f6685b) - US multi-region active-active, 2013
 - [Global Cloud — Active-Active and Beyond](https://netflixtechblog.com/global-cloud-active-active-and-beyond-a0fdfa2c3a45) - Global multi-region deployment, March 2016
-- [Benchmarking Cassandra Scalability on AWS — Over a Million Writes per Second](https://netflixtechblog.com/benchmarking-cassandra-scalability-on-aws-over-a-million-writes-per-second-39f45f066c9e) - Cassandra performance validation, November 2011
-- [Introducing Hystrix for Resilience Engineering](https://netflixtechblog.com/introducing-hystrix-for-resilience-engineering-13531c1ab362) - Hystrix circuit breaker announcement, November 2012
-- [Announcing Zuul: Edge Service in the Cloud](https://netflixtechblog.com/announcing-zuul-edge-service-in-the-cloud-ab3af5be08ee) - Zuul API gateway announcement, June 2013
 - [Open Sourcing Zuul 2](https://netflixtechblog.com/open-sourcing-zuul-2-82ea476cb2b3) - Zuul 2 async architecture, May 2018
-- [Netflix Shares Cloud Load Balancing And Failover Tool: Eureka!](https://netflixtechblog.com/netflix-shares-cloud-load-balancing-and-failover-tool-eureka-c10647ef95e5) - Eureka service discovery announcement, September 2012
-- [The Netflix Simian Army](https://netflixtechblog.com/the-netflix-simian-army-16e57fbab116) - Chaos engineering tools announcement, July 2011
-- [Full Cycle Developers at Netflix — Operate What You Build](https://netflixtechblog.com/full-cycle-developers-at-netflix-a08c31f83249) - Engineering culture and ownership model, May 2018
-- [Global Continuous Delivery with Spinnaker](https://netflixtechblog.com/global-continuous-delivery-with-spinnaker-2a6896c23ba7) - Spinnaker announcement, November 2015
-- [Lessons Netflix Learned from the AWS Outage](https://netflixtechblog.com/lessons-netflix-learned-from-the-aws-outage-deefe5fd0c04) - Resilience validation during April 2011 AWS outage
-- [Zero Configuration Service Mesh with On-Demand Cluster Discovery](https://netflixtechblog.com/zero-configuration-service-mesh-with-on-demand-cluster-discovery-ac6483b52a51) - Netflix's shift toward Envoy-based service mesh
-- [Introducing Atlas: Netflix's Primary Telemetry Platform](https://netflixtechblog.com/introducing-atlas-netflixs-primary-telemetry-platform-bd31f4d8ed9a) - Atlas open-source announcement, December 2014
-- [Open Sourcing Mantis](https://netflixtechblog.com/open-sourcing-mantis-a-platform-for-building-cost-effective-realtime-operations-focused-5b8ff387813a) - Mantis stream-processing platform, October 2019
-- [Titus, the Netflix container management platform, is now open source](https://netflixtechblog.com/titus-the-netflix-container-management-platform-is-now-open-source-f868c9fb5436) - Titus open-source announcement, April 2018
-- [The Netflix Cosmos Platform](https://netflixtechblog.com/the-netflix-cosmos-platform-35c14d9351ad) and [Rebuilding Netflix Video Processing Pipeline with Microservices](https://netflixtechblog.com/rebuilding-netflix-video-processing-pipeline-with-microservices-4e5e6310e359) - Cosmos media compute platform
-- [How Netflix Scales its API with GraphQL Federation (Part 1)](https://netflixtechblog.com/how-netflix-scales-its-api-with-graphql-federation-part-1-ae3557c187e2) - Federated GraphQL adoption
-- [Open Sourcing the Netflix Domain Graph Service Framework](https://netflixtechblog.com/open-sourcing-the-netflix-domain-graph-service-framework-graphql-for-spring-boot-92b9dcecda18) - DGS framework, February 2021
-- [Performance Under Load — Adaptive Concurrency Limits @ Netflix](https://netflixtechblog.medium.com/performance-under-load-3e6fa9a60581) - Rationale for `Netflix/concurrency-limits`
-- [ChAP: Chaos Automation Platform](https://netflixtechblog.com/chap-chaos-automation-platform-53e6d528371f) - Canary-style chaos experiments, July 2017
-- [Chaos Engineering Upgraded](https://netflixtechblog.com/chaos-engineering-upgraded-878d341f15fa) and [Principles of Chaos Engineering](https://principlesofchaos.org/) - Formal scientific method, September 2015
 
 ### Conference talks
 
@@ -627,7 +607,6 @@ Where each tool ended up:
 ### AWS and external
 
 - [Netflix's Transition to High-Availability Storage Systems](https://media.amazonwebservices.com/Netflix_Transition_to_a_Key_v3.pdf) - Sid Anand, October 2010
-- [Big movies, big data: Netflix embraces NoSQL in the cloud](https://www.infoworld.com/article/2171162/big-movies-big-data-netflix-embraces-nosql-in-the-cloud.html) - InfoWorld, May 2013
 - [AWS Case Study: Netflix](https://aws.amazon.com/solutions/case-studies/innovators/netflix/) - AWS's account of the Netflix migration
 - [Adrian Cockcroft, Netflix Heads into the Clouds](https://www.usenix.org/system/files/login/articles/cockcroft_0.pdf) - USENIX ;login: article on Netflix's cloud architecture strategy
 

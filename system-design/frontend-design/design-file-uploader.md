@@ -1393,32 +1393,21 @@ function UploadError({ error, onRetry }: { error: Error; onRetry: () => void }) 
 }
 ```
 
-## References
+## Further reading
 
-- [W3C File API Specification](https://www.w3.org/TR/FileAPI/) — authoritative `File`, `Blob`, `FileReader`, and `URL.createObjectURL` semantics
 - [WHATWG XMLHttpRequest Standard](https://xhr.spec.whatwg.org/) — `FormData`, upload progress events
 - [WHATWG HTML — Drag and Drop](https://html.spec.whatwg.org/multipage/dnd.html) — drag-data-store modes, `dataTransfer`
 - [tus 1.0.x Resumable Upload Protocol](https://tus.io/protocols/resumable-upload/1-0-x) — open standard for resumable uploads
 - [MDN: File API](https://developer.mozilla.org/en-US/docs/Web/API/File_API) — implementation guide and browser support
-- [MDN: HTMLInputElement.webkitdirectory](https://developer.mozilla.org/en-US/docs/Web/API/HTMLInputElement/webkitdirectory) — directory selection support
-- [MDN: DataTransferItem.webkitGetAsEntry](https://developer.mozilla.org/en-US/docs/Web/API/DataTransferItem/webkitGetAsEntry) — directory drops
 - [MDN: Storage quotas and eviction criteria](https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria) — per-browser quota math
 - [MDN: OffscreenCanvas](https://developer.mozilla.org/en-US/docs/Web/API/OffscreenCanvas) — off-thread canvas
 - [Chrome for Developers: Streaming requests with the fetch API](https://developer.chrome.com/docs/capabilities/web-apis/fetch-streaming-requests) — streaming uploads, introduced in Chrome 105
-- [Jake Archibald: Fetch streams aren't for progress](https://jakearchibald.com/2025/fetch-streams-not-for-progress/) — why streaming fetch progress is unreliable
 - [OWASP File Upload Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html) — security baseline
-- [AWS S3 Multipart Upload Overview](https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpuoverview.html) — parallel parts, ETag tracking, completion contract
-- [AWS S3 Multipart Upload Limits](https://docs.aws.amazon.com/AmazonS3/latest/userguide/qfacts.html) — protocol minimums and maximums
-- [Cloudflare R2: Upload objects](https://developers.cloudflare.com/r2/objects/upload-objects/) — R2 multipart uniform-part-size requirement
 - [Google Drive Upload API](https://developers.google.com/workspace/drive/api/guides/manage-uploads) — resumable upload semantics
 - [Slack `files.getUploadURLExternal`](https://docs.slack.dev/reference/methods/files.getUploadURLExternal) — two-phase upload reference
-- [Uppy `@uppy/aws-s3`](https://uppy.io/docs/aws-s3/) — production multipart client
 - [Background Fetch API (MDN)](https://developer.mozilla.org/en-US/docs/Web/API/Background_Fetch_API) and [WICG draft](https://wicg.github.io/background-fetch/) — survival across navigation
-- [WHATWG File System Standard](https://fs.spec.whatwg.org/) — `FileSystemHandle`, OPFS, writable streams
-- [SubtleCrypto.digest (MDN)](https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/digest) — one-shot digest API and its consequences
 - [Streams Living Standard (WHATWG)](https://streams.spec.whatwg.org/) — `ReadableStream`, `TransformStream`, `WritableStream`
 - [Dropbox: Streaming File Synchronization](https://dropbox.tech/infrastructure/streaming-file-synchronization) — blocklists and the sync protocol
-- [Dropbox: Inside the Magic Pocket](https://dropbox.tech/infrastructure/inside-the-magic-pocket) — block-storage architecture
 
 [^slice]: [W3C File API §3.3.1, `Blob.slice()`](https://www.w3.org/TR/FileAPI/#slice-method-algo) — defines `slice()` as returning a new `Blob` covering a byte range of the original; browsers implement it as a reference into the same data rather than a copy.
 [^revoke]: [W3C File API §8, `URL.createObjectURL`](https://www.w3.org/TR/FileAPI/#dfn-createObjectURL) — entries persist until the document is unloaded or `URL.revokeObjectURL` is called.

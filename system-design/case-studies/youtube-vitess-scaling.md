@@ -47,7 +47,7 @@ Vitess answers a question many teams eventually face: what if MySQL can't keep u
 
 ### The system
 
-YouTube was [acquired by Google in October 2006 for $1.65 billion in stock](https://www.sec.gov/Archives/edgar/data/1288776/000119312506206884/dex991.htm). Its backend ran on MySQL, and stayed on it for more than a decade.
+YouTube was [acquired by Google in October 2006 for \$1.65 billion in stock](https://www.sec.gov/Archives/edgar/data/1288776/000119312506206884/dex991.htm). Its backend ran on MySQL, and stayed on it for more than a decade.
 
 The [Vitess history page](https://vitess.io/docs/24.0/overview/history/) describes the usual ladder. Read replicas came first. Then reads outgrew the replicas, so more replicas. Then writes outgrew the primary, so the data was sharded and the application was changed to pick the right shard before every query.
 
@@ -418,10 +418,8 @@ A sensible adoption order: put VTTablet and VTGate in front of an unsharded MySQ
 
 ## Further reading
 
-- [Vitess: Scaling MySQL at YouTube Using Go](https://www.usenix.org/conference/lisa12/vitess-scaling-mysql-youtube-using-go): the original talk (LISA '12).
 - [Database School: Sugu Sougoumarane interview](https://multigres.com/blog/database-school): origin story and design evolution.
 - [Vitess history](https://vitess.io/docs/24.0/overview/history/).
 - [Vindexes](https://vitess.io/docs/24.0/reference/features/vindexes/), [VReplication](https://vitess.io/docs/24.0/reference/vreplication/vreplication/) and [Reshard](https://vitess.io/docs/24.0/reference/vreplication/reshard/).
 - [MySQL compatibility](https://vitess.io/docs/24.0/reference/compatibility/mysql-compatibility/).
 - [Distributed transactions](https://vitess.io/docs/24.0/reference/features/distributed-transaction/).
-- [Scaling Datastores at Slack with Vitess](https://slack.engineering/scaling-datastores-at-slack-with-vitess/).

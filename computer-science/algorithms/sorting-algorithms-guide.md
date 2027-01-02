@@ -560,7 +560,7 @@ If none of the special cases applies, call your language's sort. Reach for somet
 
 "Adaptive" means it gets faster on input that is already partly sorted.
 
-## References
+## Further reading
 
 - [Introduction to Algorithms (CLRS), 4th Edition](https://mitpress.mit.edu/9780262046305/introduction-to-algorithms/) - Chapter 8.1: Comparison sort lower bound proofs; Chapter 7: Quicksort; Chapter 6: Heapsort
 - [Algorithms, 4th Edition (Sedgewick & Wayne)](https://sedgewick.io/books/algorithms/) - Chapters 2.1-2.4: Sorting implementations with empirical analysis
@@ -568,7 +568,6 @@ If none of the special cases applies, call your language's sort. Reach for somet
 - [Pattern-defeating Quicksort (pdqsort)](https://arxiv.org/abs/2106.05123) — Orson Peters' algorithm combining Quick Sort, Heap Sort, and pattern detection
 - [Timsort (Wikipedia)](https://en.wikipedia.org/wiki/Timsort) and [`Objects/listsort.txt`](https://github.com/python/cpython/blob/main/Objects/listsort.txt) — Tim Peters' design notes, including the Powersort merge strategy
 - [BlockQuicksort: How Branch Mispredictions don't affect Quicksort (Edelkamp & Weiß, 2016)](https://drops.dagstuhl.de/opus/volltexte/2016/6389/) — branchless partitioning used inside pdqsort
-- [Nearly-Optimal Mergesorts: Powersort and Peeksort (Munro & Wild, 2018)](https://arxiv.org/abs/1805.04154) — the merge policy CPython 3.11 adopted
 - [Introsort (Wikipedia)](https://en.wikipedia.org/wiki/Introsort) — David Musser's 1997 introspective sort combining Quick Sort and Heap Sort
 - [Engineering a Sort Function (Bentley & McIlroy, 1993)](https://cs.fit.edu/~pkc/classes/writing/samples/bentley93engineering.pdf) — origin of the median-of-three / ninther / 3-way-partition tooling that production sorts inherit
 - [V8: Stable `Array.prototype.sort`](https://v8.dev/features/stable-sort) — ECMAScript 2019 stability mandate

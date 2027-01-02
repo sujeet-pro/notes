@@ -801,7 +801,7 @@ CRDTs are not free. They are the wrong tool when the problem is fundamentally a 
 | **SEC**               | Strong Eventual Consistency — replicas in identical state once they have received the same updates. |
 | **OT**                | Operational Transformation — server-mediated alternative to CRDTs.                                 |
 
-### References
+### Further reading
 
 **Foundational papers:**
 
@@ -819,7 +819,6 @@ CRDTs are not free. They are the wrong tool when the problem is fundamentally a 
 - [Peritext: A CRDT for Collaborative Rich Text Editing](https://dl.acm.org/doi/10.1145/3555644) — Litt, Lim, Kleppmann & van Hardenberg, PACM HCI Vol. 6, CSCW2, November 2022.
 - [Data consistency for P2P collaborative editing (WOOT)](https://hal.inria.fr/inria-00108523/document) — Oster, Urso, Molli & Imine, CSCW 2006. Original WOOT paper; [Karayel & Gonzàlez (Distributed Computing, 2022)](https://dl.acm.org/doi/10.1007/s00446-021-00414-6) provide a machine-checked proof of strong eventual consistency.
 - [Replicated abstract data types: Building blocks for collaborative applications (RGA)](https://www.sciencedirect.com/science/article/abs/pii/S0743731510002030) — Roh, Jeon, Kim & Lee, JPDC Vol. 71 No. 3, 2011.
-- [Near Real-Time Peer-to-Peer Shared Editing on Extensible Data Types (YATA)](https://doi.org/10.1145/2957276.2957310) — Nicolaescu, Jahns, Derntl & Klamma, GROUP 2016. The algorithm Yjs implements.
 - [Logoot: A Scalable Optimistic Replication Algorithm for Collaborative Editing on P2P Networks](https://hal.inria.fr/inria-00432368/document) — Weiss, Urso & Molli, ICDCS 2009.
 - [LSEQ: an Adaptive Structure for Sequences in Distributed Collaborative Editing](https://hal.archives-ouvertes.fr/hal-00921633/document) — Nédelec, Molli, Mostefaoui & Desmontils, DocEng 2013.
 

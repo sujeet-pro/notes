@@ -604,9 +604,8 @@ To try it:
 4. **Prototype one pod.** Isolate a single resource, such as Redis, for a subset of tenants and measure the operational cost.
 5. **Build migration tooling early.** If moving a tenant needs downtime, nobody will rebalance, and pods will drift out of balance.
 
-## References
+## Further reading
 
-- [A Pods Architecture to Allow Shopify to Scale](https://shopify.engineering/a-pods-architecture-to-allow-shopify-to-scale) — Xavier Denis, Shopify Engineering, March 2018. Canonical blog post introducing the pod concept.
 - [E-Commerce at Scale: Inside Shopify's Tech Stack](https://shopify.engineering/e-commerce-at-scale-inside-shopifys-tech-stack) — Kir Shatrov, Shopify Engineering, August 2018. Tech stack overview with scale numbers.
 - [Shopify's Architecture to Handle 80K RPS Celebrity Sales](https://www.youtube.com/watch?v=N8NWDHgWA28) — Simon Eskildsen, GOTO Copenhagen 2017. Conference talk on pod architecture and flash-sale handling. [Slides](https://files.gotocon.com/uploads/slides/conference_5/161/original/goto-simon.pdf).
 - [Shopify's Architecture to Handle the World's Biggest Flash Sales](https://www.youtube.com/watch?v=yvMFLsXzRig) — Bart de Water, QCon Plus (published by InfoQ in 2022). Updated architecture presentation with failover details ([InfoQ transcript](https://www.infoq.com/presentations/shopify-architecture-flash-sale/)).

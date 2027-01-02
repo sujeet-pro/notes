@@ -1410,7 +1410,7 @@ These are illustrative starting shapes; the 250 TB estimate above needs the shar
 - **CalDAV** — calendar access on top of WebDAV.
 - **TZID** — IANA timezone name, e.g. `America/New_York`.
 
-## References
+## Further reading
 
 - [RFC 5545 — iCalendar core object specification](https://datatracker.ietf.org/doc/html/rfc5545)
 - [RFC 5545 erratum 4271 — recurrence times in a DST gap](https://www.rfc-editor.org/errata/eid4271)
@@ -1422,9 +1422,6 @@ These are illustrative starting shapes; the 250 TB estimate above needs the shar
 - [RFC 7809 — CalDAV time zones by reference](https://datatracker.ietf.org/doc/html/rfc7809)
 - [RFC 7986 — New properties for iCalendar (NAME, COLOR, IMAGE, REFRESH-INTERVAL, SOURCE, CONFERENCE)](https://datatracker.ietf.org/doc/html/rfc7986)
 - [IANA Time Zone Database](https://www.iana.org/time-zones)
-- [Google Calendar API — Synchronize resources efficiently](https://developers.google.com/workspace/calendar/api/guides/sync)
-- [Google Calendar API — Push notifications (watch channels)](https://developers.google.com/workspace/calendar/api/guides/push)
-- [Google Calendar API — Recurring events](https://developers.google.com/workspace/calendar/api/guides/recurringevents)
 - [Google Calendar API — Events resource reference](https://developers.google.com/workspace/calendar/api/v3/reference/events)
 - [Google Calendar API — Calendars and events](https://developers.google.com/workspace/calendar/api/concepts/events-calendars) and [Calendar sharing](https://developers.google.com/workspace/calendar/api/concepts/sharing)
 - [Google Calendar API — Quotas](https://developers.google.com/workspace/calendar/api/guides/quota)

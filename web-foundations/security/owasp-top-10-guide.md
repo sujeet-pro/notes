@@ -706,10 +706,9 @@ Use the Top 10 as a baseline for threat modeling, code-review checklists, and se
 - Web application architecture (client/server, API tiers).
 - Authentication flows (sessions, tokens).
 
-### References
+### Further reading
 
 - [OWASP Top 10:2025](https://owasp.org/Top10/) — official project landing page.
-- [Introduction — OWASP Top 10:2025](https://owasp.org/Top10/2025/0x00_2025-Introduction/) — methodology, dataset, and what changed.
 - [OWASP Application Security Verification Standard (ASVS)](https://owasp.org/www-project-application-security-verification-standard/) — comprehensive security requirements.
 - [OWASP Cheat Sheet Series](https://cheatsheetseries.owasp.org/) — implementation guidance per category.
 - [CWE Top 25 Most Dangerous Software Weaknesses](https://cwe.mitre.org/top25/) — complementary ranking, language-agnostic.

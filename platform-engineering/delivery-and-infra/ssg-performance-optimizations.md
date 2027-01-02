@@ -50,7 +50,7 @@ Three architectural decisions compound to determine an SSG site's TTFB, blast ra
 
 1. **Where the work happens.** Build-time rendering moves database queries, template expansion, and asset minification out of the request path. Origin servers shrink to file delivery and the CDN does the rest.
 2. **How releases are structured.** Versioned, immutable build prefixes in S3 make rollback a configuration change instead of a redeploy. Object-level S3 Versioning is the wrong tool for application rollback.
-3. **Where logic lives at the edge.** [CloudFront Functions](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/edge-functions-choosing.html) at $0.10 per 1M handle viewer-side rewrites; [Lambda@Edge](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/lambda-at-the-edge.html) at $0.60 per 1M handles anything that needs general network access or the request body. Picking the wrong one wastes money or boxes you out of capabilities you'll need.
+3. **Where logic lives at the edge.** [CloudFront Functions](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/edge-functions-choosing.html) at \$0.10 per 1M handle viewer-side rewrites; [Lambda@Edge](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/lambda-at-the-edge.html) at \$0.60 per 1M handles anything that needs general network access or the request body. Picking the wrong one wastes money or boxes you out of capabilities you'll need.
 
 | Decision                        | Optimizes for                                  | You give up                                                                                |
 | ------------------------------- | ---------------------------------------------- | ------------------------------------------------------------------------------------------ |
@@ -144,7 +144,7 @@ sequenceDiagram
 
 ### Cache invalidation cost mechanics
 
-CloudFront prices invalidation by **paths submitted per month**, not by objects matched. The first 1,000 paths per month are free; beyond that each path is $0.005, and a wildcard like `/*` counts as one path regardless of how many objects it expands to[^invalidation]. A team deploying three times a day with a single `/*` invalidation per release submits 90 paths/month — comfortably inside the free tier.
+CloudFront prices invalidation by **paths submitted per month**, not by objects matched. The first 1,000 paths per month are free; beyond that each path is \$0.005, and a wildcard like `/*` counts as one path regardless of how many objects it expands to[^invalidation]. A team deploying three times a day with a single `/*` invalidation per release submits 90 paths/month — comfortably inside the free tier.
 
 The trap is doing fine-grained invalidations because "wildcard feels too broad". At the same three deploys a day, submitting 500 explicit paths per deploy is about 45,000 paths a month and exceeds the free tier on the first day.
 
@@ -170,10 +170,10 @@ The two AWS edge compute primitives look interchangeable on a slide. They are no
 | Languages              | JavaScript (`cloudfront-js-2.0`: ES 5.1 + selected ES6–ES12; `1.0`: ES 5.1)[^cff-runtime] | Node.js, Python                                |
 | Network access         | One call per invocation, to an origin on the same distribution (Nov 2026)[^cff-network] | Yes, any destination |
 | Body access            | No request body                    | Request body; can replace, but not read, the origin response body |
-| Pricing                | $0.10 / 1M invocations             | $0.60 / 1M + $0.00005001 / GB-second           |
+| Pricing                | \$0.10 / 1M invocations             | \$0.60 / 1M + \$0.00005001 / GB-second           |
 | Free tier              | 2M invocations/month               | None                                           |
 
-A 6× cost gap may be invisible at 10M req/month ($1 vs $6 plus duration) but it shows up at 10B. More importantly, the capability split is asymmetric: anything that needs more than one network call, a destination that is not an origin on the distribution (a DynamoDB read through the SDK), or the request body forces Lambda@Edge. Neither option can read the response body returned by the origin.
+A 6× cost gap may be invisible at 10M req/month (\$1 vs \$6 plus duration) but it shows up at 10B. More importantly, the capability split is asymmetric: anything that needs more than one network call, a destination that is not an origin on the distribution (a DynamoDB read through the SDK), or the request body forces Lambda@Edge. Neither option can read the response body returned by the origin.
 
 ```mermaid
 %% Diagram: CloudFront Functions vs Lambda@Edge decision tree
@@ -310,7 +310,7 @@ aws s3 cp dist/main.js.gz  s3://bucket/build_007/main.js.gz  --content-type appl
 
 ### Edge content negotiation
 
-A small CloudFront Function on the viewer-request trigger picks the variant. CloudFront Functions handles this in microseconds at every POP for $0.10/1M; Lambda@Edge would also work but is overkill.
+A small CloudFront Function on the viewer-request trigger picks the variant. CloudFront Functions handles this in microseconds at every POP for \$0.10/1M; Lambda@Edge would also work but is overkill.
 
 ```javascript title="negotiate-encoding.js"
 // CloudFront Function — viewer-request trigger.
@@ -673,7 +673,7 @@ Decisions worth making once and revisiting only on signal:
 [^next-cache]: [Next.js docs — `cacheLife`](https://nextjs.org/docs/app/api-reference/functions/cacheLife).
 [^astro]: [Astro docs — Islands architecture](https://docs.astro.build/en/concepts/islands/).
 [^server-islands]: [Astro 5 release notes](https://astro.build/blog/astro-5/).
-[^invalidation]: [AWS docs — Pay for file invalidation](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/PayingForInvalidation.html). First 1,000 paths/month free, $0.005 per path beyond, wildcards count as one path.
+[^invalidation]: [AWS docs — Pay for file invalidation](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/PayingForInvalidation.html). First 1,000 paths/month free, \$0.005 per path beyond, wildcards count as one path.
 [^edge-functions]: [AWS docs — Differences between CloudFront Functions and Lambda@Edge](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/edge-functions-choosing.html). Capability matrix and pricing.
 [^cf-features]: [AWS — Amazon CloudFront features](https://aws.amazon.com/cloudfront/features/). The global footprint of POPs and regional edge caches.
 [^brotli-https]: [AWS docs — Serve compressed files](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/ServingCompressedFiles.html). Browsers send `Accept-Encoding: br` only over HTTPS; HTTP/1.0 disables compression entirely; only 200/403/404 responses are eligible.
@@ -684,6 +684,6 @@ Decisions worth making once and revisiting only on signal:
 [^oac-website]: [Stack Overflow — Missing functionality of AWS OAC when hosting a static website from S3](https://stackoverflow.com/questions/76068611/missing-functionality-of-aws-oac-when-hosting-a-static-web-site-from-s3) cross-references the AWS docs on OAC and confirms loss of S3 website features (default index resolution, routing rules) when switching from the website endpoint to the REST endpoint with OAC.
 [^header-caching]: [AWS docs — Cache content based on request headers](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/header-caching.html). Use `CloudFront-Is-*-Viewer` headers in the cache policy; never the raw `User-Agent` (it shreds the hit ratio).
 [^cff-runtime]: [AWS docs — JavaScript runtime 2.0 features for CloudFront Functions](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/functions-javascript-runtime-20.html) and [JavaScript runtime 1.0 features](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/functions-javascript-runtime-10.html). The `cloudfront-js-2.0` runtime is ES 5.1-compliant with selected ES6–ES12 features (notably `let`/`const`, arrow functions, template literals, `async`/`await`, `Object.assign`, numeric separators, `Buffer`); the `1.0` runtime is ES 5.1 with only a narrow ES6–ES9 sliver. Neither runtime exposes the file system, environment variables, or `setTimeout`/`setInterval`, and there is no general-purpose network access.
-[^cff-network]: [AWS — CloudFront Functions now supports network calls](https://aws.amazon.com/about-aws/whats-new/2026/11/cloudfront-functions-network-calls/) and [helper methods for network calls](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/helper-functions-network-calls.html). Runtime 2.0 only; one call per invocation to an origin on the same distribution, 1 s timeout, +$0.10 per 1M calls; not available on the free pricing plan or with continuous deployment.
+[^cff-network]: [AWS — CloudFront Functions now supports network calls](https://aws.amazon.com/about-aws/whats-new/2026/11/cloudfront-functions-network-calls/) and [helper methods for network calls](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/helper-functions-network-calls.html). Runtime 2.0 only; one call per invocation to an origin on the same distribution, 1 s timeout, +\$0.10 per 1M calls; not available on the free pricing plan or with continuous deployment.
 [^cd-quotas]: [AWS docs — Quotas and other considerations for continuous deployment](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/continuous-deployment-quotas-considerations.html). 15% maximum weight, 300–3600 s session-stickiness idle duration, no HTTP/3.
 [^lambda-edge-quotas]: [AWS docs — Quotas on Lambda@Edge](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/cloudfront-limits.html#limits-lambda-at-edge). Viewer-triggered functions are capped at 128 MB memory; origin-triggered functions allow standard Lambda memory (128 MB – 10,240 MB). Both allow a 50 MB compressed package and a 30 s timeout.

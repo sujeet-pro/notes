@@ -481,7 +481,7 @@ Where to start:
 
 The open-sourced codebases (`twitter/the-algorithm`, `twitter/the-algorithm-ml`, `xai-org/x-algorithm`) are rare windows into production recommendation systems at this scale, and worth reading for the pipeline structure alone.
 
-## References
+## Further reading
 
 - [Earlybird: Real-Time Search at Twitter](https://ieeexplore.ieee.org/document/6228205) - ICDE 2012, Busch et al.
 - [WTF: The Who to Follow Service at Twitter](https://dl.acm.org/doi/10.1145/2488388.2488433) - WWW 2013, Gupta et al.
@@ -492,7 +492,6 @@ The open-sourced codebases (`twitter/the-algorithm`, `twitter/the-algorithm-ml`,
 - [Twitter Heron: Stream Processing at Scale](https://dl.acm.org/doi/10.1145/2723372.2742788) - SIGMOD 2015, Kulkarni et al.
 - [A Large-Scale Analysis of Hundreds of In-Memory Cache Clusters at Twitter](https://www.usenix.org/conference/osdi20/presentation/yang) - USENIX OSDI 2020, Yang et al.
 - [MaskNet: Introducing Feature-Wise Multiplication to CTR Ranking Models](https://arxiv.org/abs/2102.07619) - Wang et al., 2021
-- [Timelines at Scale - Raffi Krikorian, QCon SF 2012](https://www.infoq.com/presentations/Twitter-Timeline-Scalability/) - InfoQ Presentation
 - [Real-Time Delivery Architecture at Twitter - Raffi Krikorian, QCon 2012](https://www.infoq.com/presentations/Real-Time-Delivery-Twitter/) - InfoQ Presentation
 - [Twitter's Recommendation Algorithm - X Engineering Blog](https://blog.x.com/engineering/en_us/topics/open-source/2023/twitter-recommendation-algorithm) - March 2023
 - [Manhattan: Our Real-Time Multi-Tenant Distributed Database for Twitter Scale](https://blog.x.com/engineering/en_us/a/2014/manhattan-our-real-time-multi-tenant-distributed-database-for-twitter-scale) - X Engineering Blog, 2014

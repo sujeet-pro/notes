@@ -807,8 +807,6 @@ A friend graph is the textbook adjacency list. A BFS to depth two yields friend-
 5. **Negative weights mean Bellman-Ford**, otherwise Dijkstra.
 6. **Union-find is effectively O(1)** per operation when the question is "are these in the same set?".
 
-## References
-
 [^avl-paper]: Adelson-Velsky, Landis, "An algorithm for the organization of information" (1962). [Wikipedia summary](https://en.wikipedia.org/wiki/AVL_tree).
 [^wiki-avl]: ["AVL tree" — Wikipedia](https://en.wikipedia.org/wiki/AVL_tree) — the height bound `h ≤ 1.44 · log₂(n+2)` and rotation cases.
 [^rb-paper]: Guibas, Sedgewick, "A Dichromatic Framework for Balanced Trees" (1978).

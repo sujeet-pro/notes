@@ -429,14 +429,6 @@ Per-shard master selection, with one leader per shard per region, is the linchpi
 - **Strong cross-shard transactions.** The 2013 design did not offer multi-shard atomicity; a repair job cleaned up "hanging associations". TAO later added failure-atomic 2PC writes and RAMP-TAO added *read atomic* reads, which is still not full ACID. If you need cross-partition serialisability, look at Spanner-class systems.
 - **Workloads where the read-hot and write-hot sets coincide.** TAOBench's headline observation — that the frequently-written items are read less than once per day — is the precondition that makes write-through cheap. If your hottest write keys are also your hottest read keys, write-back, write-around, or stream-update designs win.
 
-## References
-
-- [TAO: Facebook's Distributed Data Store for the Social Graph](https://www.usenix.org/system/files/conference/atc13/atc13-bronson.pdf), USENIX ATC 2013. The primary source for the design.
-- [Scaling Memcache at Facebook](https://www.usenix.org/conference/nsdi13/technical-sessions/presentation/nishtala), NSDI 2013. The lookaside architecture TAO grew out of.
-- [RAMP-TAO](https://www.vldb.org/pvldb/vol14/p3014-cheng.pdf), PVLDB 2021. Read transactions and the later write transactions.
-- [Cache made consistent](https://engineering.fb.com/2022/06/08/core-infra/cache-made-consistent/), Meta Engineering, 2022. Polaris and consistency tracing.
-- [TAOBench announcement](https://engineering.fb.com/2022/09/07/core-infra/taobench/) and [paper](https://www.vldb.org/pvldb/vol15/p1965-cheng.pdf), 2022. The workload benchmark.
-
 [^bronson2013]: Bronson, N. et al. ["TAO: Facebook's Distributed Data Store for the Social Graph,"](https://www.usenix.org/system/files/conference/atc13/atc13-bronson.pdf) USENIX ATC 2013.
 [^memcache]: Nishtala, R. et al. ["Scaling Memcache at Facebook,"](https://www.usenix.org/conference/nsdi13/technical-sessions/presentation/nishtala) NSDI 2013.
 [^ramptao]: Cheng, A. et al. ["RAMP-TAO: Layering Atomic Transactions on Facebook's Online TAO Data Store,"](https://www.vldb.org/pvldb/vol14/p3014-cheng.pdf) PVLDB 14(12), 2021.

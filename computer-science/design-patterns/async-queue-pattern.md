@@ -718,8 +718,6 @@ Kafka is the common substrate because the topic *is* the event log. The non-obvi
 - **Measure stalled count and event-loop lag.** Alert before users feel them.
 - **Treat the DLQ as a triage queue, not a graveyard.** Anything sitting there is unowned work.
 
-## References
-
 [^node-eventloop]: [Node.js — The Event Loop, Timers, and `process.nextTick()`](https://nodejs.org/learn/asynchronous-work/event-loop-timers-and-nexttick) — phase order and microtask precedence.
 [^node-libuv-bump]: [Node.js v20.3.0 changelog — libuv 1.45.0 update](https://nodejs.org/en/blog/release/v20.3.0) and [libuv PR #3927 — timer-phase consolidation](https://github.com/libuv/libuv/pull/3927) — original PR that moved timer evaluation to after the poll phase.
 [^fastq-readme]: [`fastq` source (`queue.js`)](https://github.com/mcollina/fastq/blob/master/queue.js) — task objects pooled with `reusify`; benchmarks in the [README](https://github.com/mcollina/fastq#readme).

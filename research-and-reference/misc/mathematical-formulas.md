@@ -63,8 +63,8 @@ For $T(n) = a\,T(n/b) + \Theta(n^d)$ with $a \ge 1$, $b > 1$ and $d \ge 0$, comp
 | Case | Result | Which level dominates | Example |
 | :--- | :--- | :--- | :--- |
 | $d > \log_b a$ | $\Theta(n^d)$ | The root | $T(n) = T(n/2) + n$ is $\Theta(n)$ |
-| $d = \log_b a$ | $\Theta(n^d \log n)$ | All levels equally | Merge sort, $2T(n/2) + n$ |
-| $d < \log_b a$ | $\Theta(n^{\log_b a})$ | The leaves | Karatsuba, $3T(n/2) + n$ is $\Theta(n^{1.585})$ |
+| $d = \log_b a$ | $\Theta(n^d \log n)$ | All levels equally | Merge sort, \$2T(n/2) + n$ |
+| $d < \log_b a$ | $\Theta(n^{\log_b a})$ | The leaves | Karatsuba, \$3T(n/2) + n$ is $\Theta(n^{1.585})$ |
 
 ## References
 

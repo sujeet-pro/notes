@@ -1450,7 +1450,7 @@ One fact drives most of this design: follower counts and media popularity follow
 - CDN and content delivery concepts
 - Basic ML concepts (embeddings, neural networks)
 
-### References
+### Further reading
 
 - [Finding a Needle in Haystack: Facebook's Photo Storage](https://www.usenix.org/legacy/event/osdi10/tech/full_papers/Beaver.pdf) — hot-tier blob store with in-memory needle index (OSDI 2010).
 - [f4: Facebook's Warm BLOB Storage System](https://www.usenix.org/system/files/conference/osdi14/osdi14-paper-muralidhar.pdf) — warm-tier Reed-Solomon (10,4) erasure coding (OSDI 2014).

@@ -434,7 +434,7 @@ Discord's stack is polyglot: **Elixir** for distributed real-time messaging (Web
 
 The service design did not change: an LRU cache in front of Cassandra, with the same read, write and eviction paths. What changed was who frees memory and when. For most services a garbage collector is a fine trade. When the main data structure is a very large, long-lived cache, its scan cost can become the thing that sets your latency.
 
-## References
+## Further reading
 
 - [Why Discord is switching from Go to Rust](https://discord.com/blog/why-discord-is-switching-from-go-to-rust) — Jesse Howarth, Discord Engineering Blog, February 2020. Primary source for Read States migration details.
 - [Using Rust to Scale Elixir for 11 Million Concurrent Users](https://discord.com/blog/using-rust-to-scale-elixir-for-11-million-concurrent-users) — Discord Engineering Blog, May 2019. Earlier Rust adoption at Discord via Elixir NIFs.
@@ -444,7 +444,6 @@ The service design did not change: an LRU cache in front of Cassandra, with the 
 - [A Guide to the Go Garbage Collector](https://tip.golang.org/doc/gc-guide) — Go official documentation. GOGC, GOMEMLIMIT, and GC cost model.
 - [Go Memory Ballast: How I Learnt to Stop Worrying and Love the Heap](https://blog.twitch.tv/en/2019/04/10/go-memory-ballast-how-i-learnt-to-stop-worrying-and-love-the-heap/) — Twitch Engineering, April 2019. Memory ballast technique for Go GC tuning.
 - [Go's March to Low-Latency GC](https://blog.twitch.tv/en/2016/07/05/gos-march-to-low-latency-gc-a6fa96f06eb7/) — Twitch Engineering, July 2016. Go GC pause evolution across versions.
-- [Hacker News Discussion: Why Discord is switching from Go to Rust](https://news.ycombinator.com/item?id=22238335) — February 2020. Contains comments from Discord engineer "jhgg" with supplementary technical details.
 - [The Rust Programming Language — Ownership](https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html) — Official Rust documentation. Ownership model and deterministic deallocation.
 
 [^hn-jhgg]: Discord engineer `jhgg`'s comments across the [2020 Hacker News thread](https://news.ycombinator.com/item?id=22238335) and the [2022 re-post thread](https://news.ycombinator.com/item?id=31019234) on the Read States internals (~20 µs in-process processing time, futures vs. `context.Context` cancellation, channel-send error semantics). Treat as primary-source-adjacent practitioner notes, not as the canonical blog.

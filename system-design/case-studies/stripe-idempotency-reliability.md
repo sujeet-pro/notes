@@ -528,9 +528,7 @@ The minimal version is genuinely small: the table, an upsert with `SERIALIZABLE`
 
 The reference implementation lives at [`brandur/rocket-rides-atomic`](https://github.com/brandur/rocket-rides-atomic) — roughly 1,200 lines of Ruby, including tests, that exercise the server-side paths described above[^3].
 
-## References
-
-[^1]: Stripe, "[Stripe's 2023 annual letter](https://stripe.com/annual-updates/2023)" — "Our users processed a collective $1 trillion on Stripe, equivalent to 1% of global GDP and growing."
+[^1]: Stripe, "[Stripe's 2023 annual letter](https://stripe.com/annual-updates/2023)" — "Our users processed a collective \$1 trillion on Stripe, equivalent to 1% of global GDP and growing."
 [^2]: J. Morzaria & S. Narkhede, Stripe Engineering, "[How Stripe's document databases supported 99.999% uptime with zero-downtime data migrations](https://stripe.dev/blog/how-stripes-document-databases-supported-99.999-uptime-with-zero-downtime-data-migrations)" (2024-06-06).
 [^3]: B. Leach, "[Implementing Stripe-like Idempotency Keys in Postgres](https://brandur.org/idempotency-keys)" (2017-10-27). Companion repo: [brandur/rocket-rides-atomic](https://github.com/brandur/rocket-rides-atomic).
 [^4]: Stripe, "[API reference — Idempotent requests](https://docs.stripe.com/api/idempotent_requests)".

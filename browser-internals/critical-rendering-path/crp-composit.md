@@ -687,20 +687,12 @@ The main thread cannot run JavaScript and produce a visual update at the same ti
 | **Activation**             | Transition from pending tree to active tree after rasterization completes       |
 | **Checkerboarding**        | Visual artifact when tiles aren't rasterized before becoming visible            |
 
-### References
+### Further reading
 
-- [Chromium Design Docs — How cc Works](https://chromium.googlesource.com/chromium/src/+/lkgr/docs/how_cc_works.md)
-- [Chromium — `cc/` README](https://chromium.googlesource.com/chromium/src/+/HEAD/cc/README.md)
 - [Chromium Design Docs — Compositor Thread Architecture](https://www.chromium.org/developers/design-documents/compositor-thread-architecture/)
-- [Chrome for Developers — RenderingNG Architecture](https://developer.chrome.com/docs/chromium/renderingng-architecture)
-- [Chrome for Developers — Key data structures in RenderingNG](https://developer.chrome.com/docs/chromium/renderingng-data-structures)
 - [Chromium — Life of a Frame](https://chromium.googlesource.com/chromium/src/+/lkgr/docs/life_of_a_frame.md)
-- [Chromium — `components/viz/` README](https://chromium.googlesource.com/chromium/src/+/main/components/viz/README.md)
 - [Chromium — Surfaces design doc](https://www.chromium.org/developers/design-documents/chromium-graphics/surfaces/) (historical, pre-Viz)
 - [W3C — CSS Compositing and Blending Level 1](https://www.w3.org/TR/compositing-1/)
-- [web.dev — Stick to compositor-only properties and manage layer count](https://web.dev/articles/stick-to-compositor-only-properties-and-manage-layer-count)
-- [Chrome for Developers — Re-rastering composited layers on scale change](https://developer.chrome.com/blog/re-rastering-composite)
-- [Chromium — Shared Image infrastructure](https://chromium.googlesource.com/chromium/src/+/HEAD/gpu/command_buffer/service/shared_image/README.md)
 
 [^cc-readme]: Chromium, [`cc/README.md`](https://chromium.googlesource.com/chromium/src/+/HEAD/cc/README.md). Defines `LayerTreeHost`, `LayerTreeHostImpl`, `CompositorFrame`, `RenderPass`, `DrawQuad`, `SharedQuadState`.
 [^how-cc-works]: Chromium, [How cc Works](https://chromium.googlesource.com/chromium/src/+/lkgr/docs/how_cc_works.md). Source for the three impl trees + recycle, tile size heuristics, scheduling, and activation gating. The `NOW`/`SOON`/`EVENTUALLY` bins are defined in [`cc/tiles/tile_priority.h`](https://chromium.googlesource.com/chromium/src/+/HEAD/cc/tiles/tile_priority.h).

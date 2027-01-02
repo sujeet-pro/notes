@@ -1472,15 +1472,12 @@ Three details that bite:
 - Rollups buy query speed. Storage falls only when finer tiers expire.
 - Cardinality, not write rate, sets the memory bill.
 
-## References
+## Further reading
 
-- [Gorilla: A Fast, Scalable, In-Memory Time Series Database](https://www.vldb.org/pvldb/vol8/p1816-teller.pdf): Facebook, VLDB 2015
 - [InfluxDB storage engine](https://docs.influxdata.com/influxdb/v1/concepts/storage_engine/): TSM and the series index
 - [PromQL basics](https://prometheus.io/docs/prometheus/latest/querying/basics/): selectors, matchers and staleness
-- [Prometheus storage documentation](https://prometheus.io/docs/prometheus/latest/storage/): blocks, WAL, compaction, retention
 - [Prometheus TSDB format documents](https://github.com/prometheus/prometheus/blob/main/tsdb/docs/format/index.md): index, with [chunk encodings](https://github.com/prometheus/prometheus/blob/main/tsdb/docs/format/chunks.md) alongside
 - [Grafana Mimir architecture](https://grafana.com/docs/mimir/latest/get-started/about-grafana-mimir-architecture/) and [Cortex architecture](https://cortexmetrics.io/docs/architecture/)
-- [M3: Uber's metrics platform](https://www.uber.com/blog/m3/) and [The Billion Data Point Challenge](https://www.uber.com/blog/billion-data-point-challenge/), on its query engine
 - [Thanos compactor](https://thanos.io/tip/components/compact.md/): downsampling and retention in practice
 
 [^gorilla-paper]: Pelkonen et al., [Gorilla: A Fast, Scalable, In-Memory Time Series Database](https://www.vldb.org/pvldb/vol8/p1816-teller.pdf), VLDB 2015.

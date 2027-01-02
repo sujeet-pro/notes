@@ -1340,20 +1340,10 @@ The hard parts of a mapping platform are the boundaries between subsystems, not 
 | **Map Matching**                 | Algorithm to assign GPS probes to road network segments                    |
 | **Web Mercator**                 | Map projection (EPSG:3857) used by most web maps                           |
 
-### References
+### Further reading
 
-- [Route Planning in Transportation Networks](https://arxiv.org/abs/1504.05140) — Bast, Delling, Goldberg, Müller-Hannemann, Pajor, Sanders, Wagner, Werneck (2015). The canonical survey of speedup techniques.
-- [Contraction Hierarchies: Faster and Simpler Hierarchical Routing in Road Networks](https://link.springer.com/chapter/10.1007/978-3-540-68552-4_24) — Geisberger, Sanders, Schultes, Delling (2008). The original CH paper.
-- [Parallel Contraction Hierarchies Can Be Efficient and Scalable](https://arxiv.org/html/2412.18008v3) — Wang et al., ICS 2025. Source for the OSRM 307 s / 163 µs benchmark on 87M-vertex North America.
-- [Customizable Route Planning in Road Networks](https://www.microsoft.com/en-us/research/wp-content/uploads/2013/01/crp_web_130724.pdf) — Delling, Goldberg, Pajor, Werneck (2017). The CRP engine behind Bing Maps.
-- [Customizable Contraction Hierarchies](https://arxiv.org/abs/1402.0402) — Dibbelt, Strasser, Wagner. Metric-independent order plus fast customization.
-- [Hidden Markov Map Matching Through Noise and Sparseness](https://www.microsoft.com/en-us/research/wp-content/uploads/2016/12/map-matching-ACM-GIS-camera-ready.pdf) — Newson, Krumm (ACM SIGSPATIAL 2009).
-- [ETA Prediction with Graph Neural Networks in Google Maps](https://arxiv.org/abs/2108.11482) — Derrow-Pinion et al. (CIKM 2021).
-- [Traffic Prediction with Advanced Graph Neural Networks](https://deepmind.google/blog/traffic-prediction-with-advanced-graph-neural-networks/) — Google DeepMind blog (2020).
 - [Mapbox Vector Tile Specification 2.1](https://github.com/mapbox/vector-tile-spec/blob/master/2.1/README.md).
-- [OpenStreetMap zoom levels](https://wiki.openstreetmap.org/wiki/Zoom_levels) — meters per pixel formulas.
 - [Web Mercator projection (EPSG:3857)](https://epsg.io/3857).
 - [Google S2 Geometry Library](https://s2geometry.io/) and [Announcing the S2 Library](https://opensource.googleblog.com/2017/12/announcing-s2-library-geometry-on-sphere.html).
-- [OSRM (Open Source Routing Machine)](https://github.com/Project-OSRM/osrm-backend) — production CH implementation.
 - [GraphHopper](https://github.com/graphhopper/graphhopper) — alternate open-source CH stack.
 - [libpostal](https://github.com/openvenues/libpostal) — address parsing library.

@@ -232,7 +232,7 @@ Northloom is a fictional direct-to-consumer store. **Its numbers are assumptions
 | Profile and cart writes | 1,000 | 5,000 | 5% of views |
 | Stock decrements | 200 | 1,000 | 1% of views, about 16.7 a second at peak |
 
-The catalog holds 20,000 SKUs and 100,000 variants. If just 0.5% of peak stock decrements act on stale data, that is 5 oversells a minute, 300 an hour, or $24,000 an hour at an $80 average order, before support costs.
+The catalog holds 20,000 SKUs and 100,000 variants. If just 0.5% of peak stock decrements act on stale data, that is 5 oversells a minute, 300 an hour, or \$24,000 an hour at an \$80 average order, before support costs.
 
 **Three questions force the design:**
 

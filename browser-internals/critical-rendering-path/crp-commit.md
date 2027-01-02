@@ -455,8 +455,6 @@ Commit is the eighth stage of the Critical Rendering Path series. The siblings, 
 | **CompositeAfterPaint**             | Architecture (M94) where layerization runs after paint, removing circular dependencies.             |
 | **Non-Blocking Commit**             | Lets the main thread continue during commit; default since Chrome 122 (crbug.com/1255972).          |
 
-### References
-
 [^how-cc-commit]: [Chromium: How `cc` Works — Commit Flow](https://chromium.googlesource.com/chromium/src/+/HEAD/docs/how_cc_works.md#commit-flow). Definitive description of `NotifyReadyToCommit`, the mutex, and the `ProxyMain` / `ProxyImpl` / `SingleThreadProxy` ownership rules.
 [^how-cc-trees]: [Chromium: How `cc` Works — Trees: commit / activation](https://chromium.googlesource.com/chromium/src/+/HEAD/docs/how_cc_works.md#trees-commit-activation). Pending / active / recycle trees, layer-ID matching, and the atomicity rationale.
 [^how-cc-scheduling]: [Chromium: How `cc` Works — Scheduling](https://chromium.googlesource.com/chromium/src/+/HEAD/docs/how_cc_works.md#scheduling). `BeginImplFrame → BeginMainFrame → Commit → ReadyToActivate → Activate → ReadyToDraw → Draw` ordering and the back-pressure rule for slow raster.

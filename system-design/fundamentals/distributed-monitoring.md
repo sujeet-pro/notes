@@ -992,18 +992,11 @@ processors:
 3. Inhibition rules so symptoms stay quiet when the root cause is firing.
 4. Track signal-to-noise and audit it regularly. If fewer than half of pages lead to action, the rules need work.
 
-## References
-
-### Foundational papers
-
-- [Gorilla: A Fast, Scalable, In-Memory Time Series Database](https://www.vldb.org/pvldb/vol8/p1816-teller.pdf) — Facebook, VLDB 2015.
-- [Dapper, a Large-Scale Distributed Systems Tracing Infrastructure](https://research.google.com/archive/papers/dapper-2010-1.pdf) — Google, 2010.
+## Further reading
 
 ### Specifications
 
 - [W3C Trace Context (Recommendation)](https://www.w3.org/TR/trace-context/).
-- [OpenTelemetry Metrics Data Model](https://opentelemetry.io/docs/specs/otel/metrics/data-model/) — including exponential histograms and exemplars.
-- [OpenTelemetry SDK specification](https://github.com/open-telemetry/opentelemetry-specification/blob/main/specification/metrics/sdk.md) — exponential-histogram defaults.
 - [OpenTelemetry Sampling concepts](https://opentelemetry.io/docs/concepts/sampling/) — head-based and tail-based.
 
 ### Official documentation
@@ -1012,16 +1005,11 @@ processors:
 - [Prometheus TSDB: The Head Block](https://ganeshvernekar.com/blog/prometheus-tsdb-the-head-block/) — deep dive by a Prometheus maintainer.
 - [Memory-mapping head chunks (Prometheus 2.19)](https://grafana.com/blog/new-in-prometheus-v2-19-0-memory-mapping-of-full-chunks-of-the-head-block-reduces-memory-usage-by-as-much-as-40/).
 - [Alertmanager configuration](https://prometheus.io/docs/alerting/latest/configuration/) — routing, grouping, inhibition.
-- [VictoriaMetrics cluster architecture](https://docs.victoriametrics.com/victoriametrics/cluster-victoriametrics/).
 - [OpenTelemetry Collector tail-sampling processor](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/tailsamplingprocessor).
 
 ### SRE practices and methodologies
 
 - [Google SRE Book: Monitoring Distributed Systems](https://sre.google/sre-book/monitoring-distributed-systems/) — origin of the Four Golden Signals.
-- [Google SRE Workbook: Alerting on SLOs](https://sre.google/workbook/alerting-on-slos/) — multi-window, multi-burn-rate methodology.
-- [Brendan Gregg: The USE Method](https://www.brendangregg.com/usemethod.html) — utilization, saturation, errors for resource analysis.
-- [Tom Wilkie: The RED Method](https://grafana.com/blog/the-red-method-how-to-instrument-your-services/) — rate, errors, duration for services.
-- [Charity Majors: Observability is a Many-Splendored Definition](https://charity.wtf/2020/03/03/observability-is-a-many-splendored-thing/) — observability vs monitoring.
 - [Prometheus pull-vs-push rationale](https://prometheus.io/blog/2016/07/23/pull-does-not-scale-or-does-it/).
 - [When to use the Pushgateway](https://prometheus.io/docs/practices/pushing/).
 

@@ -549,17 +549,9 @@ Prevention is structural, not motivational:
 - Cross-functional review of SLI definitions, not just targets.
 - Never tie SLO performance to individual performance reviews — that is the single most reliable way to corrupt the numbers.
 
-## References
+## Further reading
 
-- [Google SRE Book — Service Level Objectives](https://sre.google/sre-book/service-level-objectives/) — foundational definitions and philosophy.
-- [Google SRE Workbook — Implementing SLOs](https://sre.google/workbook/implementing-slos/) — practical implementation guidance, SLI menu by service type.
-- [Google SRE Workbook — Alerting on SLOs](https://sre.google/workbook/alerting-on-slos/) — multi-window multi-burn-rate alerting mathematics, three-tier table.
-- [Google SRE Workbook — Error Budget Policy](https://sre.google/workbook/error-budget-policy/) — policy framework, governance, and a reusable example.
-- [The Art of SLOs — Participant Handbook (Google SRE)](https://sre.google/static/pdf/art-of-slos-handbook-a4.pdf) — workshop handbook with the canonical SLI formula and outage-math tables.
-- [Google Cloud — SRE fundamentals: SLI vs SLO vs SLA](https://cloud.google.com/blog/products/devops-sre/sre-fundamentals-sli-vs-slo-vs-sla) — concise framing of the three terms and how SLOs sit tighter than SLAs.
-- [AWS — S3 Data Protection (durability)](https://docs.aws.amazon.com/AmazonS3/latest/userguide/DataDurability.html) — canonical eleven-nines durability example for storage SLIs.
 - [Google Cloud — SLO Monitoring](https://cloud.google.com/stackdriver/docs/solutions/slo-monitoring) — cloud-native SLO implementation reference.
-- [Datadog — Burn rate is a better error rate](https://www.datadoghq.com/blog/burn-rate-is-better-error-rate/) — burn rate vs. raw error rate framing for cross-service dashboards.
 
 [^sre-book-slo]: Google SRE Book, ["Service Level Objectives"](https://sre.google/sre-book/service-level-objectives/) — the chapter that formally introduces SLIs, SLOs, and the principle that 100% is rarely the right reliability target.
 [^sre-workbook-alerting]: Google SRE Workbook, ["Alerting on SLOs"](https://sre.google/workbook/alerting-on-slos/) — multi-window multi-burn-rate alerting, the three-tier "Recommended parameters for a 99.9% SLO alerting configuration" table (Table 5-8 in the published edition), and guidance on low-traffic services.

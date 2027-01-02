@@ -689,18 +689,11 @@ A short list of the patterns that consistently show up in profiles:
 - Pass `{ passive: true, signal }` to every `addEventListener` you don't need to `preventDefault` on. One `AbortController` per component teardown.
 - For decorative or informational text highlights, reach for the CSS Custom Highlight API. Reserve `Selection` for actually setting the user's selection.
 
-## References
+## Further reading
 
 ### Specifications
 
-- [DOM Standard](https://dom.spec.whatwg.org/) — WHATWG Living Standard.
-- [HTML Standard — DOM section](https://html.spec.whatwg.org/multipage/dom.html) — `HTMLElement`, the shared element mixin, `getElementsByName`.
-- [Resize Observer](https://www.w3.org/TR/resize-observer/) — W3C.
-- [Intersection Observer](https://w3c.github.io/IntersectionObserver/) — W3C editor's draft.
-- [Performance Timeline](https://w3c.github.io/performance-timeline/) — `PerformanceObserver`, `buffered` flag.
-- [CSS Custom Highlight API Module Level 1](https://drafts.csswg.org/css-highlight-api-1/).
 - [Selection API](https://w3c.github.io/selection-api/) — W3C.
-- [EditContext API](https://w3c.github.io/edit-context/) — W3C.
 - [SVG 2 — Basic Data Types and Interfaces](https://www.w3.org/TR/SVG2/types.html#InterfaceSVGElement).
 
 ### MDN reference
@@ -713,7 +706,6 @@ A short list of the patterns that consistently show up in profiles:
 - [AbortController](https://developer.mozilla.org/en-US/docs/Web/API/AbortController), [AbortSignal](https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal), [AbortSignal.any](https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal/any_static), [AbortSignal.timeout](https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal/timeout_static)
 - [Using shadow DOM](https://developer.mozilla.org/en-US/docs/Web/API/Web_components/Using_shadow_DOM)
 - [MutationObserver](https://developer.mozilla.org/en-US/docs/Web/API/MutationObserver), [ResizeObserver](https://developer.mozilla.org/en-US/docs/Web/API/ResizeObserver), [IntersectionObserver](https://developer.mozilla.org/en-US/docs/Web/API/IntersectionObserver), [PerformanceObserver](https://developer.mozilla.org/en-US/docs/Web/API/PerformanceObserver)
-- [CSS Custom Highlight API](https://developer.mozilla.org/en-US/docs/Web/API/CSS_Custom_Highlight_API), [EditContext API](https://developer.mozilla.org/en-US/docs/Web/API/EditContext_API)
 
 [^hosmixin]: WHATWG HTML Standard, [HTMLOrSVGOrMathMLElement interface mixin](https://html.spec.whatwg.org/multipage/dom.html#htmlorsvgelement) — declares `dataset`, `nonce`, `autofocus`, `tabIndex`, `focus()`, `blur()` and is included by `HTMLElement`, `SVGElement` and `MathMLElement`.
 [^domcoll]: WHATWG DOM Standard §4.2.10, [Old-style collections: NodeList and HTMLCollection](https://dom.spec.whatwg.org/#old-style-collections-nodelist-and-htmlcollection): "A collection can be either live or static. Unless otherwise stated, a collection must be live."

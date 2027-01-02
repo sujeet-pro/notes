@@ -101,7 +101,7 @@ And there are three dimensions to scale along:
 
 ### Why doubling the hardware does not double throughput
 
-**Amdahl's law** says that if a fraction $p$ of the work can run in parallel, the speed-up on $n$ processors is at most $1 / ((1 - p) + p/n)$. With 5% serial work, no number of machines gets past 20×.
+**Amdahl's law** says that if a fraction $p$ of the work can run in parallel, the speed-up on $n$ processors is at most \$1 / ((1 - p) + p/n)$. With 5% serial work, no number of machines gets past 20×.
 
 Neil Gunther's [Universal Scalability Law](https://en.wikipedia.org/wiki/Neil_J._Gunther#Universal_Scalability_Law) adds a second penalty, the cost of nodes keeping each other consistent:
 

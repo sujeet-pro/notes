@@ -246,46 +246,28 @@ The split eliminates tool-switching: quick lookups in the desktop app, coding in
 - If you depend on full-strength content blocking, keep Firefox or Brave around.
 - With any browser agent, the control that matters is the permission mode.
 
-## References
+## Further reading
 
-- [Set default search engine and site search shortcuts](https://support.google.com/chrome/answer/95426), Chrome Help
 - [Manage Chrome with multiple profiles](https://support.google.com/chrome/answer/2364824), Chrome Help
 - [`chrome.declarativeNetRequest`](https://developer.chrome.com/docs/extensions/reference/api/declarativeNetRequest), Chrome for Developers
 - [Resuming the transition to Manifest V3](https://developer.chrome.com/blog/resuming-the-transition-to-mv3), Chrome for Developers
 - [React Developer Tools](https://react.dev/learn/react-developer-tools), React documentation
-- [Log in with passkeys](https://bitwarden.com/help/login-with-passkeys/), Bitwarden Help
 - [Firefox continues Manifest V2 support](https://www.bleepingcomputer.com/news/security/firefox-continues-manifest-v2-support-as-chrome-disables-mv2-ad-blockers/), BleepingComputer
 
 [^chrome-site-search]: [Set default search engine and site search shortcuts](https://support.google.com/chrome/answer/95426) — Chrome Help Center.
-
 [^chrome-sync]: [`user_selectable_type.cc`](https://github.com/chromium/chromium/blob/main/components/sync/base/user_selectable_type.cc) — Chromium source; the `kPreferences` (Settings) sync type includes `SEARCH_ENGINES`.
-
 [^mv2-timeline]: [Manifest V2 support timeline](https://developer.chrome.com/docs/extensions/develop/migrate/mv2-deprecation-timeline) — Chrome for Developers; Chrome 138 was the final MV2-supporting version, Chrome 139 removed the `ExtensionManifestV2Availability` enterprise policy.
-
 [^claude-q-broken]: [How to open ChatGPT, Claude, Gemini, Perplexity and Mistral with a prompt from a link](https://dev.to/davidgomezdev/how-to-open-chatgpt-claude-gemini-perplexity-and-mistral-with-a-prompt-from-a-link-tested-5db) — third-party device tests, November 2026 (undocumented behaviour); the October 2025 regression is reported in [anthropics/claude-code#8827](https://github.com/anthropics/claude-code/issues/8827).
-
 [^gemini-no-q]: [Set prompt to AI Studio via URL query parameter](https://discuss.ai.google.dev/t/set-prompt-to-aistudio-via-url-query-parameter/77309) — Google AI Developers forum; Gemini relies on the `x-omnibox-gemini` header that Chrome injects when you trigger `@gemini`.
-
 [^bw-passkey-login]: [Log into Bitwarden with a passkey](https://bitwarden.com/blog/log-into-bitwarden-with-a-passkey/): Bitwarden blog, updated November 18, 2025 (browser extension support, free plan, five passkeys); see also [Log in with passkeys](https://bitwarden.com/help/login-with-passkeys/).
-
 [^bw-passkey-unlock]: [You can now unlock your vault with a passkey](https://community.bitwarden.com/t/you-can-now-unlock-your-vault-with-a-passkey/93556) — Bitwarden community announcement, February 5, 2026.
-
 [^react-devtools-changelog]: [react-devtools CHANGELOG](https://github.com/facebook/react/blob/main/packages/react-devtools/CHANGELOG.md) — `useOptimistic` (5.0.1) and `useFormStatus` (5.2.0) support; "suspended by" (7.0.0, October 2025); Suspense tab on by default and Timeline tab removed (8.0.0, September 2026).
-
 [^ubo-lite-limits]: [About Google Chrome's "This extension may soon no longer be supported"](https://github.com/gorhill/uBlock/wiki/About-Google-Chrome's-%22This-extension-may-soon-no-longer-be-supported%22) — uBlock Origin wiki.
-
 [^firefox-mv2]: [Manifest V3 & Manifest V2 (March 2024 update)](https://blog.mozilla.org/addons/2024/03/13/manifest-v3-manifest-v2-march-2024-update/) — Mozilla Add-ons blog; reaffirmed indefinite MV2 support with at least 12 months' notice before any change.
-
 [^brave-mv2]: [What Manifest V3 means for Brave Shields and the use of extensions in the Brave browser](https://brave.com/blog/brave-shields-manifest-v3/) — Brave; lists MV2 hosting for uBlock Origin, AdGuard, uMatrix, and NoScript, available at `brave://settings/extensions/v2` since v1.81.
-
 [^claude-code-chrome]: [Use Claude Code with Chrome (beta)](https://code.claude.com/docs/en/chrome) — Claude Code docs; Native Messaging integration with version requirements.
-
 [^claude-chrome-models]: [Get started with Claude in Chrome](https://support.claude.com/en/articles/12012173-get-started-with-claude-in-chrome) — Anthropic help centre; availability, capabilities, and model selection.
-
 [^claude-chrome-permissions]: [Claude in Chrome permissions guide](https://support.claude.com/en/articles/12902446-claude-in-chrome-permissions-guide) — Anthropic help centre.
-
 [^bw-native-passkeys]: [Integrate Bitwarden with Windows and macOS for native passkey creation and use](https://bitwarden.com/blog/integrate-bitwarden-native-passkeys/) — Bitwarden blog, November 18, 2026.
-
 [^opera-mv2]: [Yes, you can still use MV2 extensions on Opera](https://blogs.opera.com/news/2025/09/mv2-extensions-opera/) — Opera, September 10, 2025.
-
 [^vivaldi-mv2]: [Vivaldi clarifies what's happening to uBlock Origin and other MV2 extensions](https://piunikaweb.com/2026/07/13/vivaldi-ublock-origin-mv2-extensions-clarification) — PiunikaWeb, July 13, 2026 (reporting a Vivaldi team member's statement).

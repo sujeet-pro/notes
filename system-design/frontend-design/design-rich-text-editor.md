@@ -1031,23 +1031,12 @@ ProseMirror gets the same effect by mapping the saved positions through the mapp
 | Step / StepMap       | ProseMirror's atomic change, and the map from positions before it to positions after it         |
 | Tombstone            | Marker for a deleted item in a CRDT — preserves intent but accumulates memory                   |
 
-### References
+### Further reading
 
-- [W3C Input Events Level 2](https://www.w3.org/TR/input-events-2/) — authoritative `beforeinput` reference, including the `inputType` enum and IME cancelability rules.
-- [W3C EditContext API](https://www.w3.org/TR/edit-context/) and [Chrome for Developers — Introducing the EditContext API](https://developer.chrome.com/blog/introducing-editcontext-api) — the long-term replacement for `contentEditable`-only editing on Chromium.
-- [W3C Editing — execCommand draft](https://w3c.github.io/editing/docs/execCommand/) — the explicit "do not use this; we will not advance this spec" notice.
 - [MDN: `beforeinput` event](https://developer.mozilla.org/en-US/docs/Web/API/Element/beforeinput_event) and [MDN: `Document.execCommand()`](https://developer.mozilla.org/en-US/docs/Web/API/Document/execCommand).
 - [Cure53 — DOMPurify](https://github.com/cure53/DOMPurify) and [MDN: HTML Sanitizer API](https://developer.mozilla.org/en-US/docs/Web/API/HTML_Sanitizer_API) — paste sanitization references.
-- [ProseMirror Guide](https://prosemirror.net/docs/guide/) — the Documents and Collab sections in particular.
 - [Marijn Haverbeke — Collaborative Editing in ProseMirror](https://marijnhaverbeke.nl/blog/collaborative-editing.html) — design rationale for the `Step`/`StepMap` rebasing model.
-- [Lexical — Introduction](https://lexical.dev/docs/intro) and [Lexical — Commands](https://lexical.dev/docs/concepts/commands).
-- [Slate — Normalizing](https://docs.slatejs.org/concepts/11-normalizing) and [Slate — Improving Performance](https://docs.slatejs.org/walkthroughs/09-performance).
 - [Quill — Delta format](https://quilljs.com/docs/delta/).
-- [Yjs — Internals](https://docs.yjs.dev/api/internals).
-- [Notion — The data model behind Notion's flexibility](https://www.notion.com/blog/data-model-behind-notion).
 - [Quill Delta — `transform`](https://github.com/slab/delta#transform).
 - [CodeMirror system guide](https://codemirror.net/docs/guide/) — viewport rendering.
-- [Figma — How Figma's multiplayer technology works](https://www.figma.com/blog/how-figmas-multiplayer-technology-works/).
-- [Linear — Scaling the Linear Sync Engine](https://linear.app/now/scaling-the-linear-sync-engine).
-- [NYT Open — Building a Text Editor for a Digital-First Newsroom](https://open.nytimes.com/building-a-text-editor-for-a-digital-first-newsroom-f1cb8367fc21).
 - [web.dev — `content-visibility: the new CSS property that boosts your rendering performance`](https://web.dev/articles/content-visibility).

@@ -1650,41 +1650,26 @@ Service configurations:
 | **Presence**  | Ephemeral state like cursors and selections                                   |
 | **Tombstone** | Marker for deleted content in CRDT systems                                    |
 
-### References
+### Further reading
 
 **Architecture and implementation:**
 
 - [How Figma's multiplayer technology works](https://www.figma.com/blog/how-figmas-multiplayer-technology-works/) — Figma engineering blog
 - [Making multiplayer more reliable](https://www.figma.com/blog/making-multiplayer-more-reliable/) — Figma transaction-journal design
 - [Realtime editing of ordered sequences](https://www.figma.com/blog/realtime-editing-of-ordered-sequences/) — fractional indexing at Figma
-- [Canvas, meet code: building Figma's code layers](http://web.archive.org/web/20250915153621/https://www.figma.com/blog/building-figmas-code-layers/) — Eg-walker in production
 - [The data model behind Notion](https://www.notion.com/blog/data-model-behind-notion) — block-based architecture
 - [Sharding Postgres at Notion](https://www.notion.com/blog/sharding-postgres-at-notion) — database scaling patterns
 - [Scaling the Linear sync engine](https://linear.app/now/scaling-the-linear-sync-engine) — local-first sync architecture
 
 **Operational Transformation:**
 
-- [Apache Wave OT whitepaper](https://svn.apache.org/repos/asf/incubator/wave/whitepapers/operational-transform/operational-transform.html) — protocol spec
-- [What's different about the new Google Docs](https://drive.googleblog.com/2010/09/whats-different-about-new-google-docs.html) — Google's 2010 architecture overview
 - [Lessons learned from CKEditor 5](https://ckeditor.com/blog/lessons-learned-from-creating-a-rich-text-editor-with-real-time-collaboration/) — production OT for rich text
-- [Jupiter collaboration system (Nichols et al., UIST '95)](https://dl.acm.org/doi/10.1145/215585.215706) — the central-server OT design that Google Wave built on
-- [Concurrency control in groupware systems (Ellis & Gibbs, SIGMOD '89)](https://dl.acm.org/doi/10.1145/67544.66963) — original OT and dOPT
 - [Architectures for Central Server Collaboration — Matthew Weidner](https://mattweidner.com/2024/06/04/server-architectures.html) — modern survey of OT, OT-ish, and CRDT server shapes
 
 **Algorithms and research:**
 
-- [Eg-walker: collaborative text editing](https://arxiv.org/abs/2409.14252) — Gentle & Kleppmann, EuroSys 2025
-- [Real differences between OT and CRDT](https://dl.acm.org/doi/10.1145/3375186) — ACM 2020 comparison
-- [Peritext: a CRDT for collaborative rich text editing](https://dl.acm.org/doi/10.1145/3555644) — Litt, Lim, Kleppmann, van Hardenberg
 - [YATA: near real-time peer-to-peer shared editing](https://www.researchgate.net/publication/310212186_Near_Real-Time_Peer-to-Peer_Shared_Editing_on_Extensible_Data_Types) — the algorithm behind Yjs
-- [I was wrong. CRDTs are the future](https://josephg.com/blog/crdts-are-the-future/) — Joseph Gentle (ShareJS) on the OT/CRDT pivot
 - [Performance of real-time collaborative editors at large scale](https://inria.hal.science/hal-01351229v1/document) — scaling analysis
-
-**Libraries and protocols:**
-
-- [Yjs `y-protocols/PROTOCOL.md`](https://github.com/yjs/y-protocols/blob/master/PROTOCOL.md) — sync + awareness wire format
-- [ShareDB presence docs](https://share.github.io/sharedb/presence) — typed `DocPresence` for cursor alignment
-- [ProseMirror collaborative editing guide](https://prosemirror.net/docs/guide/#collab) — step rebasing as OT-ish
 
 **Related articles:**
 

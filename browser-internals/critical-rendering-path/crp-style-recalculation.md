@@ -403,20 +403,14 @@ items.forEach((item) => {
 
 The cascade is specified by the W3C. Everything else here (rule indexing, ancestor filters, invalidation sets, the caches) is an engine choice and can change between releases.
 
-## References
+## Further reading
 
 - [W3C CSS Cascading and Inheritance Level 5](https://www.w3.org/TR/css-cascade-5/) — authoritative cascade algorithm and `@layer` semantics.
 - [W3C Selectors Level 4](https://www.w3.org/TR/selectors-4/) — selector syntax, specificity, `:has()` definition.
 - [W3C CSSOM](https://www.w3.org/TR/cssom-1/) — resolved / computed / used value definitions.
-- [W3C CSS Containment Module Level 3](https://www.w3.org/TR/css-contain-3/) and [CSS Conditional Rules Module Level 5 (Editor's Draft)](https://drafts.csswg.org/css-conditional-5/) — container queries and `container-type`.
-- [Chromium: CSS Style Calculation in Blink](https://chromium.googlesource.com/chromium/src/+/HEAD/third_party/blink/renderer/core/css/style-calculation.md) — `RuleSet`, `ScopedStyleResolver`, `SelectorChecker`.
-- [Chromium: CSS Style Invalidation in Blink](https://chromium.googlesource.com/chromium/src/+/HEAD/third_party/blink/renderer/core/css/style-invalidation.md) — `RuleFeatureSet`, `PendingInvalidationsMap`, `StyleInvalidator`.
-- [Chrome for Developers: BlinkNG](https://developer.chrome.com/docs/chromium/blinkng) — rendering pipeline architecture and immutable `ComputedStyle`.
 - [Mozilla Hacks: Inside a super fast CSS engine — Quantum CSS (Stylo)](https://hacks.mozilla.org/2017/08/inside-a-super-fast-css-engine-quantum-css-aka-stylo/) — parallel pre-order traversal, rule tree, style sharing cache.
 - [Servo Book: Style*](https://book.servo.org/design-documentation/style.html) and [Servo wiki: Layout Overview](https://github.com/servo/servo/wiki/Layout-Overview) — Stylo design notes.
-- [Igalia / Byungwoo Lee: How Blink invalidates styles when `:has()` in use?](https://blogs.igalia.com/blee/posts/2023/05/31/how-blink-invalidates-styles-when-has-in-use.html) — `HasInvalidationFlags` mechanics.
 - [Microsoft Edge Blog: The Truth About CSS Selector Performance](https://blogs.windows.com/msedgedev/2023/01/17/the-truth-about-css-selector-performance/) — modern selector benchmarks and Selector Stats.
-- [Chrome DevTools: Analyze CSS selector performance during Recalculate Style events](https://developer.chrome.com/docs/devtools/performance/selector-stats) — Selector Stats workflow.
 - [web.dev: Reduce the scope and complexity of style calculations](https://web.dev/articles/reduce-the-scope-and-complexity-of-style-calculations) — practical optimisation guidance.
 - [Performance Calendar: CSS Selector Performance Has Changed](https://calendar.perfplanet.com/2011/css-selector-performance-has-changed-for-the-better/) — WebKit's ancestor filter and other selector-matching optimisations, as of 2011.
 

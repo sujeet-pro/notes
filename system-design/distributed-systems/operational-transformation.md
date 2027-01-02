@@ -565,7 +565,7 @@ test("TP1: both transformation paths converge", () => {
 
 The generator matters: `arbitraryConcurrentPair` should draw positions that are valid for the document, give the two operations different site IDs, and bias towards equal and adjacent positions, which is where the bugs live.
 
-## References
+## Further reading
 
 - Ellis, C.A. & Gibbs, S.J. (1989). [_Concurrency Control in Groupware Systems_](https://dl.acm.org/doi/10.1145/67544.66963). ACM SIGMOD'89. The original dOPT, from the GROVE editor.
 - Cormack, G.V. (1995). [_A Counterexample to the Distributed Operational Transform and a Corrected Algorithm for Point-to-point Communication_](https://cs.uwaterloo.ca/research/tr/1995/08/dopt.pdf). University of Waterloo Technical Report CS-95-08. First published refutation of dOPT.
@@ -575,7 +575,6 @@ The generator matters: `arbitraryConcurrentPair` should draw positions that are 
 - Sun, C. & Ellis, C. (1998). [_Operational transformation in real-time group editors: issues, algorithms, and achievements_](https://dl.acm.org/doi/10.1145/289444.289469). ACM CSCW'98. GOT/GOTO; named the dOPT puzzle.
 - Sun, C. (2000). [_Undo any operation at any time in group editors_](https://dl.acm.org/doi/10.1145/358916.358990). ACM CSCW 2000.
 - Sun, C. (2002). [_Undo as concurrent inverse in group editors_](https://dl.acm.org/doi/10.1145/586081.586085). ACM TOCHI 9(4). The ANYUNDO algorithm and the IP1/IP2/IP3 inverse properties.
-- Sun, D., Xia, S., Sun, C. & Chen, D. (2004). [_Operational transformation for collaborative word processing_](https://dl.acm.org/doi/10.1145/1031607.1031681). ACM CSCW'04. CoWord — OT applied to Microsoft Word through transparent adaptation.
 - Oster, G. et al. (2005). [_Proving correctness of transformation functions in collaborative editing systems_](https://inria.hal.science/inria-00071213v1/document). INRIA RR-5795. SPIKE counterexamples to SOCT2, SDT, IMOR.
 - Oster, G. et al. (2006). [_Tombstone Transformation Functions for Ensuring Consistency in Collaborative Editing Systems_](https://inria.hal.science/inria-00109039v1/document). CollaborateCom 2006. TTF.
 - Sun, D. & Sun, C. (2009). [_Context-Based Operational Transformation in Distributed Collaborative Editing Systems_](https://dl.acm.org/doi/abs/10.1109/TPDS.2008.240). IEEE TPDS 20(10):1454-1470. COT.
@@ -583,22 +582,16 @@ The generator matters: `arbitraryConcurrentPair` should draw positions that are 
 - Spiewak, D. (2010). _Understanding and Applying Operational Transformation_ — [Part 1](http://www.codecommit.com/blog/java/understanding-and-applying-operational-transformation/), Part 2, Part 3 on codecommit.com. The pragmatic Java-flavoured walkthrough most early OT implementers learned from.
 - Randolph, A. et al. (2013). [_On Consistency of Operational Transformation Approach_](https://arxiv.org/abs/1302.3292). EPTCS 107 (Infinity'12). Formal impossibility of TP1+TP2 for classical signatures.
 - Levien, R. (2016). [_Towards a unified theory of Operational Transformation and CRDT_](https://medium.com/@raphlinus/towards-a-unified-theory-of-operational-transformation-and-crdt-70485876f72f). Synthesis essay.
-- Gentle, J. (2020). [_I was wrong. CRDTs are the future_](https://josephg.com/blog/crdts-are-the-future/). Ex-Wave / ShareJS author's retrospective.
 - Kleppmann, M. et al. (2019). [_Local-first software_](https://www.inkandswitch.com/essay/local-first/). Ink & Switch. The OT-vs-CRDT framing through the lens of user data ownership.
 - Kleppmann, M. (2020). [_CRDTs: The Hard Parts_](https://martin.kleppmann.com/2020/07/06/crdt-hard-parts-hydra.html). The CRDT counterweight.
 - Kleppmann, M. (2022). [_Research for Practice: Convergence_](https://martin.kleppmann.com/papers/convergence-cacm.pdf). Communications of the ACM 65(11). Curated survey of CRDTs, OT, mergeable replicated data types, and CALM/invariant confluence.
 - [Apache Wave OT Whitepaper](https://svn.apache.org/repos/asf/incubator/wave/whitepapers/operational-transform/operational-transform.html).
 - [Google Drive Blog (2010): _Making collaboration fast_](https://drive.googleblog.com/2010/09/whats-different-about-new-google-docs.html) and [_Conflict resolution_](https://drive.googleblog.com/2010/09/whats-different-about-new-google-docs_22.html).
-- [Microsoft 365 Blog (2015): _Word real-time co-authoring — a closer look_](https://www.microsoft.com/en-us/microsoft-365/blog/2015/10/30/word-real-time-co-authoring-a-closer-look/).
 - [CKEditor: _How collaborative editing drove CKEditor 5's architecture_](https://ckeditor.com/blog/lessons-learned-from-creating-a-rich-text-editor-with-real-time-collaboration/).
 - [ShareDB on GitHub](https://github.com/share/sharedb), [Yjs on GitHub](https://github.com/yjs/yjs), [ot.js documentation](https://ot.js.org/).
 
 [^gentle-hn]: Joseph Gentle, [Hacker News comment on Collaborative Editing in ProseMirror, 2015-08-04](https://news.ycombinator.com/item?id=10003918).
-
 [^gentle-blog]: Joseph Gentle, [_I was wrong. CRDTs are the future_](https://josephg.com/blog/crdts-are-the-future/), 2020.
-
 [^gentle-estimate]: The 2011 statement is quoted in Wikipedia's [_Operational transformation_](https://en.wikipedia.org/wiki/Operational_transformation) article, citing an archived copy of sharejs.org; the revision is [Gentle's Hacker News comment, 2016-08-18](https://news.ycombinator.com/item?id=12311984).
-
 [^cscw2004-coword]: Sun, D., Xia, S., Sun, C. & Chen, D. [_Operational transformation for collaborative word processing_](https://dl.acm.org/doi/10.1145/1031607.1031681). ACM CSCW 2004. Academic work, not a description of Microsoft's co-authoring engine.
-
 [^office365-coauthor]: Microsoft 365 Blog, [_Word real-time co-authoring — a closer look_](https://www.microsoft.com/en-us/microsoft-365/blog/2015/10/30/word-real-time-co-authoring-a-closer-look/), 30 October 2015.

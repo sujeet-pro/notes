@@ -526,31 +526,15 @@ The webhook is twenty lines of code. The org change is teaching site-ops to thin
 - Treat real-time content publishing as an organisational capability, not a feature toggle. Wrap it in a release step until upstream systems and content authors are ready.
 - Define rollback triggers in numbers before each phase, not in adjectives after each incident.
 
-## References
+## Further reading
 
 - [Strangler Fig Application — Martin Fowler](https://martinfowler.com/bliki/StranglerFigApplication.html) — original pattern description
 - [Strangler Fig pattern — AWS Prescriptive Guidance](https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/strangler-fig.html)
 - [Strangler Fig pattern — Microsoft Azure Architecture Center](https://learn.microsoft.com/en-us/azure/architecture/patterns/strangler-fig)
 - [Web Vitals — web.dev](https://web.dev/articles/vitals) — current LCP / INP / CLS thresholds
 - [How the Core Web Vitals thresholds were defined — web.dev](https://web.dev/articles/defining-core-web-vitals-thresholds)
-- [Differences between CloudFront Functions and Lambda@Edge — AWS](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/edge-functions-choosing.html)
-- [CloudFront Functions event structure — AWS](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/functions-event-structure.html)
 - [Origin modification helper methods — CloudFront Functions](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/helper-functions-origin-modification.html)
-- [Lambda@Edge event structure — AWS](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/lambda-event-structure.html)
 - [Controlling the cache key — CloudFront](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/controlling-the-cache-key.html)
-- [Serve compressed files — CloudFront](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/ServingCompressedFiles.html)
-- [Next.js — getServerSideProps](https://nextjs.org/docs/pages/building-your-application/data-fetching/get-server-side-props)
-- [Next.js — Revalidating (App Router)](https://nextjs.org/docs/app/getting-started/revalidating)
-- [Next.js — Incremental Static Regeneration (Pages Router)](https://nextjs.org/docs/pages/guides/incremental-static-regeneration)
 - [Custom Cache-Control headers with App Router — Next.js Discussion #52491](https://github.com/vercel/next.js/discussions/52491)
 - [Next.js — Renaming Middleware to Proxy](https://nextjs.org/docs/messages/middleware-to-proxy)
 - [Next.js — proxy.js file convention](https://nextjs.org/docs/app/api-reference/file-conventions/proxy)
-- [Next.js — Partial Prerendering Platform Guide](https://nextjs.org/docs/app/guides/ppr-platform-guide)
-- [React Router — Streaming with Suspense (`Await`)](https://reactrouter.com/how-to/suspense)
-- [Fastly — Surrogate-Key HTTP header](https://www.fastly.com/documentation/reference/http/http-headers/Surrogate-Key/)
-- [Fastly — Purging with surrogate keys](https://www.fastly.com/documentation/guides/full-site-delivery/purging/purging-with-surrogate-keys/)
-- [Cloudflare — Purge cache (Cache-Tag)](https://developers.cloudflare.com/cache/how-to/purge-cache/)
-- [Cloudflare — Instant Purge for all](https://blog.cloudflare.com/instant-purge-for-all/)
-- [Shopify — Caching Shopify API data with Hydrogen and Oxygen (legacy)](https://shopify.dev/docs/storefronts/headless/legacy/hydrogen/caching)
-- [Vercel — Optimizing web experiences with Edge Middleware](https://vercel.com/resources/edge-middleware-experiments-personalization-performance)
-- [Cloudflare — Location-based personalization with Workers](https://blog.cloudflare.com/location-based-personalization-using-workers/)

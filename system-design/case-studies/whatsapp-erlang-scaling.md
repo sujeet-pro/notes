@@ -70,7 +70,7 @@ The stack at the time of the acquisition, mostly from [Rick Reed's 2014 talk](ht
 | Dec 31, 2012 | [18 billion messages in a day](https://www.cnet.com/tech/services-and-software/whatsapp-processes-record-18b-messages-on-new-years-eve/) |
 | Mar 2013 | About [35 employees, 20 of them engineers](https://pdincau.wordpress.com/2013/03/27/an-interview-with-eugene-fooksman-erlang/) |
 | Dec 31, 2013 | [54 billion messages in a day](https://www.vox.com/2014/2/19/11623682/facebook-to-buy-whatsapp-for-16-billion) (18 billion in, 36 billion out) |
-| Feb 19, 2014 | Facebook announces the acquisition ($19 billion with restricted stock units) |
+| Feb 19, 2014 | Facebook announces the acquisition (\$19 billion with restricted stock units) |
 | Mar 2014 | 465M monthly users, 147M concurrent connections |
 | Apr 2014 | [64 billion messages in a day](https://thenextweb.com/news/whatsapp-hits-new-record-handling-64-billion-messages-one-day) (20 billion in, 44 billion out) |
 | Sep 2015 | [900M monthly users, about 50 engineers](https://www.wired.com/2015/09/whatsapp-serves-900-million-users-50-engineers/) |
@@ -95,7 +95,7 @@ Load at the March 2014 snapshot, from Reed's slides:
 - **A very small team**, so anything that needed many operators was out.
 - **Cheap phones on bad networks**: much of the audience was on 2G and feature phones, where bytes and battery matter.
 - **No maintenance windows**: a global service is always in someone's daytime.
-- **Money**: a venture-funded company on rented bare metal. A 2017 report put the footprint at more than 700 SoftLayer servers, with spend that at one point approached $2 million a month ([CNBC](https://www.cnbc.com/2017/06/07/facebook-planning-to-move-whatsapp-off-ibms-public-cloud.html), from an unnamed source). Against the 1.2 billion users cited in the same report, that is under $0.002 per user per month. Treat it as an order of magnitude.
+- **Money**: a venture-funded company on rented bare metal. A 2017 report put the footprint at more than 700 SoftLayer servers, with spend that at one point approached \$2 million a month ([CNBC](https://www.cnbc.com/2017/06/07/facebook-planning-to-move-whatsapp-off-ibms-public-cloud.html), from an unnamed source). Against the 1.2 billion users cited in the same report, that is under \$0.002 per user per month. Treat it as an order of magnitude.
 
 ## Why Erlang and FreeBSD
 
@@ -565,7 +565,7 @@ This pattern is worth a look if you run a connection-heavy server (chat, WebSock
 | **YAWS**         | An HTTP server written in Erlang                                            |
 | **wandist**      | WhatsApp's inter-cluster transport over TCP                                 |
 
-## References
+## Further reading
 
 ### Talks and posts from the people involved
 
@@ -589,4 +589,4 @@ This pattern is worth a look if you run a connection-heavy server (chat, WebSock
 ### Secondary
 
 - [How WhatsApp Grew to Nearly 500 Million Users](https://highscalability.com/how-whatsapp-grew-to-nearly-500-million-users-11000-cores-an/), High Scalability, 2014: the most detailed public summary of the 2014 talk.
-- [The WhatsApp Architecture Facebook Bought for $19 Billion](https://highscalability.com/the-whatsapp-architecture-facebook-bought-for-19-billion/), High Scalability, 2014.
+- [The WhatsApp Architecture Facebook Bought for \$19 Billion](https://highscalability.com/the-whatsapp-architecture-facebook-bought-for-19-billion/), High Scalability, 2014.

@@ -1663,13 +1663,13 @@ An illustrative scenario: 10 million requests a month at about 500 KB per respon
 
 | Component      | Without optimization   | With optimization       |
 | -------------- | ---------------------- | ----------------------- |
-| **Processing** | 1M transforms × $0.001 = $1,000 | 50K transforms × $0.001 = $50 |
-| **Storage**    | 100 TB × $0.023/GB = $2,300 | 100 TB × $0.013/GB (tiered) = $1,300 |
-| **Origin bandwidth** | 5 TB × $0.09/GB = $450 | 250 GB × $0.09/GB = $23 |
-| **CDN**        | —                      | 5 TB × $0.02/GB = $100  |
-| **Total**      | **$3,750/month**       | **about $1,470/month**  |
+| **Processing** | 1M transforms × \$0.001 = \$1,000 | 50K transforms × \$0.001 = \$50 |
+| **Storage**    | 100 TB × \$0.023/GB = \$2,300 | 100 TB × \$0.013/GB (tiered) = \$1,300 |
+| **Origin bandwidth** | 5 TB × \$0.09/GB = \$450 | 250 GB × \$0.09/GB = \$23 |
+| **CDN**        | —                      | 5 TB × \$0.02/GB = \$100  |
+| **Total**      | **\$3,750/month**       | **about \$1,470/month**  |
 
-The unit prices are illustrative, and the $0.02 CDN rate assumes a volume discount. With a library this large relative to traffic, storage dominates the bill, so pruning derived assets matters more than shaving transform CPU. Rerun the arithmetic with your own payload sizes and request volume; at high traffic the balance tips towards bandwidth.
+The unit prices are illustrative, and the \$0.02 CDN rate assumes a volume discount. With a library this large relative to traffic, storage dominates the bill, so pruning derived assets matters more than shaving transform CPU. Rerun the arithmetic with your own payload sizes and request volume; at high traffic the balance tips towards bandwidth.
 
 ## Operations
 
@@ -1857,7 +1857,7 @@ Not covered: video transcoding (see [Video transcoding pipeline design](./video-
 | **Storage Tier**               | Cost/latency class: hot, warm, cold; cold retrieval ranges from ms to hours by storage class  |
 | **Transform Canonicalization** | Normalizing operation parameters to ensure equivalent transforms produce identical cache keys |
 
-## References
+## Further reading
 
 ### Specifications and Official Documentation
 

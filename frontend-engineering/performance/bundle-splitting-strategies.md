@@ -1170,33 +1170,24 @@ Start with route splitting, add vendor splitting for caching across deploys, the
 5. **Don't over-split.** A 5KB chunk that compresses to 3KB rarely beats merging it into a slightly larger neighbour.
 6. **Pick the tool by your appetite for configuration.** Next.js and Vite give defaults, webpack gives levers, esbuild gives speed and less control.
 
-## References
+## Further reading
 
 ### Specs and standards
 
-- [RFC 9113 — HTTP/2 (SETTINGS_MAX_CONCURRENT_STREAMS §6.5.2)](https://datatracker.ietf.org/doc/html/rfc9113#section-6.5.2)
-- [RFC 8297 — An HTTP Status Code for Indicating Hints (Early Hints / `103`)](https://datatracker.ietf.org/doc/html/rfc8297)
-- [HTML Living Standard — Link types: `modulepreload`](https://html.spec.whatwg.org/multipage/links.html#link-type-modulepreload)
 - [TC39 — Dynamic `import()` proposal](https://tc39.es/proposal-dynamic-import/)
 
 ### First-party documentation
 
-- [Webpack — Code Splitting guide](https://webpack.js.org/guides/code-splitting/) and [SplitChunksPlugin](https://webpack.js.org/plugins/split-chunks-plugin/)
 - [Webpack — Module Federation](https://webpack.js.org/concepts/module-federation/)
 - [Vite — Build options](https://vite.dev/config/build-options.html) / [Rollup `output.manualChunks`](https://rollupjs.org/configuration-options/#output-manualchunks) / [Vite 8 migration (`codeSplitting`)](https://vite.dev/guide/migration)
-- [esbuild — splitting](https://esbuild.github.io/api/#splitting)
 - [React — `lazy()` reference](https://react.dev/reference/react/lazy)
 - [Next.js — Loading UI and Streaming](https://nextjs.org/docs/app/building-your-application/routing/loading-ui-and-streaming) and [`optimizePackageImports`](https://nextjs.org/docs/app/api-reference/config/next-config-js/optimizePackageImports)
 
 ### Web platform references
 
 - [MDN — `<link rel="preload">`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/rel/preload), [`<link rel="prefetch">`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/rel/prefetch), [`<link rel="modulepreload">`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/rel/modulepreload)
-- [MDN — `103 Early Hints`](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/103)
 - [web.dev — Reduce JavaScript payloads with code splitting](https://web.dev/articles/reduce-javascript-payloads-with-code-splitting)
 - [web.dev — Preload modules](https://web.dev/articles/modulepreload), [LCP](https://web.dev/articles/lcp), [INP](https://web.dev/articles/inp), [TBT](https://web.dev/articles/tbt)
-- [Chrome for Developers — Removing HTTP/2 Server Push](https://developer.chrome.com/blog/removing-push)
-- [Cloudflare — Early Hints: How Cloudflare can improve website load times by 30%](https://blog.cloudflare.com/early-hints/)
-- [V8 blog — The Cost of JavaScript in 2019](https://v8.dev/blog/cost-of-javascript-2019)
 
 ### Practitioner write-ups
 

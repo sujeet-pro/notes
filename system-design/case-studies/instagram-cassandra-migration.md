@@ -71,7 +71,7 @@ PostgreSQL handled users, photo metadata, tags, comments, and relationships, sha
 
 ### The trigger
 
-In September 2012, as Rick Branson's slides put it, Redis was "fillin' up". Instagram crossed 30 million users in early 2012 and was acquired by Facebook for $1 billion in April 2012 with just 13 employees. In February 2013, monthly active users hit 100 million.
+In September 2012, as Rick Branson's slides put it, Redis was "fillin' up". Instagram crossed 30 million users in early 2012 and was acquired by Facebook for \$1 billion in April 2012 with just 13 employees. In February 2013, monthly active users hit 100 million.
 
 | Metric                      | Value                                         |
 | --------------------------- | --------------------------------------------- |
@@ -645,4 +645,4 @@ Instagram also used Facebook's Social Hash partitioner to route requests to the 
 ### Context
 
 - [Instagram: Making the Switch to Cassandra from Redis — Hacker News discussion](https://news.ycombinator.com/item?id=5845107) — Rick Branson's contemporaneous comments on the Redis-to-Cassandra decision.
-- [Facebook to Buy Instagram (13 employees) for $1 Billion — KQED](https://www.kqed.org/news/61601/facebook-to-buy-instagram-for-1-billion) — acquisition date and team size.
+- [Facebook to Buy Instagram (13 employees) for \$1 Billion — KQED](https://www.kqed.org/news/61601/facebook-to-buy-instagram-for-1-billion) — acquisition date and team size.

@@ -118,7 +118,7 @@ These drive the rest of the design:
 
 ### Scale Estimation
 
-These are illustrative back-of-envelope numbers calibrated against published Shopify and Amazon scale points; they are not Amazon's real numbers (which Amazon does not publish for cart subsystems). For anchoring: Shopify reported peak BFCM 2024 sales of ~$4.6M/min and ~80M app-server requests/min, with internal scale tests reaching 80,000+ checkouts/min[^bfcm]. AWS reports DynamoDB peaked at **126M req/s** during Prime Day 2023 and **146M req/s** during Prime Day 2024 across Amazon retail's many DynamoDB tables, while sustaining single-digit millisecond reads[^primeday]. Cart is one of *many* tables that contributes to that envelope, not the whole of it.
+These are illustrative back-of-envelope numbers calibrated against published Shopify and Amazon scale points; they are not Amazon's real numbers (which Amazon does not publish for cart subsystems). For anchoring: Shopify reported peak BFCM 2024 sales of ~\$4.6M/min and ~80M app-server requests/min, with internal scale tests reaching 80,000+ checkouts/min[^bfcm]. AWS reports DynamoDB peaked at **126M req/s** during Prime Day 2023 and **146M req/s** during Prime Day 2024 across Amazon retail's many DynamoDB tables, while sustaining single-digit millisecond reads[^primeday]. Cart is one of *many* tables that contributes to that envelope, not the whole of it.
 
 **Users**
 
@@ -146,7 +146,7 @@ These are illustrative back-of-envelope numbers calibrated against published Sho
 - Inventory checks: 500M/day (1 per cart view)
 - Reservation writes: 150M/day
 
-[^bfcm]: Shopify, *New achievement unlocked: $11.5B in BFCM 2024 sales* — [shopify.com/news/bfcm-data-2024](https://www.shopify.com/news/bfcm-data-2024); Shopify Engineering, *How we prepare Shopify for BFCM (2025)* — [shopify.engineering/bfcm-readiness-2025](https://shopify.engineering/bfcm-readiness-2025).
+[^bfcm]: Shopify, *New achievement unlocked: \$11.5B in BFCM 2024 sales* — [shopify.com/news/bfcm-data-2024](https://www.shopify.com/news/bfcm-data-2024); Shopify Engineering, *How we prepare Shopify for BFCM (2025)* — [shopify.engineering/bfcm-readiness-2025](https://shopify.engineering/bfcm-readiness-2025).
 
 [^primeday]: AWS News Blog — *Prime Day 2023 powered by AWS — all the numbers* ([aws.amazon.com/blogs/aws/prime-day-2023-powered-by-aws-all-the-numbers](https://aws.amazon.com/blogs/aws/prime-day-2023-powered-by-aws-all-the-numbers/)) and *How AWS powered Prime Day 2024 for record-breaking sales* ([aws.amazon.com/blogs/aws/how-aws-powered-prime-day-2024-for-record-breaking-sales](https://aws.amazon.com/blogs/aws/how-aws-powered-prime-day-2024-for-record-breaking-sales/)).
 
@@ -447,7 +447,7 @@ Evaluates price rules, promotions, and coupons in real time.
 2. Sale price (time-based overrides).
 3. Quantity discounts (`buy 3, get 10% off`).
 4. Coupon codes (user-applied).
-5. Cart-level promotions (free shipping over $50).
+5. Cart-level promotions (free shipping over \$50).
 6. Loyalty / member pricing.
 
 **Conflict resolution:**
@@ -1722,24 +1722,14 @@ These align with the operational stance in the AWS Builders' Library articles ci
 - B2B bulk ordering (different quantity and pricing rules, contracts).
 - Marketplace multi-seller carts (checkout splits across sellers, separate fulfillment).
 
-## References
+## Further reading
 
-- Garcia-Molina & Salem, *Sagas* — [Cornell PDF](https://www.cs.cornell.edu/andru/cs711/2002fa/reading/sagas.pdf) (SIGMOD 1987).
-- DeCandia et al., *Dynamo: Amazon's Highly Available Key-value Store* — [allthingsdistributed.com PDF](https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf) (SOSP 2007). §4.4 vector clocks and cart reconciliation; §6.3 divergent-version measurements.
-- Werner Vogels, *Eventually Consistent* — [ACM Queue 6(6), 2008](https://queue.acm.org/detail.cfm?id=1466448) / [CACM 52(1), 2009](https://doi.org/10.1145/1435417.1435432); freely readable at [All Things Distributed](https://www.allthingsdistributed.com/2008/12/eventually_consistent.html).
 - AWS Builders' Library — [*Caching challenges and strategies*](https://aws.amazon.com/builders-library/caching-challenges-and-strategies/), [*Using load shedding to avoid overload*](https://aws.amazon.com/builders-library/using-load-shedding-to-avoid-overload/), [*Leader election in distributed systems*](https://aws.amazon.com/builders-library/leader-election-in-distributed-systems/).
-- AWS News Blog — [*Prime Day 2023: all the numbers*](https://aws.amazon.com/blogs/aws/prime-day-2023-powered-by-aws-all-the-numbers/), [*How AWS powered Prime Day 2024*](https://aws.amazon.com/blogs/aws/how-aws-powered-prime-day-2024-for-record-breaking-sales/).
-- Apache Cassandra docs — [Dynamo architecture](https://cassandra.apache.org/doc/latest/cassandra/architecture/dynamo.html), [Read repair](https://cassandra.apache.org/doc/latest/cassandra/managing/operating/read_repair.html). LWW semantics and lack of sibling reconciliation.
-- Chris Richardson, *Pattern: Saga* — [microservices.io](https://microservices.io/patterns/data/saga.html).
-- Stripe — *Idempotent requests* — [docs.stripe.com](https://docs.stripe.com/api/idempotent_requests).
 - Modern Treasury — *Why idempotency matters in payments* — [moderntreasury.com](https://www.moderntreasury.com/journal/why-idempotency-matters-in-payments).
 - Microsoft Learn — *Inventory Visibility reservations (Dynamics 365)* — [learn.microsoft.com](https://learn.microsoft.com/en-us/dynamics365/supply-chain/inventory/inventory-visibility-reservations).
-- Shopify — *BFCM 2024 data* — [shopify.com/news/bfcm-data-2024](https://www.shopify.com/news/bfcm-data-2024).
-- Shopify Engineering — *How we prepare Shopify for BFCM (2025)* — [shopify.engineering/bfcm-readiness-2025](https://shopify.engineering/bfcm-readiness-2025).
 - Shopify Engineering — *A pods architecture to allow Shopify to scale* — [shopify.engineering](https://shopify.engineering/a-pods-architecture-to-allow-shopify-to-scale).
 - AWS — *Architecting a highly available serverless e-commerce site* — [aws.amazon.com](https://aws.amazon.com/blogs/architecture/architecting-a-highly-available-serverless-microservices-based-ecommerce-site/).
 - AWS — *Step Functions: choosing workflow type* — [docs.aws.amazon.com](https://docs.aws.amazon.com/step-functions/latest/dg/choosing-workflow-type.html).
-- AWS — *DynamoDB Global tables* — [docs.aws.amazon.com](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/GlobalTables.html).
 - PostgreSQL — *Explicit locking (row-level locks)* — [postgresql.org](https://www.postgresql.org/docs/current/explicit-locking.html#LOCKING-ROWS).
 - Redis — *SET command (NX, EX semantics)* — [redis.io](https://redis.io/commands/set/).
 - Baymard Institute — *Cart abandonment rate statistics* — [baymard.com](https://baymard.com/lists/cart-abandonment-rate).

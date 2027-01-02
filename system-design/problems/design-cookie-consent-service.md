@@ -1268,7 +1268,7 @@ flowchart TB
 
 *Invalidate what is cheap to invalidate, and let the short-lived edge copy expire.*
 
-Purging the edge on every write does not pay off. CloudFront invalidation has a default quota of [150 paths or tags per second](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/cloudfront-limits.html), below the ~500 writes/sec peak, and [costs $0.005 per path](https://aws.amazon.com/cloudfront/pricing/pay-as-you-go/) after the first 1,000 a month: about 300M paths a month here, or roughly $1.5M at list price. In the Workers Cache API, cached entries stay in the data center that created them and a delete [acts only there](https://developers.cloudflare.com/workers/runtime-apis/cache/). The browser that made the change already has the new value, so the staleness only affects the same visitor on another device, for at most the TTL.
+Purging the edge on every write does not pay off. CloudFront invalidation has a default quota of [150 paths or tags per second](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/cloudfront-limits.html), below the ~500 writes/sec peak, and [costs \$0.005 per path](https://aws.amazon.com/cloudfront/pricing/pay-as-you-go/) after the first 1,000 a month: about 300M paths a month here, or roughly \$1.5M at list price. In the Workers Cache API, cached entries stay in the data center that created them and a delete [acts only there](https://developers.cloudflare.com/workers/runtime-apis/cache/). The browser that made the change already has the new value, so the staleness only affects the same visitor on another device, for at most the TTL.
 
 ```typescript title="cache-invalidation.ts"
 // Server, after the transaction commits
@@ -1824,29 +1824,10 @@ warnings, not a default offering.
 - **TCF upkeep:** the vendor list and the specification keep moving.
 - **A/B testing:** dark-pattern rules make the variant space smaller than it looks.
 
-## References
+## Further reading
 
-- [GDPR Article 7 — Conditions for consent](https://gdpr-info.eu/art-7-gdpr/) — including Art. 7(3) "as easy to withdraw as to give"
 - [GDPR Article 6 — Lawfulness of processing](https://gdpr-info.eu/art-6-gdpr/)
-- [European Commission — Principles of the GDPR](https://commission.europa.eu/law/law-topic/data-protection/information-business-and-organisations/principles-gdpr_en)
 - [ePrivacy Directive 2002/58/EC](https://eur-lex.europa.eu/legal-content/EN/ALL/?uri=CELEX%3A32002L0058)
-- [European Parliament — e-Privacy Regulation legislative train (withdrawn 2025)](https://www.europarl.europa.eu/legislative-train/theme-connected-digital-single-market/file-jd-e-privacy-reform)
-- [W3C — Global Privacy Control specification](https://www.w3.org/TR/gpc/)
-- [Apple Developer — App Tracking Transparency framework](https://developer.apple.com/documentation/apptrackingtransparency)
-- [EDPB Guidelines 2/2023 on Article 5(3) ePrivacy Directive (fingerprinting)](https://www.edpb.europa.eu/system/files/2024-10/edpb_guidelines_202302_technical_scope_art_53_eprivacydirective_v2_en_0.pdf)
-- [EDPB Opinion 08/2024 on "consent or pay" models](https://www.edpb.europa.eu/system/files/documents/2024-04/edpb_opinion_202408_consentorpay_en.pdf)
-- [California AG — CCPA / CPRA](https://oag.ca.gov/privacy/ccpa)
-- [California AG — Global Privacy Control (GPC)](https://oag.ca.gov/privacy/ccpa/gpc)
-- [CNIL — Dark patterns in cookie banners](https://www.cnil.fr/en/dark-patterns-cookie-banners-cnil-issues-formal-notice-website-publishers)
-- [CNIL — €325M fine against Google for cookies and Gmail ads (2025)](https://www.cnil.fr/en/cookies-and-advertisements-inserted-between-emails-google-fined-325-million-euros-cnil)
-- [IAB Europe — TCF 2.2 launch announcement](https://iabeurope.eu/tcf-2-2-launches-all-you-need-to-know/)
-- [IAB Europe — Transition to TCF 2.3](https://iabeurope.eu/all-you-need-to-know-about-the-transition-to-tcf-v2-3/)
-- [Google Consent Mode v2 — set-up guide](https://developers.google.com/tag-platform/security/guides/consent)
-- [Google Consent Mode reference (parameters)](https://support.google.com/google-ads/answer/13802165)
-- [OneTrust — 450M+ daily consent transactions](https://www.onetrust.com/blog/onetrusts-consent-and-preference-management-platform-captures-millions-of-consent-transactions-daily/)
-- [Cloudflare — OneTrust case study (Workers)](https://www.cloudflare.com/case-studies/onetrust/)
-- [AWS — CloudFront features (edge locations)](https://aws.amazon.com/cloudfront/features/)
-- [AWS — CloudFront / Lambda@Edge quotas](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/cloudfront-limits.html)
 
 [^gdpr-art7]: [GDPR Article 7(3)](https://gdpr-info.eu/art-7-gdpr/) — "It shall be as easy to withdraw as to give consent."
 [^gdpr-storage]: [European Commission — Principles of the GDPR](https://commission.europa.eu/law/law-topic/data-protection/information-business-and-organisations/principles-gdpr_en) — storage limitation: keep personal data no longer than necessary for the purpose.

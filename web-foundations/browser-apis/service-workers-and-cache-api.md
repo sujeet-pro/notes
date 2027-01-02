@@ -922,11 +922,10 @@ Caching strategies represent trade-offs, not best practices. Cache-first sacrifi
 - **Navigation preload** eliminates worker startup delay by fetching in parallel
 - **Safari's 7-day limit** deletes storage for sites without user interaction; home screen web apps count their own days of use
 
-## References
+## Further reading
 
 ### Specifications
 
-- [Service Workers](https://www.w3.org/TR/service-workers/) — W3C Candidate Recommendation Draft (registration, lifecycle, fetch events, cache interface, navigation preload)
 - [Fetch Standard](https://fetch.spec.whatwg.org/) — WHATWG Living Standard (Request, Response, fetch algorithm, opaque responses)
 - [Storage Standard](https://storage.spec.whatwg.org/) — WHATWG Living Standard (quota, persistence, storage buckets)
 - [Web Background Synchronization](https://wicg.github.io/background-sync/) — W3C WICG Editor's Draft (Chromium-only)
@@ -941,15 +940,10 @@ Caching strategies represent trade-offs, not best practices. Cache-first sacrifi
 
 ### Articles
 
-- [The Service Worker Lifecycle - web.dev](https://web.dev/articles/service-worker-lifecycle) - Jake Archibald's lifecycle guide
 - [The Offline Cookbook - web.dev](https://web.dev/articles/offline-cookbook) - Caching strategy patterns
 - [Service Worker Caching and HTTP Caching - web.dev](https://web.dev/articles/service-worker-caching-and-http-caching)
 - [Speed up Service Worker with Navigation Preloads - web.dev](https://web.dev/blog/navigation-preload)
 - [Workbox](https://developer.chrome.com/docs/workbox) - Production service worker library from Chrome team
-
-### Safari Storage Policy
-
-- [Full Third-Party Cookie Blocking and More - WebKit Blog](https://webkit.org/blog/10218/full-third-party-cookie-blocking-and-more/) - Safari's 7-day storage cap details
 
 ### Browser Support
 

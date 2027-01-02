@@ -554,8 +554,6 @@ Uber's stated goal for Docstore was the explicit mid-point between document and 
 4. **Strangler-fig with shadow validation.** `lib/tripstore` + probabilistic read-diffing turned a months-long migration into a non-event[^mezzanine].
 5. **Replace runtimes the same way you replace storage.** Project Frontless validated Go read endpoints against Python endpoints in production before cutting over[^frontless].
 
-## References
-
 [^part1]: Jakob Holdgaard Thomsen. ["Designing Schemaless, Uber Engineering's Scalable Datastore Using MySQL"](https://www.uber.com/blog/schemaless-part-one-mysql-datastore/). Uber Engineering, January 12, 2016.
 [^part2]: Jakob Holdgaard Thomsen. ["The Architecture of Schemaless, Uber Engineering's Trip Datastore Using MySQL"](https://www.uber.com/blog/schemaless-part-two-architecture/). Uber Engineering, January 15, 2016.
 [^part3]: Jakob Holdgaard Thomsen. ["Using Triggers On Schemaless, Uber Engineering's Datastore Using MySQL"](https://www.uber.com/blog/schemaless-part-three-datastore-triggers/). Uber Engineering, January 19, 2016.

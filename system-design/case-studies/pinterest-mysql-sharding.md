@@ -604,11 +604,9 @@ It fits badly when:
 
 Before copying it, work out what share of queries are key lookups, which entities are always read together, and how the bits of your ID will be split. Remember that resharding is the part this design deliberately does not solve.
 
-## References
+## Further reading
 
-- [Sharding Pinterest: How We Scaled Our MySQL Fleet — Pinterest Engineering Blog](https://medium.com/pinterest-engineering/sharding-pinterest-how-we-scaled-our-mysql-fleet-3f341e96ca6f) — Canonical post on the sharding design.
 - [Learn to Stop Using Shiny New Things and Love MySQL — Pinterest Engineering](https://medium.com/pinterest-engineering/learn-to-stop-using-shiny-new-things-and-love-mysql-3e1613c2ce14) — The design philosophy behind the MySQL decision.
-- [Scaling Pinterest: From 0 to 10s of Billions of Page Views a Month — High Scalability](https://highscalability.com/scaling-pinterest-from-0-to-10s-of-billions-of-page-views-a/) — Notes from Marty Weiner's QCon SF 2012 talk.
 - [Scaling Pinterest — QCon San Francisco 2012 (Yashwanth Nelapati, Marty Weiner)](https://www.infoq.com/presentations/Pinterest/) — Original conference presentation.
 - [Scaling Pinterest — Marty Weiner, GOTO 2014 (YouTube)](https://www.youtube.com/watch?v=jQNCuD_hxdQ) — Updated talk covering technology selection philosophy.
 - [Open-Sourcing Pinterest MySQL Management Tools — Pinterest Engineering](https://medium.com/pinterest-engineering/open-sourcing-pinterest-mysql-management-tools-7a9f90cffc9) — MySQL tooling and operational practices.

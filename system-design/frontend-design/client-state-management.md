@@ -1155,7 +1155,7 @@ Each kind of state fails in characteristic ways. These mitigations are worth wri
 
 In a Server Components app, fetch on the server, prefetch into a per-request `QueryClient`, hydrate through `<HydrationBoundary>` and read with `useSuspenseQuery`. Treat `'use client'` as the line where every store, effect and storage read begins.
 
-## References
+## Further reading
 
 Server-state libraries:
 
@@ -1180,19 +1180,11 @@ Forms, machines, and selectors:
 
 - [React Hook Form](https://react-hook-form.com/) — performant form handling.
 - [XState v5 — `setup()` and machines](https://stately.ai/docs/machines) and [Actors](https://stately.ai/docs/actors).
-- [Reselect — Deriving Data with Selectors](https://redux.js.org/usage/deriving-data-selectors) — memoized selector design.
 
 URL state:
 
 - [nuqs](https://nuqs.dev/docs/options) — type-safe search-param state and its history and server options.
 - [Next.js — `useSearchParams`](https://nextjs.org/docs/app/api-reference/functions/use-search-params).
-
-Browser storage:
-
-- [MDN — Storage quotas and eviction criteria](https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria).
-- [WebKit — Updates to Storage Policy](https://webkit.org/blog/14403/updates-to-storage-policy/) — current Safari quota model.
-- [web.dev — Storage for the web](https://web.dev/articles/storage-for-the-web).
-- [RFC 10025 — Cookies: HTTP State Management Mechanism](https://www.rfc-editor.org/rfc/rfc10025.html) — cookie size and lifetime.
 
 Editorial and case studies:
 

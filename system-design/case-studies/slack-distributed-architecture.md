@@ -711,16 +711,14 @@ Places to start:
 3. **Cellular isolation.** Map service dependencies per AZ, find the cross-AZ calls, and decide which can be removed.
 4. **Failure testing.** For each stateful service, work out what happens when one node dies, and when 25% die at once.
 
-## References
+## Further reading
 
 1. [Scaling Datastores at Slack with Vitess](https://slack.engineering/scaling-datastores-at-slack-with-vitess/) — Slack Engineering (2020). Primary source for Vitess migration details, scale numbers, and architecture evolution.
 2. [Flannel: An Application-Level Edge Cache to Make Slack Scale](https://slack.engineering/flannel-an-application-level-edge-cache-to-make-slack-scale/) — Slack Engineering (2017). Flannel architecture, lazy loading, payload reduction numbers.
-3. [Real-Time Messaging](https://slack.engineering/real-time-messaging/) — Slack Engineering. Channel Server, Gateway Server, Admin Server, and Presence Server architecture.
 4. [Migrating Millions of Concurrent WebSockets to Envoy](https://slack.engineering/migrating-millions-of-concurrent-websockets-to-envoy/) — Slack Engineering. HAProxy-to-Envoy migration strategy and challenges.
 5. [Slack's Migration to a Cellular Architecture](https://slack.engineering/slacks-migration-to-a-cellular-architecture/) — Slack Engineering (2023). AZ isolation, Rotor control plane, traffic draining.
 6. [Slack's Incident on 2-22-22](https://slack.engineering/slacks-incident-on-2-22-22/) — Slack Engineering (2022). Consul upgrade cascade, scatter query amplification, resolution.
 7. [Disasterpiece Theater: Slack's Process for Approachable Chaos Engineering](https://slack.engineering/disasterpiece-theater-slacks-process-for-approachable-chaos-engineering/) — Slack Engineering (2019). Chaos testing methodology, Channel Server partition testing.
-8. [Taking PHP Seriously](https://slack.engineering/taking-php-seriously/) — Slack Engineering (2016). PHP/Hack design rationale, HHVM performance.
 9. [The Scary Thing About Automating Deploys](https://slack.engineering/the-scary-thing-about-automating-deploys/) — Slack Engineering (2024). ReleaseBot, anomaly detection, deploy frequency.
 10. [How Big Technical Changes Happen at Slack](https://slack.engineering/how-big-technical-changes-happen-at-slack/) — Slack Engineering. Sigmoid adoption model, React/Vitess/Hack migration strategies.
 11. [Getting to Slack Faster with Incremental Boot](https://slack.engineering/getting-to-slack-faster-with-incremental-boot/) — Slack Engineering. Two-phase boot, rtm.start optimization.

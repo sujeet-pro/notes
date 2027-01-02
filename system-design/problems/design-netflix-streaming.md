@@ -707,7 +707,7 @@ The hard parts of offline are not cryptographic:
 
 ### Recommendation architecture
 
-Netflix's published estimate, from the Gomez-Uribe and Hunt paper [*The Netflix Recommender System*](https://dl.acm.org/doi/10.1145/2843948) (ACM TMIS, 2016), is that recommendations drive about **80% of viewing hours** and that personalization and recommendations together save **more than $1B per year** through retention. That is the business case for the whole stack.
+Netflix's published estimate, from the Gomez-Uribe and Hunt paper [*The Netflix Recommender System*](https://dl.acm.org/doi/10.1145/2843948) (ACM TMIS, 2016), is that recommendations drive about **80% of viewing hours** and that personalization and recommendations together save **more than \$1B per year** through retention. That is the business case for the whole stack.
 
 The diagram is a generic two-stage recommender, the shape to draw in a design, not a published description of Netflix's system.
 
@@ -893,13 +893,11 @@ Design heuristics for a system like this:
 - **Encode for perceptual quality, not for a fixed bitrate.** The progression from fixed ladder → per-title → shot-based is what unlocked 4K at sane bitrates.
 - **Pick your codec based on the device, not the encoder.** AV1 is a clear win on capable hardware; H.264 is still required for the long tail.
 - **Separate control plane from data plane.** They have different scaling, failure, and security shapes; treating them as one stack will eventually pin the wrong constraint.
-- **Personalization is a load-bearing system, not a UX nicety.** It's worth >$1B/yr in retention; design the infra accordingly.
+- **Personalization is a load-bearing system, not a UX nicety.** It's worth >\$1B/yr in retention; design the infra accordingly.
 
-## References
+## Further reading
 
 - [Netflix Open Connect](https://openconnect.netflix.com/en/) — official CDN site
-- [Open Connect Appliance specs](https://openconnect.netflix.com/en/appliances/) — current published OCA tiers
-- [Open Connect Network Configuration](https://openconnect.zendesk.com/hc/en-us/articles/360035533071-Network-configuration) — ASN / BGP details
 - [Per-Title Encode Optimization](https://netflixtechblog.com/per-title-encode-optimization-7e99442b62a2) — Netflix Tech Blog (Dec 2015)
 - [Dynamic Optimizer — perceptual video encoding](https://netflixtechblog.com/dynamic-optimizer-a-perceptual-video-encoding-optimization-framework-e19f1e3a277f) — Netflix Tech Blog
 - [Optimized shot-based encodes for 4K: Now Streaming](https://netflixtechblog.com/optimized-shot-based-encodes-for-4k-now-streaming-47b516b10bbb) — Netflix Tech Blog (Aug 2020)
@@ -910,7 +908,6 @@ Design heuristics for a system like this:
 - [Serving 100 Gbps from an Open Connect Appliance](https://netflixtechblog.com/serving-100-gbps-from-an-open-connect-appliance-cdb51dda3b99) — Netflix Tech Blog
 - [Serving Netflix Video at 400 Gb/s on FreeBSD](https://people.freebsd.org/~gallatin/talks/euro2021.pdf) — EuroBSDcon 2021
 - [Rebuilding Netflix Video Processing Pipeline with Microservices](https://netflixtechblog.com/rebuilding-netflix-video-processing-pipeline-with-microservices-4e5e6310e359) — Netflix Tech Blog (Jan 2024)
-- [The Netflix Cosmos Platform](https://netflixtechblog.com/the-netflix-cosmos-platform-35c14d9351ad) — Netflix Tech Blog (Mar 2021)
 - [Packaging award-winning shows with award-winning technology](https://netflixtechblog.com/packaging-award-winning-shows-with-award-winning-technology-c1010594ba39) — CMAF at Netflix
 - [Netflix and Fill](https://netflixtechblog.com/netflix-and-fill-c43a32b490c0) — Netflix Tech Blog (Aug 2016)
 - [Behind the Streams: Three Years of Live at Netflix](https://netflixtechblog.com/behind-the-streams-live-at-netflix-part-1-d23f917c2f40) — Netflix Tech Blog (Jul 2025)

@@ -493,7 +493,7 @@ Use this as the operating manual for paint cost on a real codebase:
 - Previous: [CRP: Prepaint](crp-prepaint.md)
 - Next: [CRP: Layerize](crp-layerize.md), then [CRP: Commit](crp-commit.md), [CRP: Rasterize](crp-raster.md), [CRP: Composite](crp-composit.md), [CRP: Draw](crp-draw.md).
 
-## References
+## Further reading
 
 - [HTML: update the rendering](https://html.spec.whatwg.org/multipage/webappapis.html#update-the-rendering)
 - [Chromium BlinkNG](https://developer.chrome.com/docs/chromium/blinkng)

@@ -1146,27 +1146,20 @@ Useful alerts:
 | **Fetch Metadata** | `Sec-Fetch-*` request headers describing the request's initiator context. |
 | **Registrable domain** | Public-suffix-derived eTLD+1; the unit "same-site" cares about. |
 
-### References
+### Further reading
 
 **Specifications**
 
-- [RFC 10025: Cookies: HTTP State Management Mechanism](https://www.rfc-editor.org/rfc/rfc10025.html) (December 2026)
-- [WHATWG Fetch Standard](https://fetch.spec.whatwg.org/) — CORS protocol, simple-request criteria, forbidden header names
 - [W3C Fetch Metadata Request Headers](https://www.w3.org/TR/fetch-metadata/) (Working Draft)
 
 **Vendor and standards documentation**
 
-- [OWASP CSRF Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html)
 - [MDN — CORS](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS)
 - [MDN — Set-Cookie / SameSite](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie#samesitesamesite-value)
 - [MDN — `Access-Control-Max-Age`](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Access-Control-Max-Age)
-- [web.dev — SameSite cookies explained](https://web.dev/articles/samesite-cookies-explained)
 - [web.dev — Protect your resources with Fetch Metadata](https://web.dev/articles/fetch-metadata)
 - [Chromium SameSite Updates](https://www.chromium.org/updates/same-site/)
-- [MDN — Cookies Having Independent Partitioned State (CHIPS)](https://developer.mozilla.org/en-US/docs/Web/Privacy/Guides/Privacy_sandbox/Partitioned_cookies)
 - [Privacy Sandbox — CHIPS](https://privacysandbox.google.com/cookies/chips)
-- [web.dev — Why you need cross-origin isolated for powerful features (COOP / COEP)](https://web.dev/articles/why-coop-coep)
-- [Fetch Standard — Cross-Origin-Resource-Policy](https://fetch.spec.whatwg.org/#cross-origin-resource-policy-header)
 - [RFC 6454 — The Web Origin Concept](https://datatracker.ietf.org/doc/html/rfc6454)
 
 **Security research**

@@ -93,7 +93,7 @@ Eugster et al. classify pub/sub variants by **how subscribers express interest**
 
 Topic-based is the dominant production model because the broker can route an exact-topic publish in constant time — every other scheme either evaluates a predicate per subscriber (content-based) or walks a type lattice (type-based). The broker only has to compare strings, which is a large part of why the model scales[^eugster-classification].
 
-The implementation in this article is topic-based. Most of what you build in JavaScript — `EventEmitter`, `mitt`, the production class below — is topic-based with optional wildcard matching layered on top. Reach for content-based filtering only when subscribers genuinely need server-side selection (e.g., "trades > $1M from US exchanges") and the broker supports an index for the predicate; otherwise filter on the consumer.
+The implementation in this article is topic-based. Most of what you build in JavaScript — `EventEmitter`, `mitt`, the production class below — is topic-based with optional wildcard matching layered on top. Reach for content-based filtering only when subscribers genuinely need server-side selection (e.g., "trades > \$1M from US exchanges") and the broker supports an index for the predicate; otherwise filter on the consumer.
 
 ### Pub/Sub vs Observer Pattern
 
@@ -600,7 +600,7 @@ For production, prefer battle-tested libraries unless you need custom semantics.
 3. **Dead-letter queue**: For distributed systems, track repeatedly failing messages
 4. **Dev mode exceptions**: Optionally rethrow in development for stack traces
 
-## References
+## Further reading
 
 ### Specifications and papers
 
@@ -628,9 +628,6 @@ For production, prefer battle-tested libraries unless you need custom semantics.
 - [CodeOpinion: Antipatterns in Event-Driven Architecture](https://codeopinion.com/beware-anti-patterns-in-event-driven-architecture/) - Practitioner walkthrough of when not to use pub/sub.
 
 [^eugster-classification]: Eugster, Felber, Guerraoui, Kermarrec — "The Many Faces of Publish/Subscribe", ACM Computing Surveys 35(2), §4 ("The siblings: publish/subscribe variations"). The section describes the three schemes and the expressiveness-versus-overhead trade-off.
-
 [^zmq-pubsub]: ZeroMQ Guide — [Chapter 5: Advanced Pub-Sub Patterns](https://zguide.zeromq.org/docs/chapter5/) describes the brokerless `PUB`/`SUB` model, the slow-subscriber problem, and the lack of persistence.
-
 [^redis-pubsub]: Redis docs — [Pub/Sub](https://redis.io/docs/latest/develop/pubsub/) state that Redis Pub/Sub has at-most-once delivery: if a subscriber cannot handle a message (for example, due to a network disconnect) "the message is forever lost". The slow-consumer behavior is governed by the `client-output-buffer-limit pubsub` directive in [redis.conf](https://raw.githubusercontent.com/redis/redis/unstable/redis.conf).
-
 [^nats-jetstream]: NATS docs — [Core NATS](https://docs.nats.io/nats-concepts/core-nats) covers at-most-once semantics and slow-consumer disconnects; [JetStream](https://docs.nats.io/nats-concepts/jetstream) layers durable streams, replay, and at-least-once on top.

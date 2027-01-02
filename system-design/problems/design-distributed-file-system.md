@@ -1299,22 +1299,16 @@ When the requirements look different, use something else:
 | **Rack-aware**     | Placement strategy considering physical rack topology            |
 | **Re-replication** | Process of copying chunks to restore replication factor          |
 
-## References
+## Further reading
 
 **Original Papers:**
 
-- [The Google File System (SOSP 2003)](https://research.google.com/archive/gfs-sosp2003.pdf) — Ghemawat, Gobioff, Leung.
 - [HDFS Architecture Guide](https://hadoop.apache.org/docs/current/hadoop-project-dist/hadoop-hdfs/HdfsDesign.html) — Apache Hadoop.
 
 **Production Systems:**
 
-- [A Peek Behind Colossus, Google's File System](https://cloud.google.com/blog/products/storage-data-transfer/a-peek-behind-colossus-googles-file-system) — Google Cloud Blog (2021).
 - [How Colossus optimizes data placement for performance](https://cloud.google.com/blog/products/storage-data-transfer/how-colossus-optimizes-data-placement-for-performance) — Google Cloud Blog.
-- [Facebook's Tectonic Filesystem: Efficiency from Exascale (FAST '21)](https://www.usenix.org/system/files/fast21-pan.pdf) — Pan et al.
 - [Tectonic file system: Consolidating storage infra](https://engineering.fb.com/2021/06/21/data-infrastructure/tectonic-file-system/) — Meta Engineering (2021).
-- [HDFS Federation](https://hadoop.apache.org/docs/current/hadoop-project-dist/hadoop-hdfs/Federation.html).
-- [HDFS High Availability with QJM](https://hadoop.apache.org/docs/stable/hadoop-project-dist/hadoop-hdfs/HDFSHighAvailabilityWithQJM.html).
-- [HDFS Erasure Coding](https://hadoop.apache.org/docs/stable/hadoop-project-dist/hadoop-hdfs/HDFSErasureCoding.html).
 - [Ceph: A Scalable, High-Performance Distributed File System (OSDI '06)](https://ceph.io/assets/pdfs/weil-ceph-osdi06.pdf) — Weil et al.; CRUSH + dynamic subtree partitioning.
 - [Lustre Object Storage Service](https://wiki.lustre.org/Lustre_Object_Storage_Service_(OSS)) — striping, OSS/OST data plane.
 - [Amazon EFS — How it works](https://docs.aws.amazon.com/efs/latest/ug/how-it-works.html) — managed NFSv4 in the cloud.

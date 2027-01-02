@@ -400,7 +400,7 @@ V8 also tried a non-moving young-generation collector, Minor Mark-Sweep ([histor
 - Keep hot call sites and property accesses to a few shapes and types.
 - Do not contort code for the optimizer before a profile says it matters. The heuristics change; clear code ages better.
 
-## References
+## Further reading
 
 - [V8: Ignition](https://v8.dev/docs/ignition), [TurboFan](https://v8.dev/docs/turbofan), [Hidden classes](https://v8.dev/docs/hidden-classes)
 - [Blazingly fast parsing, part 1: the scanner](https://v8.dev/blog/scanner)
@@ -409,7 +409,6 @@ V8 also tried a non-moving young-generation collector, Minor Mark-Sweep ([histor
 - [Fast properties in V8](https://v8.dev/blog/fast-properties)
 - [Orinoco: young generation garbage collection](https://v8.dev/blog/orinoco-parallel-scavenger)
 - [Sparkplug: a non-optimizing JavaScript compiler](https://v8.dev/blog/sparkplug)
-- [Maglev: V8's fastest optimizing JIT](https://v8.dev/blog/maglev)
 - [Land ahoy: leaving the Sea of Nodes](https://v8.dev/blog/leaving-the-sea-of-nodes)
 - [Explicit compile hints](https://v8.dev/blog/explicit-compile-hints)
 - [Trash talk: the Orinoco garbage collector](https://v8.dev/blog/trash-talk)

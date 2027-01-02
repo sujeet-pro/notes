@@ -794,7 +794,7 @@ Documentation alone rarely gets a library adopted. Playbooks, office hours, samp
 
 Start with strong API conventions and a packaging shape that tree-shakes. Add RFCs and tiered review when contribution volume demands it, automate whatever a machine can check, and measure use in shipped products rather than downloads.
 
-## References
+## Further reading
 
 - [WAI-ARIA Authoring Practices Guide](https://www.w3.org/WAI/ARIA/apg/) — canonical patterns for dialogs, comboboxes, menus, tabs.
 - [Radix UI Primitives — Composition Guide](https://www.radix-ui.com/primitives/docs/guides/composition) — compound component patterns and `asChild`.
@@ -808,7 +808,6 @@ Start with strong API conventions and a packaging shape that tree-shakes. Add RF
 - [Carbon React Frameworks](https://carbondesignsystem.com/developing/frameworks/react/) — single-package shape of `@carbon/react`.
 - [Carbon for IBM Products](https://github.com/carbon-design-system/ibm-products) — extension library on top of `@carbon/react`.
 - [Salesforce Lightning Design Tokens](https://www.lightningdesignsystem.com/design-tokens/) — the SLDS 1 token catalogue (SLDS 2 moves to styling hooks).
-- [Webpack Tree Shaking guide](https://webpack.js.org/guides/tree-shaking/) — normative semantics of `"sideEffects"`.
 - [Node.js `package.json` `exports` field](https://nodejs.org/api/packages.html#package-entry-points) — subpath exports specification.
 - [W3C Design Tokens Community Group](https://www.w3.org/community/design-tokens/) — DTCG charter and announcements.
 - [DTCG Format Module 2025-10](https://www.designtokens.org/tr/2025.10/format/) — first stable revision of the token interchange format.

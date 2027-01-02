@@ -211,7 +211,7 @@ flowchart TB
 
 **Trade-offs:**
 
-- ✅ S3 Standard sits at roughly [$0.023/GB-month](https://aws.amazon.com/s3/pricing/) versus ~$0.115/GB-month for RDS gp3 storage — about 5× cheaper before tiering
+- ✅ S3 Standard sits at roughly [\$0.023/GB-month](https://aws.amazon.com/s3/pricing/) versus ~\$0.115/GB-month for RDS gp3 storage — about 5× cheaper before tiering
 - ✅ S3 scales to exabytes without provisioning
 - ✅ Database stays lean—fast metadata queries, small backups
 - ✅ CDN can serve S3 objects directly for raw content
@@ -687,7 +687,7 @@ s3://paste-content/
 | Data Type           | Store                    | Rationale                                                                             |
 | ------------------- | ------------------------ | ------------------------------------------------------------------------------------- |
 | Paste metadata      | PostgreSQL               | ACID, complex queries (user dashboards, admin search), partial indexes for expiration |
-| Paste content       | S3                       | Unlimited scale, $0.023/GB, 11 nines durability, CDN-friendly                         |
+| Paste content       | S3                       | Unlimited scale, \$0.023/GB, 11 nines durability, CDN-friendly                         |
 | Highlighted HTML    | S3                       | Large generated content, immutable, cacheable                                         |
 | Hot paste cache     | Redis Cluster            | Sub-ms reads, TTL-based eviction, LRU for memory management                           |
 | Rate limit counters | Redis                    | Atomic increments, sliding window via sorted sets                                     |
@@ -1030,8 +1030,8 @@ The read endpoint returns metadata, content and `highlighted_html` together. If 
 
 | Scenario                                                                    | Monthly storage cost |
 | --------------------------------------------------------------------------- | -------------------- |
-| Everything in S3 Standard (the realistic case for small pastes)             | ~$37                 |
-| Hypothetical full tiering: ~26 GB Standard, ~52 GB IA, ~1.5 TB Glacier IR   | ~$7                  |
+| Everything in S3 Standard (the realistic case for small pastes)             | ~\$37                 |
+| Hypothetical full tiering: ~26 GB Standard, ~52 GB IA, ~1.5 TB Glacier IR   | ~\$7                  |
 
 Storage cost is negligible either way (request and retrieval fees are extra). The dominant cost is compute (API servers) and Redis.
 
@@ -1169,7 +1169,7 @@ GitHub Gists extend the paste concept by backing each gist with a full Git repos
 - zstd dictionaries trained on common paste types (logs, stack traces), which help most on small payloads
 - Collaborative real-time editing, which turns an immutable-blob service into a very different one
 
-## References
+## Further reading
 
 - [Pastebin.com](https://pastebin.com) — Long-running paste service (2002), burn-after-read since 2020
 - [GitHub Gists](https://docs.github.com/en/get-started/writing-on-github/editing-and-sharing-content-with-gists) — Git-backed paste service with revision history and forking

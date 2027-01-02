@@ -558,7 +558,7 @@ A short list of opinionated defaults from running this in production:
 - **Don't memoize assignments yourself.** The deterministic hash is faster than a Redis lookup; the only reason to cache is the spec, not the assignment.
 - **For warehouse-native, model exposures as a first-class table.** The pipeline assumes a clean exposure table with `(unitID, experiment, group, timestamp)` semantics; don't try to bolt experiment analysis onto a generic events table.
 
-## References
+## Further reading
 
 - [How Evaluation Works](https://docs.statsig.com/sdks/how-evaluation-works) — the canonical description of the SHA-256 + modulus algorithm and the determinism guarantees.
 - [Node Server SDK (Server Core)](https://docs.statsig.com/server-core/node-core) — modern Node init, `getClientInitializeResponse`, override APIs, manual exposures.

@@ -317,14 +317,9 @@ Keep contact lists, runbooks and a chat channel somewhere that does not depend o
 
 The trigger was ordinary: a maintenance command that an audit tool should have caught. The severity came from coupling. The backbone carried production, management and tooling, and DNS availability depended on it too, so one failure removed both the service and most of the ways to repair it. The question to take away is not about BGP: for each recovery path you rely on, what does it need that could be the thing that is broken?
 
-## References
+## Further reading
 
-- [More Details About the October 4 Outage](https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/) — Santosh Janardhan, VP of Infrastructure, Meta Engineering. Primary source for root cause, backbone architecture, audit tool bug, and recovery details.
 - [Update About the October 4th Outage](https://engineering.fb.com/2021/10/04/networking-traffic/outage/) — Santosh Janardhan, Meta Engineering. The same-day company statement on the outage.
-- [Understanding How Facebook Disappeared from the Internet](https://blog.cloudflare.com/october-2021-facebook-outage/) — Cloudflare Blog. Analysis of BGP withdrawal patterns and DNS resolver impact observed from Cloudflare's 1.1.1.1 resolver infrastructure.
-- [Facebook's Historic Outage, Explained](https://www.kentik.com/blog/facebooks-historic-outage-explained/) — Doug Madory, Kentik. Detailed BGP analysis including AS32934 prefix counts (300+ prefixes), specific withdrawn prefixes (129.134.30.0/23, 129.134.30.0/24), and traffic pattern analysis.
-- [Facebook Down and Out in BGPlay](https://labs.ripe.net/author/alun_davies/facebook-down-and-out-in-bgplay/) — RIPE Labs. Real-time BGP visualization showing route withdrawal from 15:42 UTC to complete withdrawal at 15:53:47 UTC, and recovery beginning at ~21:00 UTC.
-- [Incident Review for the Facebook Outage](https://www.logicmonitor.com/blog/incident-review-for-the-facebook-outage-when-social-networks-go-anti-social) — Catchpoint (revised version now on LogicMonitor; the original text is reprinted in [this white paper](https://resources.catchpoint.com/hubfs/Catchpoint-Preventing-Outages-in-2023-WhitePaper.pdf)). HTTP-level analysis including 503 errors, `proxy-status: no_server_available` headers, DNS SERVFAIL patterns, and third-party website impact (20+ second load time increase on IR Top 100 sites).
 - [RFC 4271 — A Border Gateway Protocol 4 (BGP-4)](https://datatracker.ietf.org/doc/html/rfc4271) — IETF. The specification governing BGP behavior, including UPDATE messages for route withdrawal.
 - [RFC 1034 — Domain Names: Concepts and Facilities](https://datatracker.ietf.org/doc/html/rfc1034) — IETF. DNS architecture specification relevant to authoritative server delegation and resolver behavior.
 - [RFC 1035 — Domain Names: Implementation and Specification](https://datatracker.ietf.org/doc/html/rfc1035) — IETF. DNS protocol specification including TTL behavior and SERVFAIL response semantics.

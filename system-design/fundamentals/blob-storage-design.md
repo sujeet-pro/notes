@@ -480,8 +480,6 @@ The default of leaving every new object in the hot tier is an anti-default for a
 
 The best object store is the one whose architecture makes the bill obvious, the failure modes survivable, and the repair latency bounded. The nasty failures come from designs that were correct at 1 PB and broke at 100 PB.
 
-## References
-
 [^s3-scale]: AWS News Blog — [Twenty years of Amazon S3 and building what's next (2026-03)](https://aws.amazon.com/blogs/aws/twenty-years-of-amazon-s3-and-building-whats-next/).
 [^s3-50tb]: AWS What's New — [Amazon S3 increases the maximum object size to 50 TB (2025-12-02)](https://aws.amazon.com/about-aws/whats-new/2025/12/amazon-s3-maximum-object-size-50-tb/).
 [^s3-strong]: AWS News Blog — [Amazon S3 Update – Strong Read-After-Write Consistency (2020-12-01)](https://aws.amazon.com/blogs/aws/amazon-s3-update-strong-read-after-write-consistency/) and [Amazon S3 Strong Consistency](https://aws.amazon.com/s3/consistency/).

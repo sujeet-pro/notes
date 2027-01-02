@@ -946,7 +946,7 @@ The parsed rules and `expires_at` go to Redis for the hot path. The row keeps th
 
 ### Page content
 
-Do not write one object per page. A billion uploads to S3 Standard-IA cost about $10,000 in request fees alone, and that class bills small objects as at least 128 KB[^s3-pricing]. Do what web archives do: append many responses into large files in the [WARC format](https://iipc.github.io/warc-specifications/) (Common Crawl's files average roughly 1 GB compressed) and record where each page landed.
+Do not write one object per page. A billion uploads to S3 Standard-IA cost about \$10,000 in request fees alone, and that class bills small objects as at least 128 KB[^s3-pricing]. Do what web archives do: append many responses into large files in the [WARC format](https://iipc.github.io/warc-specifications/) (Common Crawl's files average roughly 1 GB compressed) and record where each page landed.
 
 ```sql title="page_content.sql"
 CREATE TABLE page_content (
@@ -1057,22 +1057,22 @@ On-demand list prices in AWS us-east-1, 730 hours a month[^aws-prices]. The flee
 
 | Resource | Assumed size | Monthly |
 | :--- | :--- | ---: |
-| Crawler nodes | 15 × c6i.2xlarge (8 vCPU, 16 GiB) at $0.34/h, group of 5–50 | $3,720 |
-| Kafka (MSK) brokers | 6 × kafka.m5.2xlarge at $0.84/h | $3,680 |
-| Renderers | 5 × c6i.4xlarge (16 vCPU, 32 GiB) at $0.68/h | $2,480 |
-| URL database | RDS PostgreSQL db.r6g.2xlarge Multi-AZ, 2 TB gp3 | $1,770 |
-| Parsers | 10 × c6i.xlarge (4 vCPU, 8 GiB) at $0.17/h, group of 2–20 | $1,240 |
-| Redis | 4 × ElastiCache cache.r6g.xlarge at $0.411/h | $1,200 |
-| Page archive | 50 TB in S3 Standard-IA | $625 |
-| Data transfer out | About 1 TB of requests | $80 |
-| **Total** | | **≈ $14,800** |
+| Crawler nodes | 15 × c6i.2xlarge (8 vCPU, 16 GiB) at \$0.34/h, group of 5–50 | \$3,720 |
+| Kafka (MSK) brokers | 6 × kafka.m5.2xlarge at \$0.84/h | \$3,680 |
+| Renderers | 5 × c6i.4xlarge (16 vCPU, 32 GiB) at \$0.68/h | \$2,480 |
+| URL database | RDS PostgreSQL db.r6g.2xlarge Multi-AZ, 2 TB gp3 | \$1,770 |
+| Parsers | 10 × c6i.xlarge (4 vCPU, 8 GiB) at \$0.17/h, group of 2–20 | \$1,240 |
+| Redis | 4 × ElastiCache cache.r6g.xlarge at \$0.411/h | \$1,200 |
+| Page archive | 50 TB in S3 Standard-IA | \$625 |
+| Data transfer out | About 1 TB of requests | \$80 |
+| **Total** | | **≈ \$14,800** |
 
-That is about **$15 per million pages**, half of it compute. Broker storage, logs, metrics and cross-zone traffic are extra. The archive line grows every month you keep old crawls.
+That is about **\$15 per million pages**, half of it compute. Broker storage, logs, metrics and cross-zone traffic are extra. The archive line grows every month you keep old crawls.
 
 Kafka and Redis are generously sized here. At an assumed 50 links per page and 200 bytes per message, average URL traffic is only about 4 MB/s, so load-test before paying for six large brokers. Spot capacity suits the stateless renderers and parsers, and commitment discounts apply to the rest.
 
 > [!WARNING]
-> Downloading is free on AWS; data coming in from the internet is not billed. Downloading **through a NAT gateway** is billed, at $0.045 per GB processed[^nat]. About 45 TB of compressed responses a month adds roughly $2,000. Give fetchers public addresses, or budget for it.
+> Downloading is free on AWS; data coming in from the internet is not billed. Downloading **through a NAT gateway** is billed, at \$0.045 per GB processed[^nat]. About 45 TB of compressed responses a month adds roughly \$2,000. Give fetchers public addresses, or budget for it.
 
 ## Practical takeaways
 
@@ -1082,15 +1082,6 @@ Kafka and Redis are generously sized here. At an assumed 50 links per page and 2
 - **Fence off rendering.** A headless browser pool with no cap will eat the budget.
 - **Treat robots.txt failures as "no".** A `404` opens the site; a `500` closes it.
 - **Budget every host.** No list of trap patterns is ever complete.
-
-## References
-
-- [RFC 9309: Robots Exclusion Protocol](https://www.rfc-editor.org/rfc/rfc9309.html)
-- [RFC 3986: URI Generic Syntax, §6](https://www.rfc-editor.org/rfc/rfc3986.html#section-6)
-- [High-Performance Web Crawling, Najork and Heydon (2001)](https://www.cs.cornell.edu/courses/cs685/2002fa/mercator.pdf)
-- [UbiCrawler, Boldi et al. (2004)](https://doi.org/10.1002/spe.587)
-- [BUbiNG: Massive Crawling for the Masses, Boldi et al.](https://arxiv.org/abs/1601.06919)
-- [Detecting Near-Duplicates for Web Crawling, Manku et al. (2007)](https://research.google/pubs/detecting-near-duplicates-for-web-crawling/)
 
 [^mercator]: Heydon and Najork, [Mercator: A scalable, extensible Web crawler](https://doi.org/10.1023/A:1019213109274), _World Wide Web_ 2, 1999.
 [^src173]: Najork and Heydon, [High-Performance Web Crawling](https://www.cs.cornell.edu/courses/cs685/2002fa/mercator.pdf), Compaq SRC Research Report 173, 2001. The source for the frontier design, the 3× and 10× figures, and the DNS and dedup measurements.

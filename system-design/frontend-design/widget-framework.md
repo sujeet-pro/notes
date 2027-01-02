@@ -1592,7 +1592,7 @@ Start with the tighter boundary. Granting more capabilities later is easy; takin
 | **Shadow DOM**         | Encapsulated DOM subtree with its own style scope                          |
 | **QuickJS**            | Small embeddable JavaScript engine that can be compiled to WebAssembly     |
 
-### References
+### Further reading
 
 **Loading:**
 

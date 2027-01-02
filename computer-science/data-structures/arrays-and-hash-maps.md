@@ -497,14 +497,7 @@ const regular = new Array(1000000).fill(0.0)
 
 For untrusted input, keep Node.js patched against string-hashing fixes, and validate and size-cap any payload whose strings become hash-table keys.
 
-## References
+## Further reading
 
-- [ECMA-262, latest editor's draft](https://tc39.es/ecma262/) — ECMAScript Language Specification, including `Map`/`Set` insertion-order requirements and TypedArray semantics.
-- [Elements kinds in V8](https://v8.dev/blog/elements-kinds) — V8 blog on array internal representations and the lattice of transitions.
-- [Fast properties in V8](https://v8.dev/blog/fast-properties) — V8 blog on hidden classes, in-object / fast / slow properties, and hole semantics.
-- [Optimizing hash tables: hiding the hash code](https://v8.dev/blog/hash-code) — V8 blog on storing object hash codes inside the properties backing store.
 - [V8 source — `src/objects/ordered-hash-table.h`](https://chromium.googlesource.com/v8/v8/+/main/src/objects/ordered-hash-table.h) — primary source for `Map`/`Set` internals (load factor, chain layout).
-- [V8 Deep Dives: Understanding Map Internals](https://itnext.io/v8-deep-dives-understanding-map-internals-45eb94a183df) — annotated walk-through of `OrderedHashTable`.
-- [Node.js — July 2025 security releases (CVE-2025-27209)](https://nodejs.org/en/blog/vulnerability/july-2025-security-releases) — official advisory for the rapidhash HashDoS.
-- [Node.js — Developing a HashDoS-resistant integer hash for V8 (March 2026)](https://nodejs.org/en/blog/vulnerability/march-2026-hashdos) — design write-up for the CVE-2026-21717 mitigation.
 - [A tour of V8: object representation](https://jayconrod.com/posts/52/a-tour-of-v8-object-representation) — older but still useful deep dive into V8 object internals.

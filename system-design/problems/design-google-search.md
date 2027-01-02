@@ -1556,11 +1556,11 @@ Sizing for ~10 K QPS over ~1 B documents (illustrative, not optimised; us-east-1
 
 | Service | Configuration | Cost (rough) |
 | --- | --- | --- |
-| OpenSearch | 20 × i3.2xlarge data nodes | ~$15K / month |
-| ECS Fargate | 50 × 4 vCPU / 8 GB tasks | ~$7K / month |
-| ElastiCache | 10 × r6g.xlarge nodes | ~$3K / month |
-| DynamoDB | Provisioned, ~100K WCU | ~$47K / month (on-demand at a sustained 100K writes/s would be ~$160K) |
-| S3 | 100 TB storage | ~$2K / month |
+| OpenSearch | 20 × i3.2xlarge data nodes | ~\$15K / month |
+| ECS Fargate | 50 × 4 vCPU / 8 GB tasks | ~\$7K / month |
+| ElastiCache | 10 × r6g.xlarge nodes | ~\$3K / month |
+| DynamoDB | Provisioned, ~100K WCU | ~\$47K / month (on-demand at a sustained 100K writes/s would be ~\$160K) |
+| S3 | 100 TB storage | ~\$2K / month |
 
 > [!NOTE]
 > This is a simplified reference. Google's actual infrastructure is several orders of magnitude larger and uses custom hardware/software unavailable commercially.
@@ -1722,33 +1722,16 @@ Known limitations:
 - **SERP** — Search Engine Results Page.
 - **Canonical URL** — Preferred URL when many URLs share content.
 
-### References
+### Further reading
 
-- [The Anatomy of a Large-Scale Hypertextual Web Search Engine](https://research.google/pubs/the-anatomy-of-a-large-scale-hypertextual-web-search-engine/) — Brin & Page (1998), the original Google paper.
-- [The PageRank Citation Ranking](http://ilpubs.stanford.edu:8090/422/) — Page, Brin, Motwani, Winograd (Stanford TR 1999-66).
 - [Bigtable: A Distributed Storage System for Structured Data](https://research.google/pubs/bigtable-a-distributed-storage-system-for-structured-data/) — Chang et al., OSDI 2006.
-- [Large-scale Incremental Processing Using Distributed Transactions and Notifications](https://research.google/pubs/large-scale-incremental-processing-using-distributed-transactions-and-notifications/) — Peng & Dabek, OSDI 2010 (the Percolator paper, foundation of Caffeine).
-- [The Tail at Scale](https://research.google/pubs/the-tail-at-scale/) — Dean & Barroso, CACM 2013.
-- [Detecting Near-Duplicates for Web Crawling](https://research.google.com/pubs/archive/33026.pdf) — Manku, Jain & Das Sarma, WWW 2007.
 - [BERT: Pre-training of Deep Bidirectional Transformers](https://arxiv.org/abs/1810.04805) — Devlin et al.
-- [Web Search for a Planet — The Google Cluster Architecture](https://research.google/pubs/web-search-for-a-planet-the-google-cluster-architecture/) — Barroso, Dean, Hölzle, IEEE Micro 2003.
 - [How Search Works](https://www.google.com/search/howsearchworks/) — Google official documentation.
-- [Google Search Ranking Systems Guide](https://developers.google.com/search/docs/appearance/ranking-systems-guide) — Search Central, official ranking system documentation.
-- [The ABCs of spelling in Google Search](https://blog.google/products-and-platforms/products/search/abcs-spelling-google-search/) — Pandu Nayak, March 2021.
-- [Understanding searches better than ever before](https://blog.google/products-and-platforms/products/search/search-language-understanding-bert/) — Pandu Nayak, October 2019 (BERT in Search).
-- [MUM: A new AI milestone for understanding information](https://blog.google/products-and-platforms/products/search/introducing-mum/) — Prabhakar Raghavan, May 2021.
-- [A peek behind Colossus, Google's file system](https://cloud.google.com/blog/products/storage-data-transfer/a-peek-behind-colossus-googles-file-system) — Hildebrand & Serenyi, April 2021.
-- [How Colossus optimizes data placement for performance](https://cloud.google.com/blog/products/storage-data-transfer/how-colossus-optimizes-data-placement-for-performance) — Google Cloud Blog, March 2025.
 - [RFC 9309 — Robots Exclusion Protocol](https://datatracker.ietf.org/doc/html/rfc9309) — IETF, September 2022.
-- [Distributed indexing — Introduction to Information Retrieval](https://nlp.stanford.edu/IR-book/html/htmledition/distributed-indexing-1.html) — Manning, Raghavan, Schütze.
-- [How AI powers great search results](https://blog.google/products-and-platforms/products/search/how-ai-powers-great-search-results/) — Pandu Nayak, February 2022; describes neural matching as the retrieval-side counterpart to RankBrain.
-- [Phased ranking — Vespa documentation](https://docs.vespa.ai/en/ranking/phased-ranking.html) — first-phase / second-phase / global-phase, the production-engine analog of two-stage Google ranking.
-- [Efficient query evaluation using a two-level retrieval process (WAND)](https://dl.acm.org/doi/10.1145/956863.956944) — Broder, Carmel, Herscovici, Soffer, Zien (CIKM 2003).
 - [Reciprocal rank fusion outperforms Condorcet and individual rank learning methods](https://plg.uwaterloo.ca/~gvcormac/cormacksigir09-rrf.pdf) — Cormack, Clarke, Büttcher (SIGIR 2009).
 - [Approximate Nearest Neighbor Search on High Dimensional Data — HNSW](https://arxiv.org/abs/1603.09320) — Malkov & Yashunin, 2016.
 
 [pichai-5t-link]: https://blog.google/products/ads-commerce/ai-personalization-and-the-future-of-shopping/
-
 [^pichai-5t]: Google, [AI, personalization and the future of shopping](https://blog.google/products/ads-commerce/ai-personalization-and-the-future-of-shopping/), March 2025: *"We already see more than 5 trillion searches on Google annually."* The daily figure of ~14 B/day is derived from that. Coverage: [Google now sees more than 5 trillion searches per year](https://searchengineland.com/google-5-trillion-searches-per-year-452928).
 [^how-search-works]: Google's *Organising Information* page states the index covers *"hundreds of billions of webpages"* and is *"well over 100,000,000 gigabytes in size"* (~100 PB). [How Search Works — Organising information](https://www.google.com/search/howsearchworks/how-search-works/organizing-information/).
 [^msmm]: Google's *Milliseconds Make Millions* report quantifies how a 0.1 s site speed delta moves funnel and revenue metrics. [Think with Google PDF](https://www.thinkwithgoogle.com/_qs/documents/9757/Milliseconds_Make_Millions_report_hQYAbZJ.pdf).

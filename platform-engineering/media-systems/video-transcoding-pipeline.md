@@ -625,27 +625,27 @@ All prices below are AWS US on-demand list prices as of early 2026. The encode s
 
 | Instance Type     | Cost/hr | Approx. encode speed | Cost / hr of video |
 | ----------------- | ------- | -------------------- | ------------------ |
-| c6i.4xlarge (CPU) | $0.68   | ~1× real-time        | $0.68              |
-| g4dn.xlarge (GPU) | $0.526  | ~4× real-time        | $0.13              |
-| vt1.3xlarge (VPU) | $0.65   | ~8× real-time        | $0.08              |
+| c6i.4xlarge (CPU) | \$0.68   | ~1× real-time        | \$0.68              |
+| g4dn.xlarge (GPU) | \$0.526  | ~4× real-time        | \$0.13              |
+| vt1.3xlarge (VPU) | \$0.65   | ~8× real-time        | \$0.08              |
 
 **Storage costs (S3 Standard):**
 
 | Retention                                                | Cost to keep for 1 year   |
 | -------------------------------------------------------- | ------------------------- |
-| Standard tier                                            | ~$276 / TB                |
-| Source + 7 renditions (upper bound: each one source-sized) | ~$2,208 per TB of source |
+| Standard tier                                            | ~\$276 / TB                |
+| Source + 7 renditions (upper bound: each one source-sized) | ~\$2,208 per TB of source |
 
 **Egress costs (AWS to internet):**
 
 | Volume/month   | Cost/GB |
 | -------------- | ------- |
-| First 10 TB    | $0.09   |
-| Next 40 TB     | $0.085  |
-| Next 100 TB    | $0.07   |
-| Beyond 150 TB  | $0.05   |
+| First 10 TB    | \$0.09   |
+| Next 40 TB     | \$0.085  |
+| Next 100 TB    | \$0.07   |
+| Beyond 150 TB  | \$0.05   |
 
-At 1 PB/month sustained egress on the standard public-internet path, AWS bills at the list tiers above land at roughly **$54-56k a month, or ~$0.65-0.7M/year**; some providers list far lower per-GB prices, and committed-use CDN contracts are negotiated well below these tiers. Price your own volume before assuming the list rate.
+At 1 PB/month sustained egress on the standard public-internet path, AWS bills at the list tiers above land at roughly **\$54-56k a month, or ~\$0.65-0.7M/year**; some providers list far lower per-GB prices, and committed-use CDN contracts are negotiated well below these tiers. Price your own volume before assuming the list rate.
 
 ### Optimization Strategies
 
@@ -665,11 +665,11 @@ At 1 PB/month sustained egress on the standard public-internet path, AWS bills a
 
 | Component        | Calculation          | Monthly Cost |
 | ---------------- | -------------------- | ------------ |
-| Encoding (GPU)   | 1,000 hrs × $0.13 per hour of video, per rendition | $130 |
-| Storage (one month's output) | 8 TB × $23/TB-month | $184 |
-| Egress           | 50 PB × $0.05/GB (top list tier)     | $2,500,000   |
+| Encoding (GPU)   | 1,000 hrs × \$0.13 per hour of video, per rendition | \$130 |
+| Storage (one month's output) | 8 TB × \$23/TB-month | \$184 |
+| Egress           | 50 PB × \$0.05/GB (top list tier)     | \$2,500,000   |
 
-**Insight:** Egress dominates. A 10% compression improvement saves $250,000/month—far exceeding any encoding cost increase from using slower presets or better codecs.
+**Insight:** Egress dominates. A 10% compression improvement saves \$250,000/month—far exceeding any encoding cost increase from using slower presets or better codecs.
 
 ## Security and Content Protection
 
@@ -748,7 +748,7 @@ Building a video transcoding pipeline requires balancing competing concerns: enc
 | **VOD**         | Video on Demand—pre-recorded content (vs. live)                                        |
 | **VPU**         | Video Processing Unit—specialized video encoding hardware                              |
 
-## References
+## Further reading
 
 ### Specifications
 
@@ -772,7 +772,6 @@ Building a video transcoding pipeline requires balancing competing concerns: enc
 - [Netflix: Dynamic Optimizer](https://netflixtechblog.com/dynamic-optimizer-a-perceptual-video-encoding-optimization-framework-e19f1e3a277f) - Per-shot encoding framework
 - [Netflix: VMAF — The Journey Continues](https://netflixtechblog.com/vmaf-the-journey-continues-44b51ee9ed12) - VMAF model evolution and collaborators
 - [NVIDIA: Calculating Video Quality with VMAF-CUDA](https://developer.nvidia.com/blog/calculating-video-quality-using-nvidia-gpus-and-vmaf-cuda/) - GPU VMAF benchmarks
-- [Fouladi et al., ExCamera (NSDI '17)](https://www.usenix.org/conference/nsdi17/technical-sessions/presentation/fouladi) - Fine-grained chunked encoding on serverless
 - [Phoronix: Intel Releases SVT-AV1 2.0](https://www.phoronix.com/news/Intel-SVT-AV1-2.0) - SVT-AV1 2.0.0 (March 2024) performance notes
 - [AWS: Optimizing Video Encoding with FFmpeg on GPU](https://aws.amazon.com/blogs/compute/optimizing-video-encoding-with-ffmpeg-using-nvidia-gpu-based-amazon-ec2-instances/) - GPU encoding price/performance
 - [Understanding Rate Control Modes](https://slhck.info/video/2017/03/01/rate-control.html) - CRF, CBR, VBR explained

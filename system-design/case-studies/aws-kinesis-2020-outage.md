@@ -417,9 +417,8 @@ AWS had a second way to post to the Service Health Dashboard, and it worked. Ope
 
 Each decision here was defensible on its own: a thread per peer, one front-end fleet, a local analytics buffer, CloudWatch built on Kinesis. The failure came from how they were coupled. A routine capacity addition could therefore exhaust threads on every front-end server, blind monitoring, block sign-in and slow the status updates about all of it. The useful exercise is to find that coupling before a capacity change does.
 
-## References
+## Further reading
 
-- [Summary of the Amazon Kinesis Event in the Northern Virginia (US-EAST-1) Region](https://aws.amazon.com/message/11201/) — AWS Official Post-Event Summary, November 2020. Primary source for all timeline, root cause, and corrective action details.
 - [AWS Post-Event Summaries](https://aws.amazon.com/premiumsupport/technology/pes/) — AWS index of all public post-event summaries.
 - [Guidance for Cell-Based Architecture on AWS](https://aws.amazon.com/solutions/guidance/cell-based-architecture-on-aws/) — AWS architectural guidance on the cellularization pattern referenced in the corrective actions.
 - [Lessons from the AWS Kinesis Outage](https://www.evanjones.ca/kinesis-outage.html) — Evan Jones. Analysis of O(N²) scaling, recovery constraints, and Cognito's untested failsafe.

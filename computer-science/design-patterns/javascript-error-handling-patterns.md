@@ -853,7 +853,7 @@ flowchart TB
 - **Use React 19's `onCaughtError` / `onUncaughtError`** as the single funnel for client-side reporting; pair with route-level `<ErrorBoundary>` so one route's crash does not blank the whole app.
 - **Bump `Error.stackTraceLimit` only while debugging.** Default 10; production should not pay for deeper captures.
 
-## References
+## Further reading
 
 ### Specifications
 
@@ -881,7 +881,6 @@ flowchart TB
 - [Node.js `--unhandled-rejections=throw`](https://nodejs.org/api/cli.html#--unhandled-rejectionsmode)
 - [Node.js `node:domain` deprecation (DEP0032)](https://nodejs.org/api/deprecations.html#DEP0032)
 - [Node.js `AsyncLocalStorage`](https://nodejs.org/api/async_context.html#class-asynclocalstorage)
-- [V8 — Faster async functions and zero-cost stack traces](https://v8.dev/blog/fast-async)
 
 ### TypeScript / React
 
@@ -918,7 +917,5 @@ flowchart TB
 For what "Result monad" means, see [Monads](monads.md).
 
 [^v8-trycatch]: [V8 — Launching Ignition and TurboFan](https://v8.dev/blog/launching-ignition-and-turbofan) — the old Crankshaft optimiser could not optimise `try` / `catch` / `finally`; the pipeline introduced in V8 5.9 (on by default from Node 8.3) replaced it.
-
 [^throw-bench]: See the [Node.js throw-vs-return benchmark thread](https://stackoverflow.com/questions/70677082/nodejs-is-there-still-a-performance-penalty-to-throwing-errors) which decomposes the cost into Error allocation and stack-trace capture; suppressing `Error.captureStackTrace` collapses the gap dramatically.
-
 [^v8-async]: [V8 — Faster async functions and promises](https://v8.dev/blog/fast-async); the "zero-cost" reconstruction works for `await` and `Promise.all`, not for raw `then` chains.

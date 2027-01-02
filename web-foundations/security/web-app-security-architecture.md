@@ -935,20 +935,12 @@ session/auth surface of the SSR backend.
 - **WAF** — Web Application Firewall.
 - **XSS** — Cross-Site Scripting.
 
-### References
+### Further reading
 
-- [OWASP Top 10:2025 — Introduction](https://owasp.org/Top10/2025/0x00_2025-Introduction/)
-- [OWASP Top 10:2025 — A01 Broken Access Control](https://owasp.org/Top10/2025/A01_2025-Broken_Access_Control/)
-- [OWASP Password Storage Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html)
 - [OWASP CSP Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Content_Security_Policy_Cheat_Sheet.html)
-- [W3C CSP Level 3](https://www.w3.org/TR/CSP3/)
 - [W3C Trusted Types](https://www.w3.org/TR/trusted-types/)
-- [W3C WebAuthn Level 3](https://www.w3.org/TR/webauthn-3/)
-- [W3C Subresource Integrity 2](https://www.w3.org/TR/sri-2/)
 - [RFC 6797 — HSTS](https://www.rfc-editor.org/rfc/rfc6797)
-- [RFC 10025 — Cookies](https://www.rfc-editor.org/rfc/rfc10025.html)
 - [NIST SP 800-38D — AES-GCM](https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-38d.pdf)
-- [Password Hashing Competition](https://www.password-hashing.net/)
 - [Mozilla HTTP Observatory](https://developer.mozilla.org/en-US/observatory)
 - [SSL Labs Server Test](https://www.ssllabs.com/ssltest/)
 

@@ -514,18 +514,12 @@ This is the final stage of the **Critical Rendering Path** series.
 | **Skia**             | Cross-platform 2D graphics library used by Chrome and Android                   |
 | **Graphite**         | Next-generation Skia backend optimized for modern GPU APIs                      |
 
-### References
+### Further reading
 
-- **Chromium Design Docs**: [`components/viz/README.md`](https://chromium.googlesource.com/chromium/src/+/main/components/viz/README.md) — authoritative Viz documentation.
 - **Chromium Design Docs**: [Surfaces](https://www.chromium.org/developers/design-documents/chromium-graphics/surfaces/) — surface abstraction and aggregation (historical, pre-Viz).
-- **Chromium Source**: [Life of a Frame](https://chromium.googlesource.com/chromium/src/+/lkgr/docs/life_of_a_frame.md) — numbered end-to-end stages used throughout this article.
-- **Chromium Source**: [How cc Works](https://chromium.googlesource.com/chromium/src/+/lkgr/docs/how_cc_works.md) — compositor scheduler and pipeline-depth heuristics.
-- **Chrome for Developers**: [RenderingNG Architecture](https://developer.chrome.com/docs/chromium/renderingng-architecture) — process and thread overview.
 - **Chrome for Developers**: [RenderingNG Data Structures](https://developer.chrome.com/docs/chromium/renderingng-data-structures) — frame and quad structures.
 - **Chrome for Developers**: [VideoNG Deep-Dive](https://developer.chrome.com/docs/chromium/videong) — hardware overlay implementation and power numbers.
 - **Chromium Blog**: [Introducing Skia Graphite](https://blog.chromium.org/2025/07/introducing-skia-graphite-chromes.html) — Graphite architecture and rollout.
-- **Microsoft Learn**: [DXGI flip model](https://learn.microsoft.com/en-us/windows/win32/direct3ddxgi/dxgi-flip-model) and [Composition swapchain programming guide](https://learn.microsoft.com/en-us/windows/win32/comp_swapchain/comp-swapchain) — Windows present model and direct flip.
-- **Microsoft Learn**: [Reduce latency with DXGI 1.3 swap chains](https://learn.microsoft.com/en-us/windows/uwp/gaming/reduce-latency-with-dxgi-1-3-swap-chains) — frame-latency-waitable objects.
 - **HTML Specification**: [Update the Rendering](https://html.spec.whatwg.org/multipage/webappapis.html#update-the-rendering) — the event-loop step that gates `rAF`, IntersectionObserver, ResizeObserver, and the rendering opportunity.
 - **MDN**: [Long Animation Frames API](https://developer.mozilla.org/en-US/docs/Web/API/PerformanceLongAnimationFrameTiming) — current observability for jank, after the legacy [WICG Frame Timing](https://wicg.github.io/frame-timing/) effort was archived.
 

@@ -922,32 +922,20 @@ const supportsAsyncIteration =
 - **Opaque response** — cross-origin response with `mode: 'no-cors'`; status `0`, headers empty, body `null`. Indistinguishable from a network error.
 - **Tee** — duplicating a stream into two independent branches; the slower branch causes the queue to grow.
 
-## References
+## Further reading
 
 ### Specifications
 
-- [Fetch Standard](https://fetch.spec.whatwg.org/) — WHATWG Living Standard (Request, Response, body, CORS, response tainting)
-- [Streams Standard](https://streams.spec.whatwg.org/) — WHATWG Living Standard (`ReadableStream`, `WritableStream`, `TransformStream`, pipe chains, backpressure)
 - [Encoding Standard](https://encoding.spec.whatwg.org/) — `TextEncoderStream`, `TextDecoderStream`
-- [DOM Standard §3.3 Aborting ongoing activities](https://dom.spec.whatwg.org/#aborting-ongoing-activities) — `AbortController`, `AbortSignal`
-- [HTML Standard §9.2 Server-sent events](https://html.spec.whatwg.org/multipage/server-sent-events.html) — `EventSource`, `text/event-stream`, reconnection
 - [Service Workers — W3C](https://www.w3.org/TR/service-workers/) — `FetchEvent.respondWith`, `ExtendableEvent.waitUntil`
-- [Background Fetch — WICG](https://wicg.github.io/background-fetch/) — `BackgroundFetchManager`
-- [Fetch Metadata Request Headers — W3C](https://www.w3.org/TR/fetch-metadata/) — `Sec-Fetch-Site`, `Sec-Fetch-Mode`, `Sec-Fetch-Dest`, `Sec-Fetch-User`
 - [RFC 9110 — HTTP Semantics](https://www.rfc-editor.org/rfc/rfc9110.html) — `Range` requests, conditional requests, response status codes
-- [Compression Standard](https://compression.spec.whatwg.org/) — `CompressionStream`/`DecompressionStream`
 
 ### Official documentation and engineering posts
 
 - [Using the Fetch API — MDN](https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch)
 - [`ReadableStream` — MDN](https://developer.mozilla.org/en-US/docs/Web/API/ReadableStream)
-- [Using readable byte streams — MDN](https://developer.mozilla.org/en-US/docs/Web/API/Streams_API/Using_readable_byte_streams)
-- [`AbortSignal.timeout()` — MDN](https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal/timeout_static)
 - [`AbortSignal.any()` — MDN](https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal/any_static)
-- [Streaming requests with the fetch API — Chrome for Developers](https://developer.chrome.com/docs/capabilities/web-apis/fetch-streaming-requests)
 - [Streams — the definitive guide — web.dev](https://web.dev/articles/streams)
-- [We deserve a better streams API — Cloudflare](https://blog.cloudflare.com/a-better-web-streams-api/)
-- [Fetch streams are great, but not for measuring upload/download progress — Jake Archibald, 2025](https://jakearchibald.com/2025/fetch-streams-not-for-progress/)
 
 [^body-stream]: [Fetch Standard §body](https://fetch.spec.whatwg.org/#concept-body): a body is a tuple of (`stream`, `source`, `length`) where `stream` is a `ReadableStream`.
 [^backpressure]: [Streams Standard §1.1.4 Backpressure](https://streams.spec.whatwg.org/#pipe-chains) — pipe chains propagate backpressure from sink to source.

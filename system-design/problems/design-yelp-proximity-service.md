@@ -1351,7 +1351,7 @@ This design treats **search latency** and **result quality** as the primary opti
 | Bayesian average | A weighted average that incorporates a prior to handle small sample sizes.                                    |
 | Outbox pattern   | Atomically writing business state and a domain event to the same database, then publishing the event asynchronously. |
 
-### References
+### Further reading
 
 - [Elasticsearch geo queries reference](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-geo-distance-query) — `geo_distance`, `geo_bounding_box`, `geo_shape`.
 - [Elastic blog: Multi-dimensional points coming in Apache Lucene 6.0](https://www.elastic.co/blog/lucene-points-6-0) — BKD-tree introduction.
@@ -1368,5 +1368,4 @@ This design treats **search latency** and **result quality** as the primary opti
 - [Evan Miller: How Not To Sort By Average Rating](https://www.evanmiller.org/how-not-to-sort-by-average-rating.html) — Wilson lower-bound interval.
 
 [^yelp-10k]: Yelp Inc., [Annual report (Form 10-K) for 2025](https://www.sec.gov/Archives/edgar/data/1345016/000134501626000019/yelp-20251231.htm), SEC.
-
 [^gmaps-places]: Google, [Ask Maps and Immersive Navigation](https://blog.google/products-and-platforms/products/maps/ask-maps-immersive-navigation/), March 2026.
