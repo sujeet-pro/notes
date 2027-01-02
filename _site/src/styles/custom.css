@@ -635,3 +635,12 @@
 .topics-sublist a:hover {
   text-decoration: underline;
 }
+
+/* Brackets keep neighbouring citations readable: [3][7][8], not 378 */
+.sl-markdown-content a[data-footnote-ref]::before {
+  content: '[';
+}
+
+.sl-markdown-content a[data-footnote-ref]::after {
+  content: ']';
+}

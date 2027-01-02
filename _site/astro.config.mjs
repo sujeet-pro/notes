@@ -22,6 +22,14 @@ const draftUrls = getDraftUrls(repoRoot);
 const buildDate = new Date().toISOString();
 const noteImages = await buildNoteImages(repoRoot, path.join(siteDir, 'public'));
 
+// U+FE0E keeps the back arrow as text; without it some systems draw an emoji
+function footnoteBackContent(_, reference) {
+  const arrow = { type: 'text', value: '\u21A9\uFE0E' };
+  if (reference < 2) return [arrow];
+  const sup = { type: 'element', tagName: 'sup', properties: {}, children: [{ type: 'text', value: String(reference) }] };
+  return [arrow, sup];
+}
+
 export default defineConfig({
   site: 'https://notes.sujeet.pro',
   trailingSlash: 'always',
@@ -91,6 +99,12 @@ export default defineConfig({
         remarkMath,
       ],
       rehypePlugins: [rehypeKatex],
+      // A visible heading, so numbered citations do not run into the list above them
+      remarkRehype: {
+        footnoteLabel: 'Citations',
+        footnoteLabelProperties: {},
+        footnoteBackContent,
+      },
     }),
   },
 });
