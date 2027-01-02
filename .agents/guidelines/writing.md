@@ -23,7 +23,9 @@ tags: [system-design, caching]
 - Order sections so each builds on the one before.
 - No empty sections, placeholders or TODOs. If a section matters, write it; if not, remove it.
 - Use tables for comparisons, lists for parallel items, prose for reasoning.
-- End with references when the note relies on sources.
+- `$...$` is a formula. Write money as `\$15`, or two prices on a line are typeset as one formula.
+- Cite a claim with a footnote (`[^id]`). The site lists footnotes under "Citations".
+- Put sources that are not cited in the text under "Further reading" ("References" in a note without footnotes). Do not list a cited source twice.
 - One name for each concept throughout. Numbers and claims must agree across sections and diagrams.
 
 ## Depth and length
