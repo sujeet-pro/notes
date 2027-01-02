@@ -2,6 +2,7 @@
 title: "Transactions, isolation, and anomalies"
 description: "A practical engineering guide to database transactions: WAL, ARIES, and durability knobs; MVCC in PostgreSQL, MySQL InnoDB, SQL Server, and Oracle; ANSI SQL-92 vs Berenson (1995) and Adya (1999) anomaly taxonomies; optimistic vs pessimistic concurrency; SSI retry discipline (SQLSTATE 40001), deadlocks, and distributed boundaries."
 date: 2023-12-30
+lastVerified: 2027-01-02
 tags: [foundations, databases, transactions, isolation, concurrency, "distributed-systems"]
 ---
 # Transactions, isolation, and anomalies

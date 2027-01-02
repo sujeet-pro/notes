@@ -2,6 +2,7 @@
 title: "Critical Rendering Path: DOM Construction"
 description: "How the HTML parser's state machine builds the DOM tree, how it recovers from bad markup, and how scripts, stylesheets and the preload scanner decide how fast that happens."
 date: 2023-08-07
+lastVerified: 2027-01-02
 tags: [browser, rendering, performance, dom, css]
 ---
 # Critical Rendering Path: DOM Construction

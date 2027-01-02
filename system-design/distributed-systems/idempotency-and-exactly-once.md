@@ -2,6 +2,7 @@
 title: "Idempotency and exactly-once effects"
 description: "Why true exactly-once delivery fails under Two Generals and FLP, how RFC 9110 defines idempotent HTTP methods, and how to engineer single observable effects with Stripe-style idempotency keys, PostgreSQL atomic phases, transactional outbox/inbox tables, and bounded broker EOS guarantees."
 date: 2026-08-24
+lastVerified: 2027-01-02
 tags: [foundations, "distributed-systems", idempotency, reliability, messaging, payments]
 ---
 # Idempotency and exactly-once effects

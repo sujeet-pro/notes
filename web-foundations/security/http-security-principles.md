@@ -2,6 +2,7 @@
 title: HTTP Security Principles
 description: "Which HTTP response headers harden a web application, what each one actually stops, and how to roll out CSP, HSTS and framing protection without breaking the site."
 date: 2022-04-17
+lastVerified: 2027-01-02
 tags: ["web-foundations", security]
 ---
 # HTTP Security Principles

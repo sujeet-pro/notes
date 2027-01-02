@@ -2,6 +2,7 @@
 title: "Critical Rendering Path: Rasterization"
 description: "How Chromium turns recorded paint commands into GPU textures through tiling, the pending/active/recycle three-tree compositor, priority-binned rastering, out-of-process rasterization, and Skia's Ganesh-to-Graphite migration."
 date: 2026-06-07
+lastVerified: 2027-01-02
 tags: [browser, rendering, performance, dom, css]
 ---
 # Critical Rendering Path: Rasterization

@@ -2,6 +2,7 @@
 title: "Discord: From Billions to Trillions of Messages — A Three-Database Journey"
 description: "How Discord evolved message storage from MongoDB to Cassandra to ScyllaDB across trillions of messages — solving JVM GC pauses, hot partitions, and tombstone storms with Rust data services and request coalescing."
 date: 2026-06-30
+lastVerified: 2027-01-02
 tags: ["case-study", data, databases, "distributed-systems", migrations]
 ---
 # Discord: From Billions to Trillions of Messages — A Three-Database Journey

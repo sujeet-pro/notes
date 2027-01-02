@@ -2,6 +2,7 @@
 title: macOS Developer Environment Setup
 description: "A keyboard-driven macOS development environment: Ansible provisioning, a fast zsh and Starship setup, modern CLI replacements, and Git and SSH configuration that keeps work and personal identities apart."
 date: 2026-03-06
+lastVerified: 2027-01-02
 tags: ["developer-experience", setup]
 ---
 # macOS Developer Environment Setup

@@ -2,6 +2,7 @@
 title: Async Queue Pattern in JavaScript
 description: "From in-memory concurrency control with p-queue and fastq to distributed job processing with BullMQ and Redis, covering backpressure, retry strategies, and dead letter queues in Node.js."
 date: 2025-01-23
+lastVerified: 2027-01-02
 tags: [javascript, nodejs, patterns, architecture, "distributed-systems", reliability, programming]
 ---
 # Async Queue Pattern in JavaScript

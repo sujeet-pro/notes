@@ -2,6 +2,7 @@
 title: Design an Infinite Feed
 description: "Designing an infinite feed: keyset pagination, IntersectionObserver-driven loading, virtualization for bounded DOM, memory management, and the ARIA feed pattern — with concrete trade-offs and citations."
 date: 2026-08-16
+lastVerified: 2027-01-02
 tags: [frontend, "system-design", architecture]
 ---
 # Design an Infinite Feed

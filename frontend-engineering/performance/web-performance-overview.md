@@ -2,6 +2,7 @@
 title: "Web Performance Optimization: Overview and Playbook"
 description: "A playbook-style overview of web performance optimization across infrastructure, JavaScript, CSS, images, and fonts — with quick reference tables, Core Web Vitals thresholds, and links to each detailed article in the series."
 date: 2022-04-25
+lastVerified: 2027-01-02
 tags: [performance, "web-vitals", optimization]
 ---
 # Web Performance Optimization: Overview and Playbook

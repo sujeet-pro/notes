@@ -2,6 +2,7 @@
 title: Distributed Logging System
 description: "Designing a centralized logging pipeline from collection agents to tiered storage — covering data models, indexing trade-offs (Elasticsearch vs Loki vs ClickHouse), stream processing, and scaling lessons from Netflix's 5 PB/day deployment."
 date: 2026-07-07
+lastVerified: 2027-01-02
 tags: ["system-design", "distributed-systems", observability, logging]
 ---
 # Distributed Logging System

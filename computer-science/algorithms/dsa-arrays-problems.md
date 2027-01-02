@@ -2,6 +2,7 @@
 title: "DSA: Array Problems"
 description: "Solutions and complexity analysis for classic array interview problems: Two Sum, Best Time to Buy and Sell Stock, Contains Duplicate, Product of Array Except Self, Maximum Subarray, Three Sum, and Container With Most Water."
 date: 2022-06-12
+lastVerified: 2027-01-02
 tags: ["computer-science", "algorithms"]
 ---
 

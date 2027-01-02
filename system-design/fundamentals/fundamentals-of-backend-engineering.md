@@ -2,6 +2,7 @@
 title: Backend Communication Fundamentals
 description: "What happens to a request inside a server: framing and protocol properties, connection reuse and pooling, blocking, readiness and completion I/O, durability shortcuts, and how results get back to clients through polling, server-sent events, WebSockets or a broker."
 date: 2023-08-28
+lastVerified: 2027-01-02
 tags: ["system-design", fundamentals]
 ---
 # Backend Communication Fundamentals

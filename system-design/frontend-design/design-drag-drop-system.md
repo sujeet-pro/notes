@@ -2,6 +2,7 @@
 title: Design a Drag and Drop System
 description: "Browser APIs, architectural patterns, and accessibility requirements behind production drag-and-drop systems. Covers HTML5 DnD quirks, Pointer Events unification, keyboard alternatives, and how libraries like dnd-kit and react-dnd differ."
 date: 2026-07-16
+lastVerified: 2027-01-02
 tags: [frontend, "system-design", architecture]
 ---
 # Design a Drag and Drop System

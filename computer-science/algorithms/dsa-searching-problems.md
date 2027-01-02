@@ -2,6 +2,7 @@
 title: "DSA: Searching Problems"
 description: "Binary search and the problems built on it: exact match, boundaries, rotated arrays and binary search on the answer, with TypeScript solutions."
 date: 2022-06-21
+lastVerified: 2027-01-02
 tags: ["computer-science", algorithms]
 ---
 # DSA: Searching Problems

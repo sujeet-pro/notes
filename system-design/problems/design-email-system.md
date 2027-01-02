@@ -2,6 +2,7 @@
 title: Design an Email System
 description: "Designing a Gmail-scale email service: SMTP pipelines, SPF, DKIM and DMARC, spam filtering, delivery queues and retries, conversation threading and full-text search over billions of daily messages."
 date: 2026-08-10
+lastVerified: 2027-01-02
 tags: ["system-design", "interview-prep", architecture, "distributed-systems"]
 ---
 # Design an Email System

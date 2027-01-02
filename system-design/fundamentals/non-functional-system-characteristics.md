@@ -2,6 +2,7 @@
 title: "Non-Functional System Characteristics"
 description: "Availability, reliability, scalability, maintainability, fault tolerance, latency and throughput: what each one means, how to compute it and where the usual intuitions fail."
 date: 2022-06-13
+lastVerified: 2027-01-02
 tags: ["system-design", "fundamentals"]
 ---
 

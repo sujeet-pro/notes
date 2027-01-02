@@ -2,6 +2,7 @@
 title: "Browser Event Loop: Tasks, Microtasks, Rendering, and Idle Time"
 description: "How the HTML event loop picks tasks, drains microtasks, renders and finds idle time, and how Chromium's Blink scheduler prioritises work on top of it."
 date: 2022-03-13
+lastVerified: 2027-01-02
 tags: [javascript, runtime, v8, "event-loop", browser, rendering, performance, "web-apis"]
 ---
 # Browser Event Loop: Tasks, Microtasks, Rendering, and Idle Time

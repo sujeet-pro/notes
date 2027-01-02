@@ -2,6 +2,7 @@
 title: "Critical Rendering Path: Compositing"
 description: "How Chromium's compositor thread turns rasterized layers into compositor frames, using layer trees, property trees and its own input handling, so scrolling and compositor animations keep running while JavaScript blocks."
 date: 2026-06-09
+lastVerified: 2027-01-02
 tags: [browser, rendering, performance, dom, css]
 ---
 # Critical Rendering Path: Compositing

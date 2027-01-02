@@ -2,6 +2,7 @@
 title: CSP Violation Reporting Pipeline at Scale
 description: "How browsers emit CSP violation reports, what each transport (report-uri, report-to, Reporting-Endpoints, SecurityPolicyViolationEvent) actually does, and a fire-and-forget WebFlux + Kafka + Valkey + Snowflake reference design sized for an assumed 50k baseline and 500k+ burst RPS."
 date: 2026-02-10
+lastVerified: 2027-01-02
 tags: ["web-security", "system-design", architecture, "data-engineering", csp, kafka, observability]
 ---
 # CSP Violation Reporting Pipeline at Scale

@@ -2,6 +2,7 @@
 title: Distributed Cache Design
 description: "A deep guide to distributed caching — topologies, consistent hashing, invalidation, hot-key mitigation, and the operational patterns Meta, Uber, Twitter, and Discord publish about their production caches."
 date: 2023-11-20
+lastVerified: 2027-01-02
 tags: ["system-design", "distributed-systems", caching, performance, redis, memcached]
 ---
 # Distributed Cache Design

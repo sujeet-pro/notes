@@ -2,6 +2,7 @@
 title: "Statsig Experimentation Platform: SDK Architecture and Rollouts"
 description: "How Statsig's SDKs evaluate feature flags and experiments — deterministic SHA-256 bucketing, the server vs. client evaluation split, bootstrap initialization, data adapters, and the cloud-vs-warehouse-native deployment trade-off."
 date: 2026-05-17
+lastVerified: 2027-01-02
 tags: [experimentation, "feature-flags", testing, "platform-engineering"]
 ---
 

@@ -2,6 +2,7 @@
 title: "Critical Rendering Path: Paint Stage"
 description: "How the Paint stage records drawing instructions into display lists rather than producing pixels, covering display items, paint chunks, the stacking context algorithm, and the CompositeAfterPaint architecture shift in Chromium M94."
 date: 2026-05-31
+lastVerified: 2027-01-02
 tags: [browser, rendering, performance, dom, css]
 ---
 # Critical Rendering Path: Paint Stage

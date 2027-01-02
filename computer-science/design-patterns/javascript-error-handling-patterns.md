@@ -2,6 +2,7 @@
 title: JavaScript Error Handling Patterns
 description: "How errors move through JavaScript: Error subclasses, async propagation, top-level handlers in browsers and Node.js, React Error Boundaries, workers, and the choice between exceptions and Result types."
 date: 2023-03-07
+lastVerified: 2027-01-02
 tags: [javascript, typescript, patterns, "functional-programming", programming]
 ---
 # JavaScript Error Handling Patterns

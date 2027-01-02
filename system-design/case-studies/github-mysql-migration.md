@@ -2,6 +2,7 @@
 title: "GitHub: Scaling MySQL from One Database to 1,200+ Hosts"
 description: "How GitHub scaled MySQL from a single database to 1,200+ hosts and 5.5M QPS through vertical partitioning, custom tooling (gh-ost, orchestrator, freno), Vitess adoption, and a rolling MySQL 8.0 upgrade — without a big rewrite."
 date: 2026-07-21
+lastVerified: 2027-01-02
 tags: ["case-study", data, migrations]
 ---
 

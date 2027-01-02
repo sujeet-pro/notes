@@ -2,6 +2,7 @@
 title: "Authentication Foundations: Sessions, Tokens, and Trust"
 description: "Sessions vs. JWTs, password hashing with Argon2id, refresh-token rotation, WebAuthn passkeys, and RBAC vs. ABAC — the core authentication and authorization trade-offs a senior engineer needs to design a real system."
 date: 2023-08-28
+lastVerified: 2027-01-02
 tags: [security, "web-security", authentication]
 ---
 # Authentication Foundations: Sessions, Tokens, and Trust

@@ -2,6 +2,7 @@
 title: "React Performance Patterns: Rendering, Memoization, and Scheduling"
 description: "Practical patterns for keeping React apps fast — understanding the render pipeline, applying memo / useMemo / useCallback correctly, leveraging concurrent features like useTransition, virtualizing large lists with react-window v2, and profiling with React DevTools."
 date: 2022-04-06
+lastVerified: 2027-01-02
 tags: [react, performance, optimization, frontend, components]
 ---
 # React Performance Patterns: Rendering, Memoization, and Scheduling

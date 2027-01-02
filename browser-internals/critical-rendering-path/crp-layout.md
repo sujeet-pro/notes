@@ -2,6 +2,7 @@
 title: "Critical Rendering Path: Layout Stage"
 description: "How Chromium's LayoutNG turns styled elements into pixel-accurate boxes — Fragment Tree output, constraint propagation, formatting contexts, the box model, and the `contain` / `content-visibility` levers that bound layout cost."
 date: 2023-08-11
+lastVerified: 2027-01-02
 tags: [browser, rendering, performance, dom, css]
 ---
 # Critical Rendering Path: Layout Stage

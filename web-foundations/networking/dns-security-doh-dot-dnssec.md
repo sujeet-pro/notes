@@ -2,6 +2,7 @@
 title: "DNS Security and Privacy: DNSSEC, DoH, and DoT"
 description: "Two orthogonal layers of DNS security explained — DNSSEC for cryptographic authenticity (chain of trust, keys, NSEC vs NSEC3) and DoH/DoT/DoQ plus ECH for confidentiality, with deployment trade-offs, current adoption numbers, and enterprise patterns."
 date: 2026-03-30
+lastVerified: 2027-01-02
 tags: [networking, http, dns, tls, security]
 ---
 # DNS Security and Privacy: DNSSEC, DoH, and DoT

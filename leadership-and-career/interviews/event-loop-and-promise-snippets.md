@@ -2,6 +2,7 @@
 title: "Event Loop and Promise Interview Snippets"
 description: "Interview snippets on the JavaScript event loop: click listeners and microtasks, and five kinds of infinite loop, with answers."
 date: 2022-04-30
+lastVerified: 2027-01-02
 tags: ["leadership-and-career", "interviews"]
 ---
 

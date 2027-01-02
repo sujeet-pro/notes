@@ -2,6 +2,7 @@
 title: CSS and Typography Performance Optimization
 description: "A deep dive into CSS delivery optimization, critical CSS extraction, containment properties, and font loading strategies — covering WOFF2, subsetting, variable fonts, and metric overrides to eliminate layout shifts and improve Core Web Vitals."
 date: 2026-02-04
+lastVerified: 2027-01-02
 tags: [performance, "web-vitals", optimization, css, fonts]
 ---
 # CSS and Typography Performance Optimization

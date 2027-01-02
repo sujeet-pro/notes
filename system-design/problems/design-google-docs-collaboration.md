@@ -2,6 +2,7 @@
 title: Design Collaborative Document Editing (Google Docs)
 description: "Real-time collaborative document editing covering Operational Transformation vs. CRDTs, WebSocket-based synchronization, presence broadcasting, event-sourced revision history, and offline editing with reconciliation for up to 100 simultaneous editors per document."
 date: 2026-02-16
+lastVerified: 2027-01-02
 tags: ["system-design", "interview-prep", "distributed-systems", architecture]
 ---
 # Design Collaborative Document Editing (Google Docs)

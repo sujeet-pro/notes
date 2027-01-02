@@ -2,6 +2,7 @@
 title: JavaScript Performance Optimization for the Web
 description: "Covers the browser's script loading pipeline, long-task management with scheduler.yield(), code splitting and tree shaking, and Web Workers — all focused on keeping the main thread responsive and improving INP."
 date: 2026-04-15
+lastVerified: 2027-01-02
 tags: [performance, "web-vitals", optimization, javascript, frontend, react]
 ---
 # JavaScript Performance Optimization for the Web

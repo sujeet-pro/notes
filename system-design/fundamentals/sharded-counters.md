@@ -2,6 +2,7 @@
 title: Sharded Counters
 description: "Scaling counters past single-key write bottlenecks using sharding (random, hash-based, time-based), aggregation strategies for O(1) reads, probabilistic structures (HyperLogLog, Count-Min Sketch), and CRDT counters (G-Counter, PN-Counter) for active-active replication."
 date: 2026-09-04
+lastVerified: 2027-01-02
 tags: ["system-design", "distributed-systems", patterns, "data-structures"]
 ---
 # Sharded Counters

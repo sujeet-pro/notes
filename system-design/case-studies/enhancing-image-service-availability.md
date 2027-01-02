@@ -2,6 +2,7 @@
 title: "Enhancing E-commerce Image Service Availability"
 description: "Keeping a pre-generated set of image variants in S3 and using it as a CloudFront failover origin, so that an image service outage degrades image quality instead of breaking the site."
 date: 2024-01-20
+lastVerified: 2027-01-02
 tags: ["system-design", "case-studies"]
 ---
 # Enhancing E-commerce Image Service Availability

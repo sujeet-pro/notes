@@ -2,6 +2,7 @@
 title: Singleton Pattern
 description: "Why the classic singleton is an anti-pattern in JavaScript: a module already gives you one instance. Covers freezing, lazy creation, where 'one instance' stops being true, and testing."
 date: 2023-12-12
+lastVerified: 2027-01-02
 tags: ["computer-science", "design-patterns"]
 ---
 

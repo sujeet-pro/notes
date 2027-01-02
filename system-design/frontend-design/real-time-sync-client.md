@@ -2,6 +2,7 @@
 title: "Real-Time Sync Client"
 description: "Client-side architecture for real-time sync covering WebSocket, SSE, and long polling transports, connection resilience with exponential backoff, conflict resolution via OT and CRDTs, and state reconciliation patterns drawn from Figma, Notion, and Linear."
 date: 2026-09-10
+lastVerified: 2027-01-02
 tags: [frontend, "system-design", architecture]
 ---
 # Real-Time Sync Client

@@ -2,6 +2,7 @@
 title: "K-Crystal Balls Problem: Drops, Floors, and the Optimal DP"
 description: "How to find a breaking-floor threshold with k consumable test resources. Full derivation of the optimal egg-drop strategy: the k=2 closed form T = ⌈(√(8N+1)−1)/2⌉, the floors-covered DP recurrence f(k, m) = f(k-1, m-1) + f(k, m-1) + 1, its binomial closed form, and the O(k log N) algorithm."
 date: 2026-01-25
+lastVerified: 2027-01-02
 tags: [algorithms, "data-structures", "computer-science"]
 ---
 # K-Crystal Balls Problem: Drops, Floors, and the Optimal DP

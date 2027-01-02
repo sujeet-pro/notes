@@ -2,6 +2,7 @@
 title: Bloom Filters as a Building Block
 description: "A Bloom filter as a system design building block: what a 'definitely absent' answer buys you, how to size one, where it can live, what deletes cost, and how it goes wrong in production."
 date: 2026-11-23
+lastVerified: 2027-01-02
 tags: ["bloom-filter"]
 ---
 # Bloom Filters as a Building Block

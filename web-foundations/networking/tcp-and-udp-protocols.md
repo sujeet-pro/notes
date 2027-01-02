@@ -2,6 +2,7 @@
 title: TCP and UDP Protocols
 description: "How TCP and UDP differ, how TCP connects, recovers from loss and controls its sending rate, where QUIC fits, and which well-known protocols use which ports."
 date: 2022-05-06
+lastVerified: 2027-01-02
 tags: ["web-foundations", networking]
 ---
 # TCP and UDP Protocols

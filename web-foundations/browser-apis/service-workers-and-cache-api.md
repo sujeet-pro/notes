@@ -2,6 +2,7 @@
 title: Service Workers and Cache API
 description: "Offline-first web architecture using the Service Worker lifecycle, Cache API storage strategies, and fetch interception patterns — from precaching and stale-while-revalidate to safe version updates and background sync."
 date: 2026-04-26
+lastVerified: 2027-01-02
 tags: ["service-worker", pwa, caching, offline, "web-apis", browser, javascript]
 ---
 # Service Workers and Cache API

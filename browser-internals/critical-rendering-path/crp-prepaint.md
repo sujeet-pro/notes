@@ -2,6 +2,7 @@
 title: "Critical Rendering Path: Prepaint"
 description: "How Chromium's Prepaint stage walks the LayoutObject tree to build the four property trees (transform, clip, effect, scroll) and compute paint invalidations — the foundation that makes compositor-driven scrolling and animations O(affected nodes) instead of O(layers)."
 date: 2026-05-29
+lastVerified: 2027-01-02
 tags: [browser, rendering, performance, dom, css]
 ---
 # Critical Rendering Path: Prepaint

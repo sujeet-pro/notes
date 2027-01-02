@@ -2,6 +2,7 @@
 title: "Netflix: From Monolith to Microservices — A 7-Year Architecture Evolution"
 description: "Trace Netflix's 7-year migration from a monolithic Oracle backend to hundreds of microservices on AWS — the phased approach, the OSS tools born from production pain (Eureka, Hystrix, Zuul, Simian Army), and the cultural shifts that made it possible."
 date: 2026-10-29
+lastVerified: 2027-01-02
 tags: ["case-study", architecture, "system-design", "distributed-systems", "cloud-native", resilience]
 ---
 

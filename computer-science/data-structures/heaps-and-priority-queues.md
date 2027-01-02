@@ -2,6 +2,7 @@
 title: "Heaps and Priority Queues: Internals, Trade-offs, and When Theory Breaks Down"
 description: "Binary heap internals, array representation, core operations, and the gap between textbook complexity and real-world cache performance — plus when d-ary heaps, pairing heaps, or Fibonacci heaps actually win."
 date: 2026-03-04
+lastVerified: 2027-01-02
 tags: [algorithms, "data-structures", "computer-science"]
 ---
 # Heaps and Priority Queues: Internals, Trade-offs, and When Theory Breaks Down

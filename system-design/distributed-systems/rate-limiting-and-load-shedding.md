@@ -2,6 +2,7 @@
 title: Rate limiting and load shedding
 description: "A guide to the five rate limiting algorithms (token bucket, leaky bucket, fixed window, sliding window log, sliding window counter), distributed counter coordination, load shedding with priority tiers and adaptive concurrency, RFC 6585 and IETF RateLimit headers, multi-layer placement, and failure modes."
 date: 2026-03-22
+lastVerified: 2027-01-02
 tags: [foundations, "distributed-systems", reliability, "rate-limiting", "load-shedding", http]
 ---
 # Rate limiting and load shedding

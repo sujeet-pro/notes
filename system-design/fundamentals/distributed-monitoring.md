@@ -2,6 +2,7 @@
 title: Distributed Monitoring Systems
 description: "Building observability infrastructure that scales — metric types and the cardinality problem, push vs. pull collection, time-series storage engines, trace sampling strategies, and SLO-based alerting with real-world numbers."
 date: 2026-07-19
+lastVerified: 2027-01-02
 tags: ["system-design", "distributed-systems", observability, monitoring, tracing]
 ---
 # Distributed Monitoring Systems

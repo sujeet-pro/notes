@@ -2,6 +2,7 @@
 title: "Food for Thought, Quotes, and Ideas"
 description: "Lines and ideas worth keeping on focus, networking, execution, perfectionism, and the energy cost of programming languages."
 date: 2023-01-09
+lastVerified: 2027-01-02
 tags: ["leadership-and-career", "engineering-management"]
 ---
 

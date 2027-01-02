@@ -2,6 +2,7 @@
 title: Design Google Search
 description: "Web-scale search engine design — crawling hundreds of billions of pages with priority + politeness, building inverted indexes incrementally on Bigtable via Caffeine/Percolator, ranking with PageRank + BERT + RankBrain, and serving sub-second queries through document-partitioned shards"
 date: 2026-09-15
+lastVerified: 2027-01-02
 tags: ["system-design", "interview-prep", "distributed-systems", "information-retrieval", architecture]
 ---
 # Design Google Search

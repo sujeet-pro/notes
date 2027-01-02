@@ -2,6 +2,7 @@
 title: "Frontend Architecture at Scale: Boundaries, Ownership, and Platform Governance"
 description: "How senior teams structure large UI systems: explicit domain boundaries, contract-first integration, release models, monorepo versus polyrepo tradeoffs, and the governance patterns that keep autonomy from turning into chaos."
 date: 2026-05-03
+lastVerified: 2027-01-02
 tags: [frontend, architecture, "platform-engineering", "engineering-leadership"]
 ---
 # Frontend Architecture at Scale: Boundaries, Ownership, and Platform Governance

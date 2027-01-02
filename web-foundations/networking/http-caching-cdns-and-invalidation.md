@@ -2,6 +2,7 @@
 title: "HTTP caching, CDNs, and cache invalidation"
 description: "HTTP caching semantics, cache keys and privacy, CDN invalidation and vendor limits, origin shielding, stampede and poisoning defences, and a phased rollout plan."
 date: 2023-12-04
+lastVerified: 2027-01-02
 tags: [foundations, caching, cdn, http, networking, infrastructure]
 ---
 # HTTP caching, CDNs, and cache invalidation

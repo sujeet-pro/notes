@@ -2,6 +2,7 @@
 title: "Slack: Scaling a Real-Time Messaging Platform from Monolith to Distributed Architecture"
 description: "How Slack scaled from a PHP monolith to a distributed architecture — migrating to Vitess for flexible sharding, building Flannel for edge caching, and adopting cellular infrastructure to protect a 99.99% availability SLA — all without a big-bang rewrite."
 date: 2026-08-01
+lastVerified: 2027-01-02
 tags: ["case-study", architecture, "system-design"]
 ---
 # Slack: Scaling a Real-Time Messaging Platform from Monolith to Distributed Architecture

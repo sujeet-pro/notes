@@ -2,6 +2,7 @@
 title: "Figma: Building Multiplayer Infrastructure for Real-Time Design Collaboration"
 description: "How Figma built real-time multiplayer editing for 200 concurrent users by rejecting both OT and pure CRDTs in favor of server-authoritative last-writer-wins at the property level, backed by Rust and DynamoDB."
 date: 2026-10-22
+lastVerified: 2027-01-02
 tags: ["case-study", "system-design", "distributed-systems", reliability]
 ---
 

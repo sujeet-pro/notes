@@ -2,6 +2,7 @@
 title: "SLOs, SLIs, and Error Budgets"
 description: "The SLO reliability framework from Google's SRE practice — defining user-centric SLIs, setting meaningful targets, calculating error budgets, implementing multi-window multi-burn-rate alerting, and using budget policies to balance feature velocity with reliability investment."
 date: 2026-03-19
+lastVerified: 2027-01-02
 tags: ["platform-engineering", devops, infrastructure, reliability, "reliability-engineering"]
 ---
 # SLOs, SLIs, and Error Budgets

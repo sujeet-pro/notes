@@ -2,6 +2,7 @@
 title: "Critical Rendering Path: Layerize"
 description: "How PaintArtifactCompositor groups paint chunks into compositor layers, balancing GPU memory against rasterization cost through merge heuristics, overlap testing, and direct compositing reasons like will-change and animations."
 date: 2026-06-04
+lastVerified: 2027-01-02
 tags: [browser, rendering, performance, dom, css]
 ---
 # Critical Rendering Path: Layerize

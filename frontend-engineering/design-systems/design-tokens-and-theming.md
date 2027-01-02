@@ -2,6 +2,7 @@
 title: Design Tokens and Theming Architecture
 description: "The three-tier token model, the DTCG format, naming, theming for dark mode, density and brands, the Style Dictionary build pipeline, and how to version and govern tokens."
 date: 2026-05-06
+lastVerified: 2027-01-02
 tags: ["design-systems", frontend, css, components, "build-systems"]
 ---
 # Design Tokens and Theming Architecture

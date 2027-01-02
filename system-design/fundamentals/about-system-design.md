@@ -2,6 +2,7 @@
 title: About System Design
 description: "Six terms that recur in system design (robustness, scalability, availability, performance, extensibility and resiliency): what each means, how to measure it and how they differ."
 date: 2023-11-29
+lastVerified: 2027-01-02
 tags: ["system-design", fundamentals]
 ---
 

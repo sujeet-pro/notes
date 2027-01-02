@@ -2,6 +2,7 @@
 title: "Deployment Strategies: Blue-Green, Canary, and Rolling"
 description: "Architectural trade-offs between blue-green, canary, and rolling deployments, covering traffic shifting mechanics, database migration coordination, automated rollback criteria, and operational failure modes encountered during incident response."
 date: 2026-04-18
+lastVerified: 2027-01-02
 tags: ["platform-engineering", devops, infrastructure, cicd, "reliability-engineering", migrations]
 ---
 # Deployment Strategies: Blue-Green, Canary, and Rolling

@@ -2,6 +2,7 @@
 title: "Choosing storage: SQL, document, key-value, wide-column"
 description: "A workload-first guide to choosing relational SQL, document, key-value or wide-column storage: B-tree vs LSM-tree mechanics, engine limits and guarantees, a worked storefront mapping, production case studies, migration triggers and day-2 operations."
 date: 2023-12-22
+lastVerified: 2027-01-02
 tags: [foundations, databases, storage, "distributed-systems"]
 ---
 # Choosing storage: SQL, document, key-value, wide-column

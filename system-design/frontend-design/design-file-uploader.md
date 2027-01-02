@@ -2,6 +2,7 @@
 title: Design a File Uploader
 description: "How to design a production-grade web file uploader: chunked uploads, the tus resumable protocol, presigned direct-to-storage flows, browser memory limits, XHR vs fetch progress, magic-byte validation, and the architectures behind Dropbox, Google Drive, S3 multipart, and Slack."
 date: 2026-07-26
+lastVerified: 2027-01-02
 tags: [frontend, "system-design", architecture, "web-apis", "file-upload"]
 ---
 # Design a File Uploader

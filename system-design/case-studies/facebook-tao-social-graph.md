@@ -2,6 +2,7 @@
 title: "Facebook TAO: The Social Graph's Distributed Cache"
 description: "A deep dive into TAO, Facebook's graph-aware caching layer that replaced lookaside memcache with a two-tier write-through architecture. The 2013 paper described 1B reads/sec at 96.4% hit rate; by 2021 it served 10B+ reads/sec on petabytes of data."
 date: 2026-10-19
+lastVerified: 2027-01-02
 tags: ["case-study", architecture, "system-design", "distributed-systems", databases]
 ---
 # Facebook TAO: The Social Graph's Distributed Cache

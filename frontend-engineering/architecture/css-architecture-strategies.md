@@ -2,6 +2,7 @@
 title: "CSS Architecture Strategies: BEM, Utility-First, and CSS-in-JS"
 description: "Comparing BEM, utility-first (Tailwind v4), CSS-in-JS, and CSS Modules as scaling strategies — analyzing their trade-offs around specificity, dead code, coupling, and how modern CSS features like @layer, @scope, and :has() are shifting the landscape."
 date: 2026-03-07
+lastVerified: 2027-01-02
 tags: [css, frontend, architecture, patterns, "design-systems"]
 ---
 # CSS Architecture Strategies: BEM, Utility-First, and CSS-in-JS

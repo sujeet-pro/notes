@@ -2,6 +2,7 @@
 title: "Web Video Playback Architecture: HLS, DASH, and Low Latency"
 description: "The complete video delivery pipeline from codecs (H.264, HEVC, AV1) and containers to adaptive streaming with HLS and DASH, DRM fragmentation, and ultra-low latency techniques — including protocol internals, design trade-offs, and production failure modes."
 date: 2025-02-20
+lastVerified: 2027-01-02
 tags: [media, architecture, networking, "web-platform", "platform-engineering"]
 ---
 # Web Video Playback Architecture: HLS, DASH, and Low Latency

@@ -2,6 +2,7 @@
 title: "Design Search Autocomplete: Prefix Matching at Scale"
 description: "Building a search autocomplete that returns ranked suggestions inside the typing cadence — trie-based prefix matching with pre-computed top-K, dual-path indexing for trending queries, layered caching, and the ARIA combobox contract on the client."
 date: 2026-04-24
+lastVerified: 2027-01-02
 tags: ["system-design", "interview-prep", architecture, "data-structures", algorithms, performance, caching, frontend, accessibility]
 ---
 # Design Search Autocomplete: Prefix Matching at Scale

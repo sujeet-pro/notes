@@ -2,6 +2,7 @@
 title: "The network path: DNS, TLS 1.3, HTTP/2, HTTP/3"
 description: "The web request path end to end: DNS resolution and caching, TCP and TLS 1.3 with 0-RTT, HTTP/2 and HTTP/3 over QUIC, with failure modes, rollout and monitoring."
 date: 2023-09-01
+lastVerified: 2027-01-02
 tags: [foundations, networking, dns, tls, http, quic]
 ---
 # The network path: DNS, TLS 1.3, HTTP/2, HTTP/3

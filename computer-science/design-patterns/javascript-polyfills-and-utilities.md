@@ -2,6 +2,7 @@
 title: JavaScript Polyfills and Utilities
 description: "Spec-faithful polyfills for the core array iteration methods and Promise combinators, plus debounce and throttle, with the edge cases that naive versions get wrong."
 date: 2022-03-21
+lastVerified: 2027-01-02
 tags: ["computer-science", "design-patterns"]
 ---
 

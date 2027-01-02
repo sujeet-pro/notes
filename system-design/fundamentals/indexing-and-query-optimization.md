@@ -2,6 +2,7 @@
 title: Indexing and query optimization
 description: "A practical guide to database indexing and query optimization: B+tree and heap vs clustered layouts, composite leftmost-prefix and ESR ordering, covering INCLUDE indexes and the visibility map, specialized PostgreSQL index types, EXPLAIN (ANALYZE, BUFFERS), join algorithms, write amplification, and safe online index rollout."
 date: 2026-08-07
+lastVerified: 2027-01-02
 tags: [foundations, databases, storage, "performance-engineering"]
 ---
 # Indexing and query optimization

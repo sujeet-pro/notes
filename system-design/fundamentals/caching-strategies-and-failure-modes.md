@@ -2,6 +2,7 @@
 title: Caching strategies and their failure modes
 description: "Application and distributed caching: L1/L2 topologies, read and write policies, Valkey/Redis eviction and memory behaviour, the HTTP/CDN boundary, and eight production failure modes with their mitigations (singleflight, leases, TTL jitter, XFetch, Bloom filters)."
 date: 2022-06-13
+lastVerified: 2027-01-02
 tags: [foundations, caching, "distributed-systems", performance, databases]
 ---
 # Caching strategies and their failure modes

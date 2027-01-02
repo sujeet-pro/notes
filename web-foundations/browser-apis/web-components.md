@@ -2,6 +2,7 @@
 title: "Web Components: Custom Elements, Shadow DOM, and practical boundaries"
 description: "Custom Elements, Shadow DOM, templates and slots, lifecycle, styling and accessibility at the encapsulation boundary, form association and framework interop, with criteria for when native components earn their complexity."
 date: 2026-03-20
+lastVerified: 2027-01-02
 tags: ["web-platform", "custom-elements", "shadow-dom", accessibility]
 ---
 # Web Components: Custom Elements, Shadow DOM, and practical boundaries

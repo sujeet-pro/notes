@@ -2,6 +2,7 @@
 title: "Time, ordering, and clocks"
 description: "Physical clock drift, NTP step vs slew, leap seconds and smearing, Linux monotonic vs realtime clocks, happens-before, Lamport timestamps, vector clocks, Hybrid Logical Clocks (HLC), Spanner TrueTime commit-wait, fencing tokens, UUIDv7 (RFC 9562) vs Snowflake IDs."
 date: 2026-09-16
+lastVerified: 2027-01-02
 tags: [foundations, "distributed-systems", clocks, ordering, databases, reliability]
 ---
 # Time, ordering, and clocks

@@ -2,6 +2,7 @@
 title: Build Pipelines and CI/CD Architecture
 description: "How to design commit-to-production pipelines: stage ordering, caching and reproducibility, test and security gates, deployment models, observability, and the failure modes that matter in real systems."
 date: 2026-02-08
+lastVerified: 2027-01-02
 tags: ["platform-engineering", cicd, "build-systems", "reliability-engineering"]
 ---
 # Build Pipelines and CI/CD Architecture

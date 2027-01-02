@@ -2,6 +2,7 @@
 title: "Design Real-Time Chat and Messaging"
 description: "A WhatsApp/Discord-scale chat design — WebSocket connection management, per-conversation ordering, hybrid fan-out, presence, multi-device sync, and the failure modes you actually have to plan for."
 date: 2026-10-01
+lastVerified: 2027-01-02
 tags: ["system-design", "interview-prep", "real-time", "messaging"]
 ---
 # Design Real-Time Chat and Messaging

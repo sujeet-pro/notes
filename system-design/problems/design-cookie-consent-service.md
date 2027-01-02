@@ -2,6 +2,7 @@
 title: Design a Cookie Consent Service
 description: "Multi-tenant consent management platform handling GDPR, CCPA, and LGPD obligations at scale. Covers edge-cached consent delivery, identity migration on login, immutable audit logs, sub-50ms consent checks, and the regulatory limits that shape every architectural choice."
 date: 2026-10-13
+lastVerified: 2027-01-02
 tags: ["system-design", "interview-prep", privacy, security]
 ---
 # Design a Cookie Consent Service

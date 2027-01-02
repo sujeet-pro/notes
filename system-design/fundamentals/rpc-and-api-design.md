@@ -2,6 +2,7 @@
 title: RPC and API Design
 description: "REST, gRPC, and GraphQL compared at the wire — design constraints, streaming, and load-balancing behavior — plus production-grade guidance on versioning, pagination, rate limiting, and machine-readable contracts."
 date: 2026-08-29
+lastVerified: 2027-01-02
 tags: [infrastructure, "system-design", "distributed-systems", http, "api-design"]
 ---
 # RPC and API Design

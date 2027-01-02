@@ -2,6 +2,7 @@
 title: Software Quality Attributes
 description: "How non-functional requirements become quality attributes, testable scenarios and architecture decisions, with the ISO/IEC 25010 vocabulary and the usual trade-offs."
 date: 2022-06-05
+lastVerified: 2027-01-02
 tags: ["system-design", fundamentals]
 ---
 # Software Quality Attributes

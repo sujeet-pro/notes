@@ -2,6 +2,7 @@
 title: "Browser Storage APIs: localStorage, IndexedDB, and Beyond"
 description: "Browser-side persistence from localStorage through IndexedDB, OPFS, and the Cache API — comparing quota models, transaction semantics, threading guarantees, and eviction behavior under the unified WHATWG Storage Standard."
 date: 2026-05-14
+lastVerified: 2027-01-02
 tags: [browser, "web-apis", javascript, storage, performance]
 ---
 # Browser Storage APIs: localStorage, IndexedDB, and Beyond

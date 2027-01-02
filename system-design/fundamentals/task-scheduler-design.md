@@ -2,6 +2,7 @@
 title: Task Scheduler Design
 description: "Designing distributed task schedulers — coordination via database row locks vs. consensus, cron / interval / delay / event-triggered models, at-least-once + idempotency for effectively-once execution, heartbeat-based recovery, and how Airflow, Temporal, Celery, and Google's distributed cron make those trade-offs."
 date: 2026-09-13
+lastVerified: 2027-01-02
 tags: ["system-design", "distributed-systems", "reliability-engineering", "task-scheduler"]
 ---
 # Task Scheduler Design

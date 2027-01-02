@@ -2,6 +2,7 @@
 title: "YouTube: Scaling MySQL to Serve Billions with Vitess"
 description: "How YouTube built Vitess, a proxy layer that pools connections, polices queries and hides sharding, grew its largest keyspace to 256 MySQL shards, and later moved to Spanner anyway."
 date: 2026-11-15
+lastVerified: 2027-01-02
 tags: ["case-study", databases, "distributed-systems", data, migrations, architecture]
 ---
 # YouTube: Scaling MySQL to Serve Billions with Vitess

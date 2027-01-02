@@ -2,6 +2,7 @@
 title: "Critical Rendering Path: Draw"
 description: "The last rendering stage: how Chromium's Viz process merges compositor frames from many processes, turns draw quads into GPU commands through Skia, and hands the result to the operating system for display."
 date: 2026-06-10
+lastVerified: 2027-01-02
 tags: [browser, rendering, performance, dom, css]
 ---
 # Critical Rendering Path: Draw

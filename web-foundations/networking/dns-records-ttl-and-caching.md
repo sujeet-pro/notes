@@ -2,6 +2,7 @@
 title: "DNS Records, TTL Strategy, and Cache Behavior"
 description: "The DNS record types you actually use and their constraints, how to choose TTLs for migrations and failover, and why \"DNS propagation\" is really cache expiry across resolver layers."
 date: 2026-02-24
+lastVerified: 2027-01-02
 tags: [networking, http, dns, tls]
 ---
 # DNS Records, TTL Strategy, and Cache Behavior

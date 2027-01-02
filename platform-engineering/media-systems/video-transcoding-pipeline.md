@@ -2,6 +2,7 @@
 title: Video Transcoding Pipeline Design
 description: "Pipeline architecture for scalable video transcoding — covering codec selection, rate control strategies, chunked parallel encoding, per-title bitrate ladders, VMAF quality validation, and the compute/storage/egress cost trade-offs behind production video platforms."
 date: 2026-04-20
+lastVerified: 2027-01-02
 tags: [media, "platform-engineering", "system-design", architecture]
 ---
 

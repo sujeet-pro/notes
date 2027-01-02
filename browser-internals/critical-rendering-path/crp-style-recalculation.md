@@ -2,6 +2,7 @@
 title: "Critical Rendering Path: Style Recalculation"
 description: "How browsers resolve final CSS values for every element through rule indexing, right-to-left selector matching with Bloom filters, the CSS Cascade Level 5 algorithm, and value computation — plus optimization strategies to reduce recalc cost."
 date: 2026-05-26
+lastVerified: 2027-01-02
 tags: [browser, rendering, performance, dom, css]
 ---
 # Critical Rendering Path: Style Recalculation

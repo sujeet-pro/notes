@@ -2,6 +2,7 @@
 title: "WhatsApp: 2 Million Connections Per Server with Erlang"
 description: "How WhatsApp pushed Erlang and FreeBSD past 2 million connections per server, patched the VM where it ran out, and served 465 million users with about 32 engineers."
 date: 2026-11-13
+lastVerified: 2027-01-02
 tags: ["case-study", "distributed-systems", "system-design", erlang, outages]
 ---
 # WhatsApp: 2 Million Connections Per Server with Erlang

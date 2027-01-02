@@ -2,6 +2,7 @@
 title: Image delivery and optimization
 description: "Delivering images fast and cheaply: codecs, responsive markup, loading priority, transform pipelines, variant-explosion maths, metadata stripping and failure modes."
 date: 2024-01-19
+lastVerified: 2027-01-02
 tags: [foundations, frontend, performance, "web-vitals", images, cdn]
 ---
 # Image delivery and optimization

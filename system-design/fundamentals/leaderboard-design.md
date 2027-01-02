@@ -2,6 +2,7 @@
 title: Leaderboard Design
 description: "Design real-time leaderboards on Redis sorted sets - skiplist + hash table internals, ranking semantics, tie-breaking, score-range partitioning, and the hybrid exact / approximate path used at hyperscale."
 date: 2026-08-19
+lastVerified: 2027-01-02
 tags: ["system-design", "distributed-systems", redis, caching]
 ---
 # Leaderboard Design

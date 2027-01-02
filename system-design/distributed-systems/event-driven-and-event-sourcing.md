@@ -2,6 +2,7 @@
 title: "Event-driven architecture and event sourcing"
 description: "Commands, events and state transfer, sagas, the transactional outbox, and what event sourcing really costs: append-only store mechanics, CQRS projections, schema evolution and GDPR erasure."
 date: 2026-08-02
+lastVerified: 2027-01-02
 tags: [foundations, "distributed-systems", "event-driven", "event-sourcing", cqrs, sagas, gdpr]
 ---
 # Event-driven architecture and event sourcing

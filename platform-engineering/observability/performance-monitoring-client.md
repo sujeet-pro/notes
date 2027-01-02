@@ -2,6 +2,7 @@
 title: Client Performance Monitoring
 description: "Capture real user performance with Core Web Vitals (LCP, INP, CLS), browser Performance APIs, and Real User Monitoring — including sampling strategies, attribution debugging, and reliable beacon transmission."
 date: 2026-06-14
+lastVerified: 2027-01-02
 tags: [frontend, performance, "web-vitals", "web-apis", architecture]
 ---
 # Client Performance Monitoring

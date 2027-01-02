@@ -2,6 +2,7 @@
 title: Design a Web Crawler
 description: "Designing a web-scale crawler: a Mercator-style URL frontier, Bloom-filter URL dedup, SimHash near-duplicate detection, host-keyed partitioning over Kafka, RFC 9309 robots.txt handling and what it costs to run."
 date: 2026-10-08
+lastVerified: 2027-01-02
 tags: ["system-design", "distributed-systems", "interview-prep"]
 ---
 # Design a Web Crawler

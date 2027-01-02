@@ -2,6 +2,7 @@
 title: "DSA: String Problems"
 description: "Classic string problems with the idea behind each, TypeScript solutions and complexity analysis: anagrams, palindromes, sliding window and bracket matching."
 date: 2022-06-10
+lastVerified: 2027-01-02
 tags: ["computer-science", "algorithms"]
 ---
 # DSA: String Problems

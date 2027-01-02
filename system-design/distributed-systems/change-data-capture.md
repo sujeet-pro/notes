@@ -2,6 +2,7 @@
 title: Change data capture
 description: "Polling, triggers, dual writes and log-based CDC compared: PostgreSQL slots, REPLICA IDENTITY and TOAST, MySQL binlog and GTID, DBLog watermark snapshots, schema evolution and the transactional outbox."
 date: 2026-06-19
+lastVerified: 2027-01-02
 tags: [foundations, "distributed-systems", databases, "change-data-capture", debezium, "data-engineering"]
 ---
 # Change data capture

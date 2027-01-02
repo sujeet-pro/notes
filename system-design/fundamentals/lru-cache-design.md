@@ -2,6 +2,7 @@
 title: "LRU Cache Design: Eviction Strategies and Trade-offs"
 description: "From the classic hash map + doubly linked list LRU to modern eviction strategies like 2Q, ARC, SIEVE, and W-TinyLFU — understand the trade-offs between recency, frequency, memory overhead, and concurrency in cache design."
 date: 2023-03-21
+lastVerified: 2027-01-02
 tags: ["system-design", "distributed-systems", caching, algorithms, "data-structures", databases, performance]
 ---
 # LRU Cache Design: Eviction Strategies and Trade-offs

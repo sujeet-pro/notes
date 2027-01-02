@@ -2,6 +2,7 @@
 title: "DSA: Sorting Problems"
 description: "The three quadratic sorts written out, and four interview problems that are really about sorting, with TypeScript solutions."
 date: 2022-06-21
+lastVerified: 2027-01-02
 tags: ["computer-science", "algorithms"]
 ---
 

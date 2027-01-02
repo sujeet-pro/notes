@@ -2,6 +2,7 @@
 title: Distributed Search Engine
 description: "Inverted index internals, Lucene's segment architecture, BM25 ranking, document-vs-term partitioning, NRT refresh / flush / commit, and scatter-gather query execution — everything behind sub-second full-text search over billions of documents."
 date: 2026-07-29
+lastVerified: 2027-01-02
 tags: ["system-design", "distributed-systems", search, elasticsearch, lucene]
 ---
 # Distributed Search Engine

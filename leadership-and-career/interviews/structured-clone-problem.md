@@ -2,6 +2,7 @@
 title: "Problem Statement: Structured Clone Algorithm"
 description: "Write a deep clone function that handles nested data and cycles, then extend it towards what the platform's structured clone algorithm supports."
 date: 2022-05-30
+lastVerified: 2027-01-02
 tags: ["leadership-and-career", interviews]
 ---
 

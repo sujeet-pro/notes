@@ -2,6 +2,7 @@
 title: "React Hooks Advanced Patterns: Specialized Hooks and Composition"
 description: "Deep dive into React's specialized hooks — useTransition, useDeferredValue, useLayoutEffect, useInsertionEffect, useEffectEvent, useSyncExternalStore, useId, and the React 19 use API — explaining the specific architectural problems each one solves."
 date: 2026-02-07
+lastVerified: 2027-01-02
 tags: [react, "design-systems", frontend, components]
 ---
 # React Hooks Advanced Patterns: Specialized Hooks and Composition

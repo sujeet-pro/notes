@@ -2,6 +2,7 @@
 title: Internet Protocol (IP)
 description: "How IP moves datagrams between hosts: addressing and CIDR, forwarding, the IPv4 header, fragmentation and path MTU, ICMP, NAT, and what IPv6 changes."
 date: 2023-08-28
+lastVerified: 2027-01-02
 tags: ["web-foundations", networking]
 ---
 # Internet Protocol (IP)

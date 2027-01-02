@@ -2,6 +2,7 @@
 title: System Design Process Notes
 description: "A working checklist for readying a system for heavy traffic: audits, change freezes, graceful degradation, retries, cache TTLs, panic modes, multi-CDN and load generation."
 date: 2025-01-20
+lastVerified: 2027-01-02
 tags: ["system-design", fundamentals]
 ---
 # System Design Process Notes

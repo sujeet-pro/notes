@@ -2,6 +2,7 @@
 title: Frontend Data Fetching Patterns and Caching
 description: "How server state reaches the browser and stays fresh: transports, HTTP caching, deduplication, client cache design, Suspense and Server Components, streaming, optimistic writes, real-time channels, prefetching, retries and idempotency."
 date: 2026-04-09
+lastVerified: 2027-01-02
 tags: [frontend, architecture, patterns, caching, react]
 ---
 # Frontend Data Fetching Patterns and Caching

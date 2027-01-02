@@ -2,6 +2,7 @@
 title: Storytelling Notes
 description: "A four-step way to tell a story inside a conversation or talk: build rapport, transition in, become an actor, transition out, with transition lines and a worked example."
 date: 2023-01-09
+lastVerified: 2027-01-02
 tags: ["leadership-and-career", "engineering-management"]
 ---
 

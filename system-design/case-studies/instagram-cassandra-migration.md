@@ -2,6 +2,7 @@
 title: "Instagram: From Redis to Cassandra and the Rocksandra Storage Engine"
 description: "How Instagram moved fraud-detection logs (≈75% cheaper) and the activity inbox from Redis to Cassandra, then built Rocksandra (a RocksDB storage engine) to cut P99 reads from 60 ms to 20 ms and GC stalls by ~10x — growing from 3 nodes to 1,000+."
 date: 2026-10-24
+lastVerified: 2027-01-02
 tags: ["case-study", data, migrations, "distributed-systems", storage, databases]
 ---
 

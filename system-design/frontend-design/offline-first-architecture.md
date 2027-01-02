@@ -2,6 +2,7 @@
 title: "Offline-First Architecture"
 description: "Build apps that work without a network — covering IndexedDB, OPFS, Service Workers, sync queues, and conflict resolution via CRDTs and OT, with lessons from Figma, Notion, and Linear."
 date: 2026-09-03
+lastVerified: 2027-01-02
 tags: [frontend, "system-design", architecture, "offline-first", "service-worker", crdt]
 ---
 # Offline-First Architecture

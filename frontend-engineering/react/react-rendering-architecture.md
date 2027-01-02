@@ -2,6 +2,7 @@
 title: "React Rendering Architecture: Fiber, Lanes, Streaming SSR, and RSC"
 description: "How React renders under the hood — the Fiber reconciliation engine, lane-based priority scheduling, streaming SSR with Suspense, React Server Components stabilized in React 19, and the React Compiler released as v1.0 in late 2025."
 date: 2022-04-28
+lastVerified: 2027-01-02
 tags: [react, frontend, performance, rendering, "server-components"]
 ---
 # React Rendering Architecture: Fiber, Lanes, Streaming SSR, and RSC

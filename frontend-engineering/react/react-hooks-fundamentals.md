@@ -2,6 +2,7 @@
 title: "React Hooks Fundamentals: Rules, Core Hooks, and Custom Hooks"
 description: "A ground-up guide to React Hooks covering the call-order linked list model, core hooks like useState, useEffect, useRef, useMemo, and useCallback, plus patterns for building composable custom hooks."
 date: 2026-03-14
+lastVerified: 2027-01-02
 tags: [react, "design-systems", frontend, components]
 ---
 # React Hooks Fundamentals: Rules, Core Hooks, and Custom Hooks

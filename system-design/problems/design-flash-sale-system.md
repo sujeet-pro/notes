@@ -2,6 +2,7 @@
 title: Design a Flash Sale System
 description: "Designing a flash sale for millions of buyers and limited stock: a CDN-hosted waiting room, token-gated admission, atomic inventory in Redis, asynchronous order processing and layered bot defence."
 date: 2026-08-21
+lastVerified: 2027-01-02
 tags: ["system-design", "interview-prep", "distributed-systems", reliability]
 ---
 # Design a Flash Sale System

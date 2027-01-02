@@ -2,6 +2,7 @@
 title: Design a Data Grid
 description: "How high-performance data grids work: headless, full-featured, canvas and React-integrated architectures, virtualization, pinning, editing, accessibility, clipboard, undo and paint performance."
 date: 2026-07-06
+lastVerified: 2027-01-02
 tags: [frontend, "system-design", architecture]
 ---
 

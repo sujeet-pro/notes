@@ -2,6 +2,7 @@
 title: "Consistency models and CAP, PACELC"
 description: "CAP, PACELC and the consistency spectrum from strict serializability to eventual consistency, mapped to what etcd, ZooKeeper, Spanner, CockroachDB, DynamoDB, Cassandra and PostgreSQL actually guarantee."
 date: 2023-11-24
+lastVerified: 2027-01-02
 tags: [foundations, "distributed-systems", consistency, "cap-theorem", pacelc, databases]
 ---
 # Consistency models and CAP, PACELC

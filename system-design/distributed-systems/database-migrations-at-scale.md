@@ -2,6 +2,7 @@
 title: Database Migrations at Scale
 description: "Changing MySQL and PostgreSQL schemas without downtime: shadow-table tools (pt-osc, gh-ost, Spirit), instant DDL, expand-contract, backfills, cut-over and rollback."
 date: 2026-07-14
+lastVerified: 2027-01-02
 tags: ["distributed-systems", patterns, "system-design", databases, migrations]
 ---
 # Database Migrations at Scale

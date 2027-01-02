@@ -2,6 +2,7 @@
 title: "Dropbox Magic Pocket: Building Exabyte-Scale Blob Storage"
 description: "How Dropbox built Magic Pocket, an exabyte-scale content-addressable block store, and moved most of its user data off S3 with SMR drives, erasure coding and continuous verification."
 date: 2026-10-16
+lastVerified: 2027-01-02
 tags: ["case-study", storage, "distributed-systems", infrastructure, migrations, data]
 ---
 # Dropbox Magic Pocket: Building Exabyte-Scale Blob Storage

@@ -2,6 +2,7 @@
 title: NGINX Proxy Cache Lock for SSR Cost Optimization
 description: "How proxy_cache_lock collapses concurrent cache misses into one server render, how it behaves under load, where it backfires, and a configuration for SSR."
 date: 2024-01-18
+lastVerified: 2027-01-02
 tags: ["platform-engineering", "delivery-and-infra"]
 ---
 

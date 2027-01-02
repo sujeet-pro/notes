@@ -2,6 +2,7 @@
 title: Design a Distributed File System
 description: "Designing a GFS/HDFS-style distributed file system: single-master metadata, large chunks, leases, rack-aware replication, erasure coding and a relaxed consistency model for petabyte-scale batch processing."
 date: 2026-07-20
+lastVerified: 2027-01-02
 tags: ["system-design", "interview-prep", "distributed-systems", storage]
 ---
 # Design a Distributed File System

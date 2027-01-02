@@ -2,6 +2,7 @@
 title: Design a Rich Text Editor
 description: "How modern rich text editors actually work — document models (ProseMirror, Slate, Lexical, Quill), contentEditable trade-offs, IME-safe input handling, and real-time collaboration via OT and CRDTs, with the production patterns used by Google Docs, Figma, Notion, Linear, and Meta."
 date: 2026-08-26
+lastVerified: 2027-01-02
 tags: [frontend, "system-design", architecture, "state-management", accessibility]
 ---
 # Design a Rich Text Editor

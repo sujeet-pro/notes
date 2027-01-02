@@ -2,6 +2,7 @@
 title: "Node.js Event Loop: Phases, Queues, and Process Exit"
 description: "How Node.js orders work: libuv's six phases, the nextTick and microtask queues, setImmediate against timers, what runs on the thread pool, and what keeps a process alive."
 date: 2025-02-07
+lastVerified: 2027-01-02
 tags: [javascript, runtime, v8, nodejs, "event-loop"]
 ---
 # Node.js Event Loop: Phases, Queues, and Process Exit

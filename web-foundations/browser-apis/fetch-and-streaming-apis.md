@@ -2,6 +2,7 @@
 title: "Fetch, Streams, and AbortController"
 description: "How the Fetch, Streams, and AbortController standards compose into a single network-data system in modern browsers — request lifecycle, automatic backpressure, and cancellation that propagates through entire pipelines."
 date: 2026-03-27
+lastVerified: 2027-01-02
 tags: [browser, "web-apis", javascript, networking]
 ---
 # Fetch, Streams, and AbortController

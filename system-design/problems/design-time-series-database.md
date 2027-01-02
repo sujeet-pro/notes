@@ -2,6 +2,7 @@
 title: Design a Time Series Database
 description: "Designing a time-series database for metrics and monitoring — LSM-style block storage, Gorilla compression at ~1.37 bytes/sample, inverted-index label lookup, cardinality control, tiered retention, and distributed query fanout."
 date: 2026-10-05
+lastVerified: 2027-01-02
 tags: ["system-design", "interview-prep", databases, storage, "distributed-systems", reliability]
 ---
 # Design a Time Series Database

@@ -2,6 +2,7 @@
 title: Frontend Interview Concepts
 description: "Topics a web developer should be able to discuss in an interview, how much coverage and depth to expect at each level, and questions that separate knowing from understanding."
 date: 2022-05-27
+lastVerified: 2027-01-02
 tags: ["leadership-and-career", interviews]
 ---
 

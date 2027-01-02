@@ -2,6 +2,7 @@
 title: "Multi-Tenant Pluggable Widget Framework"
 description: "How to build a host application that loads per-tenant widgets at runtime: Module Federation, import maps and SystemJS for loading; Shadow DOM, iframes, Web Workers and WebAssembly for isolation; plus manifests, the host SDK and tenant orchestration."
 date: 2026-10-12
+lastVerified: 2027-01-02
 tags: [frontend, "system-design", architecture, "shadow-dom", "web-security", patterns]
 ---
 

@@ -2,6 +2,7 @@
 title: Security Bugs and Incident Case Studies
 description: "Four security bugs taken apart: Java deserialization in Pippo, the eslint-scope npm compromise, XXE in Eclipse Vert.x and reflected XSS through a URL safety check."
 date: 2022-05-25
+lastVerified: 2027-01-02
 tags: ["web-foundations", "security"]
 ---
 # Security Bugs and Incident Case Studies

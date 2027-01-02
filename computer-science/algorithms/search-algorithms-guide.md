@@ -2,6 +2,7 @@
 title: "Search Algorithms: Linear, Binary, and Graph Traversal"
 description: "Search algorithms from linear and binary search through BFS, DFS, Dijkstra, and A* — with TypeScript implementations, complexity analysis, and guidance on choosing the right algorithm based on data structure and search goal."
 date: 2026-03-01
+lastVerified: 2027-01-02
 tags: [algorithms, "data-structures", "computer-science"]
 ---
 # Search Algorithms: Linear, Binary, and Graph Traversal

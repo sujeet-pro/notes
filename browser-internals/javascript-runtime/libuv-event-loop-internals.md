@@ -2,6 +2,7 @@
 title: "libuv Internals: Event Loop and Async I/O"
 description: "How libuv turns kernel polling and a small thread pool into one callback API: handles and requests, the uv_run loop, the epoll, kqueue and IOCP backends, the thread pool, and where io_uring fits."
 date: 2025-02-08
+lastVerified: 2027-01-02
 tags: [javascript, runtime, v8, nodejs, "event-loop", libuv]
 ---
 # libuv Internals: Event Loop and Async I/O

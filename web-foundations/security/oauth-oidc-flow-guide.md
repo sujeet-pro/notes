@@ -2,6 +2,7 @@
 title: "OAuth 2.0 and OIDC Flows: Authorization Code to PKCE"
 description: "Walk through OAuth 2.0 authorization flows and OpenID Connect from first principles — covering PKCE, token lifecycle, client types, and why the implicit flow is deprecated in OAuth 2.1."
 date: 2026-04-03
+lastVerified: 2027-01-02
 tags: [security, authentication, "web-security"]
 ---
 # OAuth 2.0 and OIDC Flows: Authorization Code to PKCE

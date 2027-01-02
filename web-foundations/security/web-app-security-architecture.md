@@ -2,6 +2,7 @@
 title: Web Application Security Architecture
 description: "Defense-in-depth for web apps — strict CSP, Trusted Types, passkeys, Argon2id, SSRF defenses, and the OWASP Top 10:2025, with concrete patterns at each boundary."
 date: 2026-04-30
+lastVerified: 2027-01-02
 tags: [security, "web-security", authentication]
 ---
 # Web Application Security Architecture

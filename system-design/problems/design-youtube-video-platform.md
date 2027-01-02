@@ -2,6 +2,7 @@
 title: "Design a YouTube-Style Video Platform"
 description: "Designing a YouTube-scale video platform — resumable chunked uploads, chunk-parallel and per-shot transcoding, CMAF-packaged HLS/DASH delivery, hybrid ABR, multi-tier CDN caching, and metadata and view-count systems for a billion watch hours a day."
 date: 2026-05-21
+lastVerified: 2027-01-02
 tags: ["system-design", "interview-prep", media, networking, cdn]
 ---
 # Design a YouTube-Style Video Platform

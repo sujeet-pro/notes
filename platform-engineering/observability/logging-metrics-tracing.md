@@ -2,6 +2,7 @@
 title: "Logging, Metrics, and Tracing Fundamentals"
 description: "Understand the three pillars of observability — structured logging, metrics, and distributed tracing — including cardinality trade-offs, sampling strategies, and OpenTelemetry's unified data model."
 date: 2022-06-16
+lastVerified: 2027-01-02
 tags: [observability, opentelemetry, "platform-engineering", devops, infrastructure]
 ---
 # Logging, Metrics, and Tracing Fundamentals

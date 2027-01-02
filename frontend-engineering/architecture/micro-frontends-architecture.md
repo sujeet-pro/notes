@@ -2,6 +2,7 @@
 title: "Micro-Frontends Architecture: Composition, Isolation, and Delivery"
 description: "When micro-frontends pay off, how composition and isolation actually work at runtime — Module Federation, Web Components, edge fragments — and the failure modes you have to plan for before splitting your frontend."
 date: 2023-01-29
+lastVerified: 2027-01-02
 tags: [frontend, architecture, patterns, "system-design", cicd]
 ---
 # Micro-Frontends Architecture: Composition, Isolation, and Delivery

@@ -2,6 +2,7 @@
 title: DNS Troubleshooting Playbook
 description: "Symptom-driven decision trees for diagnosing SERVFAIL, NXDOMAIN, timeouts, and propagation delays — with dig/delv/kdig command recipes, DNSSEC debugging workflows, and layer-by-layer isolation techniques."
 date: 2026-04-27
+lastVerified: 2027-01-02
 tags: [networking, http, dns, tls]
 ---
 # DNS Troubleshooting Playbook

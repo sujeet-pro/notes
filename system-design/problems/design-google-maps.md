@@ -2,6 +2,7 @@
 title: Design Google Maps
 description: "System design for a mapping and navigation platform: quadtree vector tiles (MVT), Contraction Hierarchies for sub-millisecond routing on continental road networks, HMM map matching, and graph-neural-network ETA prediction."
 date: 2026-09-07
+lastVerified: 2027-01-02
 tags: ["system-design", "interview-prep", "distributed-systems", algorithms, geospatial, routing]
 ---
 # Design Google Maps

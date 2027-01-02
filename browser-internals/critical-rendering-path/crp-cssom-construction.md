@@ -2,6 +2,7 @@
 title: "Critical Rendering Path: CSSOM Construction"
 description: "How browsers tokenize and parse CSS into the CSSOM tree, why stylesheets are render-blocking, and how the cascade's dependency on the full rule set creates the CSS-JS-DOM blocking chain that shapes page load performance."
 date: 2023-08-08
+lastVerified: 2027-01-02
 tags: [browser, rendering, performance, dom, css]
 ---
 # Critical Rendering Path: CSSOM Construction

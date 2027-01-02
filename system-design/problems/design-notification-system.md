@@ -2,6 +2,7 @@
 title: Design a Notification System
 description: "Designing a multi-channel notification platform: priority routing, preferences and quiet hours, rate limiting, aggregation, retries, and at-least-once delivery across push, email, SMS and in-app."
 date: 2026-03-24
+lastVerified: 2027-01-02
 tags: ["system-design", "interview-prep", architecture, reliability, "messaging-and-notifications"]
 ---
 # Design a Notification System

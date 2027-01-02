@@ -2,6 +2,7 @@
 title: "API Gateway Patterns: Routing, Auth, and Policies"
 description: "Design choices for API gateways: routing, JWT and API key authentication, rate limiting, caching, BFF and service-mesh topologies, versioning and failure modes, with examples from Netflix, Stripe, Canva, AWS and Kong."
 date: 2026-02-13
+lastVerified: 2027-01-02
 tags: [infrastructure, "system-design", "distributed-systems", networking, patterns]
 ---
 # API Gateway Patterns: Routing, Auth, and Policies

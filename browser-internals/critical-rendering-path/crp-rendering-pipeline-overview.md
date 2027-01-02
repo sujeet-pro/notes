@@ -2,6 +2,7 @@
 title: "Critical Rendering Path: Rendering Pipeline Overview"
 description: "An end-to-end map of Chromium's RenderingNG pipeline, from parsing HTML and CSS to drawing pixels: what each stage produces, which thread runs it, and which work can be skipped."
 date: 2023-08-06
+lastVerified: 2027-01-02
 tags: [browser, rendering, performance, dom, css]
 ---
 # Critical Rendering Path: Rendering Pipeline Overview

@@ -2,6 +2,7 @@
 title: Design a Social Feed (Facebook/Instagram)
 description: "Design a home feed at Facebook or Instagram scale: when to push or pull posts, the arithmetic behind hybrid fan-out, multi-stage ranking, TAO-style graph storage and cache leases."
 date: 2026-05-11
+lastVerified: 2027-01-02
 tags: ["system-design", "distributed-systems", architecture, caching, "case-study", "interview-prep"]
 ---
 # Design a Social Feed (Facebook/Instagram)

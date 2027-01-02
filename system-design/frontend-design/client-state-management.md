@@ -2,6 +2,7 @@
 title: Client State Management
 description: "Match the tool to the state category: TanStack Query for server state, useState/Zustand for UI state, React Hook Form for forms, and URL parameters for shareable state — with trade-offs for each."
 date: 2026-06-23
+lastVerified: 2027-01-02
 tags: ["state-management", react, frontend, "system-design", architecture]
 ---
 # Client State Management

@@ -2,6 +2,7 @@
 title: Component Library Architecture and Governance
 description: "Compound component APIs, controlled/uncontrolled patterns, SemVer governance, federated contribution models, and quality gates for building React component libraries that teams actually adopt."
 date: 2026-02-02
+lastVerified: 2027-01-02
 tags: [react, "design-systems", frontend, components]
 ---
 # Component Library Architecture and Governance

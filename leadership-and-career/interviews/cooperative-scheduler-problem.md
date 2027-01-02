@@ -2,6 +2,7 @@
 title: "Problem Statement: Co-operative Scheduler"
 description: "Build a co-operative scheduler that runs resumable tasks by priority without blocking rendering or input, with a reference solution."
 date: 2022-04-09
+lastVerified: 2027-01-02
 tags: ["leadership-and-career", interviews]
 ---
 

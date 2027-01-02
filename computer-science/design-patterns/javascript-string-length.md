@@ -2,6 +2,7 @@
 title: "JavaScript String Length: Graphemes, UTF-16, and Unicode"
 description: "Why string.length returns 11 for a family emoji and how to handle it — covering UTF-16 surrogate pairs, Unicode code points vs. grapheme clusters, and using Intl.Segmenter for correct character counting and truncation."
 date: 2023-03-20
+lastVerified: 2027-01-02
 tags: [javascript, programming, unicode, "web-platform"]
 ---
 # JavaScript String Length: Graphemes, UTF-16, and Unicode

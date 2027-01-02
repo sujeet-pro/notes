@@ -2,6 +2,7 @@
 title: "Core Web Vitals: lab vs field data"
 description: "How to measure and debug Core Web Vitals (LCP, INP, CLS) with lab tools, CrUX and your own real-user monitoring, and why the numbers disagree."
 date: 2022-03-29
+lastVerified: 2027-01-02
 tags: [foundations, performance, "core-web-vitals", rum, observability, "web-platform"]
 ---
 # Core Web Vitals: lab vs field data

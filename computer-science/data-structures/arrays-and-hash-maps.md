@@ -2,6 +2,7 @@
 title: "Arrays and Hash Maps: Engine Internals and Performance Reality"
 description: "How V8 represents arrays, objects, Map and Set through elements kinds, hidden classes and deterministic hash tables, and which patterns push code onto the slow paths."
 date: 2026-01-27
+lastVerified: 2027-01-02
 tags: [algorithms, "data-structures", "computer-science", javascript, v8, performance]
 ---
 # Arrays and Hash Maps: Engine Internals and Performance Reality

@@ -2,6 +2,7 @@
 title: Design an Issue Tracker (Jira/Linear)
 description: "System design for an issue tracker like Jira or Linear, covering fractional indexing (LexoRank) for drag-and-drop ordering, project-specific workflow definitions, per-column cursor pagination, and WebSocket-based real-time board sync."
 date: 2026-10-14
+lastVerified: 2027-01-02
 tags: ["system-design", "interview-prep", architecture, databases]
 ---
 # Design an Issue Tracker (Jira/Linear)

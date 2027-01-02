@@ -2,6 +2,7 @@
 title: "Zero-Downtime Data Migrations: Backfills, Dual Writes, and Safe Cutovers"
 description: "A production-oriented playbook for overlapping migrations: invariants during dual writes, idempotent backfills and lag control, reconciliation, cutover gates, rollback triggers, and decommissioning the old path."
 date: 2026-03-15
+lastVerified: 2027-01-02
 tags: ["distributed-systems", "reliability-engineering", "data-engineering", "platform-engineering"]
 ---
 # Zero-Downtime Data Migrations: Backfills, Dual Writes, and Safe Cutovers

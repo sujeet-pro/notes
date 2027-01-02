@@ -2,6 +2,7 @@
 title: Bundle Splitting Strategies
 description: "Route-based, component-level, vendor, and module-federation splitting for shrinking initial JavaScript payloads, with Webpack, Vite, and esbuild configurations, resource-hint sequencing, and HTTP/2 chunk-count trade-offs."
 date: 2026-06-11
+lastVerified: 2027-01-02
 tags: [frontend, performance, "web-vitals", "build-systems", optimization, react]
 ---
 # Bundle Splitting Strategies

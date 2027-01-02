@@ -2,6 +2,7 @@
 title: "Shopify: Pod Architecture for Multi-Tenant Isolation at Scale"
 description: "How Shopify evolved from a sharded Rails monolith to pod-based isolation — containing blast radius per failure domain, failing a pod over in about a minute, and handling 13.1 million edge requests per second at the Black Friday 2026 peak."
 date: 2026-11-04
+lastVerified: 2027-01-02
 tags: ["case-study", architecture, "system-design", "distributed-systems", "reliability-engineering", databases, migrations]
 ---
 # Shopify: Pod Architecture for Multi-Tenant Isolation at Scale

@@ -2,6 +2,7 @@
 title: "Uber Schemaless: Building a Scalable Datastore on MySQL"
 description: "How Uber built Schemaless — a horizontally scalable, append-only datastore layered on sharded MySQL — to escape a single-PostgreSQL bottleneck. Covers the immutable cell model, fixed 4,096-shard layout, two-cluster buffered writes, eventually consistent indexes, and the trigger framework."
 date: 2026-11-10
+lastVerified: 2027-01-02
 tags: ["case-study", architecture, "system-design", databases, "distributed-systems", migrations]
 ---
 # Uber Schemaless: Building a Scalable Datastore on MySQL

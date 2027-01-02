@@ -2,6 +2,7 @@
 title: Total Addressable Market (TAM)
 description: "What TAM, SAM and SOM mean, three ways to estimate market size, a worked example, and why the assumptions matter more than the number."
 date: 2023-01-09
+lastVerified: 2027-01-02
 tags: ["leadership-and-career", "engineering-management"]
 ---
 

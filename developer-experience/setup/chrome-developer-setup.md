@@ -2,6 +2,7 @@
 title: "Chrome Developer Setup: Extensions, Profiles, and Shortcuts"
 description: "Omnibox keyword shortcuts for instant Jira, Confluence, and AI tool access; profile isolation for multi-account workflows; browser-agnostic extensions; and what Manifest V3 changed for ad blockers — a Chrome configuration tuned for developer productivity in 2026."
 date: 2026-01-28
+lastVerified: 2027-01-02
 tags: [productivity, "developer-experience", browser]
 ---
 # Chrome Developer Setup: Extensions, Profiles, and Shortcuts

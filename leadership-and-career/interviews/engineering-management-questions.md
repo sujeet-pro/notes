@@ -2,6 +2,7 @@
 title: Engineering Management Interview Questions
 description: "Working answers to common engineering manager interview questions: one-on-ones, under-performers, motivation, flight risk and promotions."
 date: 2025-01-20
+lastVerified: 2027-01-02
 tags: ["leadership-and-career", interviews]
 ---
 

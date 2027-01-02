@@ -2,6 +2,7 @@
 title: Mathematical Formulas Reference
 description: "Summation, logarithm, counting and recurrence formulas that come up when analysing algorithms, and where each one shows up."
 date: 2023-08-28
+lastVerified: 2027-01-02
 tags: ["research-and-reference", misc]
 ---
 # Mathematical Formulas Reference

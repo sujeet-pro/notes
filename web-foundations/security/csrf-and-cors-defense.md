@@ -2,6 +2,7 @@
 title: CSRF and CORS Defense for Modern Web Applications
 description: "Threat models, specification mechanics, and defense-in-depth implementation for CSRF and CORS — SameSite cookies (RFC 10025), CSRF tokens, origin verification, Fetch Metadata, and CORS preflight, with the misconfigurations attackers actually exploit."
 date: 2026-02-26
+lastVerified: 2027-01-02
 tags: [security, "web-security", authentication]
 ---
 # CSRF and CORS Defense for Modern Web Applications

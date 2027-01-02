@@ -2,6 +2,7 @@
 title: Design a Payment System
 description: "Architecting a payment platform: edge tokenization for PCI scope, idempotent authorization, sub-100ms fraud scoring, double-entry ledgering, smart routing, 3D Secure 2, and idempotent webhook consumption — grounded in published Stripe, Adyen, Visa, Nacha, and PCI SSC sources."
 date: 2026-09-30
+lastVerified: 2027-01-02
 tags: ["system-design", "interview-prep", payments, "fraud-detection", "pci-dss"]
 ---
 # Design a Payment System

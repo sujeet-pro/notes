@@ -2,6 +2,7 @@
 title: "Browser Architecture: Processes, Caching, and Extensions"
 description: "How Chromium splits work across processes and threads, layers its caches from DNS to disk, loads pages speculatively, and injects extension content scripts."
 date: 2023-09-02
+lastVerified: 2027-01-02
 tags: [browser, rendering, architecture, "web-platform", performance, security]
 ---
 # Browser Architecture: Processes, Caching, and Extensions

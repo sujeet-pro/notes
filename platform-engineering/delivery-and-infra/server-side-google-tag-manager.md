@@ -2,6 +2,7 @@
 title: "Using Server-Side Google Tag Manager"
 description: "Move third-party tracking out of the browser and into a server container: how server-side GTM works, how to set it up with GA4, what it costs and what it does not fix."
 date: 2024-01-26
+lastVerified: 2027-01-02
 tags: ["platform-engineering", "delivery-and-infra"]
 ---
 

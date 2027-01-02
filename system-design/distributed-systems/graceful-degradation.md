@@ -2,6 +2,7 @@
 title: Graceful Degradation
 description: "Designing distributed systems to maintain partial functionality under failure through degradation hierarchies, circuit breakers, bulkheads, load shedding, and coordinated recovery — with explicit trade-offs between availability and correctness."
 date: 2026-08-15
+lastVerified: 2027-01-02
 tags: [reliability, "distributed-systems", "system-design", patterns, architecture]
 ---
 # Graceful Degradation

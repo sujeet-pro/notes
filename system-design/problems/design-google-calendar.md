@@ -2,6 +2,7 @@
 title: Design Google Calendar
 description: "System design for a calendar application — RRULE-based recurrence, IANA timezone handling across DST boundaries, free/busy aggregation, and sync-token-based multi-client synchronization at planet scale."
 date: 2026-08-31
+lastVerified: 2027-01-02
 tags: ["system-design", architecture, databases, "interview-prep"]
 ---
 # Design Google Calendar

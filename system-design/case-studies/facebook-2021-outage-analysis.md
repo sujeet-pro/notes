@@ -2,6 +2,7 @@
 title: "Facebook 2021 Outage: BGP Withdrawal, DNS Collapse, and the Backbone That Disappeared"
 description: "Anatomy of the October 2021 Meta outage — how a backbone maintenance command triggered global BGP withdrawal, collapsed DNS for 3.5 billion users, and exposed fatal shared-fate dependencies in every recovery path."
 date: 2026-07-11
+lastVerified: 2027-01-02
 tags: ["case-study", reliability, outages]
 ---
 # Facebook 2021 Outage: BGP Withdrawal, DNS Collapse, and the Backbone That Disappeared

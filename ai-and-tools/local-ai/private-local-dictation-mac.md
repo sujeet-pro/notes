@@ -2,6 +2,7 @@
 title: I Replaced Cloud Dictation With Two Local Models That Understand Hinglish
 description: "A zero-cloud alternative to Wispr Flow on Apple silicon: Qwen3-ASR in Handy hears mixed English and Hindi, and a local Qwen3.5-9B behind LM Studio translates, fixes jargon and formats the text."
 date: 2026-12-28
+lastVerified: 2027-01-02
 tags: ["local-llm", dictation, mlx, macos, asr, "lm-studio", hinglish]
 ---
 # I Replaced Cloud Dictation With Two Local Models That Understand Hinglish

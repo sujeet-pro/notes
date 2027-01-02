@@ -2,6 +2,7 @@
 title: "Design Yelp: Location-Based Business Discovery Platform"
 description: "Designing a Yelp-like proximity service — geospatial indexing strategies (geohash, quadtree/S2, BKD/R-tree), multi-signal ranking that blends distance with relevance, review ingestion with the transactional outbox pattern, and sub-100ms search at a 100:1 read/write ratio."
 date: 2026-10-11
+lastVerified: 2027-01-02
 tags: ["system-design", "interview-prep", geospatial]
 ---
 # Design Yelp: Location-Based Business Discovery Platform

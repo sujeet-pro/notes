@@ -2,6 +2,7 @@
 title: The Default Heuristic
 description: "When information is expensive and deviating from the default matters little, keep the default. Why that works, where it fails, and how to apply it to engineering choices."
 date: 2023-11-05
+lastVerified: 2027-01-02
 tags: ["leadership-and-career", "engineering-management"]
 ---
 

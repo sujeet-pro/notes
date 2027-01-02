@@ -2,6 +2,7 @@
 title: Todo App Specification
 description: "A specification for a deliberately over-built todo app: Next.js, REST and GraphQL in TypeScript, PostgreSQL, Nginx and Docker, with the data model, API rules and test plan."
 date: 2022-06-05
+lastVerified: 2027-01-02
 tags: ["developer-experience", projects]
 ---
 # Todo App Specification

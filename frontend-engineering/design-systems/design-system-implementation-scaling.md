@@ -2,6 +2,7 @@
 title: Design System Implementation and Scaling
 description: "The engineering side of running a design system: architecture, tree-shakeable packaging, CI gates, codemods and deprecation, version drift across applications, and measuring real usage from code."
 date: 2026-04-12
+lastVerified: 2027-01-02
 tags: [react, "design-systems", frontend, components]
 ---
 # Design System Implementation and Scaling

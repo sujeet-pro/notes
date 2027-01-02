@@ -2,6 +2,7 @@
 title: Paramanu
 description: "Paramanu is an alpha design system where CSS is the source of truth: BEM classes and CSS Modules from the same components, layered design tokens and thin React adapters."
 date: 2026-02-22
+lastVerified: 2027-01-02
 tags: ["[design-system", css, react, accessibility, theming, tokens, components, monorepo, storybook, wcag]
 ---
 # Paramanu

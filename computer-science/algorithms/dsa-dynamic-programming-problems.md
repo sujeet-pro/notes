@@ -2,6 +2,7 @@
 title: "DSA: Dynamic Programming Problems"
 description: "Six classic dynamic programming problems with the state, the recurrence, TypeScript solutions and complexity analysis."
 date: 2022-06-11
+lastVerified: 2027-01-02
 tags: ["computer-science", "algorithms", "dynamic-programming"]
 ---
 # DSA: Dynamic Programming Problems

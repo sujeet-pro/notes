@@ -2,6 +2,7 @@
 title: "Load Balancer Architecture: L4 vs L7, Algorithms, and TLS"
 description: "L4 vs L7 load balancing, algorithm selection (round robin, least connections, consistent hash, P2C, Maglev), TLS termination strategies, health checking and graceful drain, and two-tier patterns from Envoy, HAProxy, AWS, Netflix, Google, and Cloudflare."
 date: 2023-12-27
+lastVerified: 2027-01-02
 tags: [infrastructure, "system-design", "distributed-systems", networking, reliability, tls, http, "load-balancing"]
 ---
 # Load Balancer Architecture: L4 vs L7, Algorithms, and TLS

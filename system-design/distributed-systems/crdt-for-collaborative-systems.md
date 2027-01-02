@@ -2,6 +2,7 @@
 title: CRDTs for Collaborative Systems
 description: "State-based, operation-based and delta-state CRDTs, the lattice maths behind convergence, sequence CRDTs for collaborative text, how Figma, Yjs, Automerge and Riak use them, and when not to."
 date: 2026-07-03
+lastVerified: 2027-01-02
 tags: ["distributed-systems", patterns, "system-design", crdt, collaboration]
 ---
 # CRDTs for Collaborative Systems

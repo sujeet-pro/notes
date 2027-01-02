@@ -2,6 +2,7 @@
 title: "E-commerce SSG to SSR Migration: Strategy and Pitfalls"
 description: "A staff-engineer playbook for migrating an e-commerce platform from SSG to SSR with a Strangler Fig rollout — covering the cache-header capability gap, edge-bucketing on CloudFront, ISR as a sometimes-better midpoint, and the operational realities of real-time content updates."
 date: 2026-05-09
+lastVerified: 2027-01-02
 tags: ["platform-engineering", architecture, performance, "web-vitals", patterns, migrations]
 ---
 # E-commerce SSG to SSR Migration: Strategy and Pitfalls

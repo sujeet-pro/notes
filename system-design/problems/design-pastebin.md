@@ -2,6 +2,7 @@
 title: "Design Pastebin: Text Sharing, Expiration, and Abuse Prevention"
 description: "Designing a Pastebin-like text sharing service with collision-free URL generation, multi-tier storage with content deduplication, expiration strategies, and abuse prevention — all at sub-100ms read latency."
 date: 2026-09-29
+lastVerified: 2027-01-02
 tags: ["system-design", "interview-prep"]
 ---
 # Design Pastebin: Text Sharing, Expiration, and Abuse Prevention

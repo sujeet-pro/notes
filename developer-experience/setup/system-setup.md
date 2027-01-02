@@ -2,6 +2,7 @@
 title: macOS System Setup
 description: "How my macOS dev environment is provisioned from a single command — Ansible-driven Homebrew, mise runtimes, symlinked configs, templated git/SSH identities, and a cleanup loop that keeps the repo and the system in sync."
 date: 2026-04-21
+lastVerified: 2027-01-02
 tags: [productivity, "developer-experience"]
 ---
 # macOS System Setup

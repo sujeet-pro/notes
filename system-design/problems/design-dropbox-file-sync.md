@@ -2,6 +2,7 @@
 title: Design Dropbox File Sync
 description: "Designing Dropbox-style file sync: content-addressed blocks, the three-tree planner that detects conflicts, the server file journal, delta transfer and the Magic Pocket block store."
 date: 2026-07-31
+lastVerified: 2027-01-02
 tags: ["system-design", "distributed-systems", storage, "case-study", "interview-prep"]
 ---
 # Design Dropbox File Sync

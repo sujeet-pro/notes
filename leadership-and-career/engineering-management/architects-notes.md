@@ -2,6 +2,7 @@
 title: "The Software Architect Role"
 description: "What a software architect is responsible for: turning business goals into measurable quality attributes, making and recording the decisions that are expensive to reverse, and keeping the design true while teams build it."
 date: 2022-06-03
+lastVerified: 2027-01-02
 tags: ["leadership-and-career", "engineering-management"]
 ---
 

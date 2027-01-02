@@ -2,6 +2,7 @@
 title: Public APIs Reference
 description: "A short list of public web APIs for prototypes and side projects, with how each one controls access."
 date: 2023-11-22
+lastVerified: 2027-01-02
 tags: ["research-and-reference", misc]
 ---
 # Public APIs Reference

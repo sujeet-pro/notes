@@ -2,6 +2,7 @@
 title: "Trees and Graphs: Traversals and Applications"
 description: "Tree variants (BST, AVL, Red-Black, B-trees, tries) and graph algorithms (DFS, BFS, topological sort, shortest paths) with design trade-offs — when to choose each structure and why, from database indexes to dependency resolution."
 date: 2026-04-06
+lastVerified: 2027-01-02
 tags: [algorithms, "data-structures", "computer-science"]
 ---
 # Trees and Graphs: Traversals and Applications

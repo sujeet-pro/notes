@@ -2,6 +2,7 @@
 title: Sharding and replication
 description: "A practical engineering guide to scaling data stores along two independent axes: sharding (hash, range, directory, consistent hashing with virtual nodes, and jump consistent hash) for write and storage capacity, and replication (single-leader, multi-leader, leaderless quorums) for read scaling and fault tolerance."
 date: 2026-04-21
+lastVerified: 2027-01-02
 tags: [foundations, databases, sharding, replication, partitioning, "distributed-systems", reliability]
 ---
 # Sharding and replication

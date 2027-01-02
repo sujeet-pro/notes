@@ -2,6 +2,7 @@
 title: "Pinterest: MySQL Sharding from Zero to Billions of Objects"
 description: "How Pinterest replaced three unstable clustered stores with sharded MySQL in 2011–2012: 64-bit IDs that carry their own routing, thousands of virtual shards, JSON blobs and application-side joins."
 date: 2026-11-01
+lastVerified: 2027-01-02
 tags: ["case-study", databases, migrations, "distributed-systems", architecture]
 ---
 # Pinterest: MySQL Sharding from Zero to Billions of Objects

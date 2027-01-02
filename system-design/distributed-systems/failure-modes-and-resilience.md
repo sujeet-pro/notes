@@ -2,6 +2,7 @@
 title: "Failure modes: timeouts, retries, circuit breakers, and bulkheads"
 description: "How outages cascade, and the mechanics that contain them: timeouts and deadline propagation, backoff with jitter, retry budgets, hedging, circuit breakers, adaptive throttling and bulkheads, with library defaults and their own failure modes."
 date: 2023-12-20
+lastVerified: 2027-01-02
 tags: [foundations, "distributed-systems", reliability, resilience, "circuit-breakers", retries]
 ---
 # Failure modes: timeouts, retries, circuit breakers, and bulkheads

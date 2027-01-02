@@ -2,6 +2,7 @@
 title: "Intersection Observer API: visibility without scroll listeners"
 description: "How Intersection Observer defers visibility work to the browser, what root, rootMargin, scrollMargin, and thresholds actually mean, when callbacks fire in the rendering pipeline, the cross-origin and V2 (trackVisibility) caveats, and when to reach for a different API instead."
 date: 2026-03-20
+lastVerified: 2027-01-02
 tags: ["web-platform", "web-apis", dom, javascript, performance]
 ---
 # Intersection Observer API: visibility without scroll listeners

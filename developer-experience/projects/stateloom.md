@@ -2,6 +2,7 @@
 title: StateLoom
 description: "StateLoom is an alpha state management library that puts Zustand-style stores, Jotai-style atoms and Valtio-style proxies on one signal core, with adapters for five frameworks."
 date: 2026-02-16
+lastVerified: 2027-01-02
 tags: ["[state-management", signals, reactivity, typescript, react, vue, solid, svelte, angular, ssr]
 ---
 # StateLoom

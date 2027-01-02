@@ -2,6 +2,7 @@
 title: "Queues, pub/sub, and backpressure"
 description: "A decision-focused guide to point-to-point queues, publish-subscribe topics, and durable partitioned logs. Covers delivery semantics, ordering guarantees, visibility timeouts, DLQs and poison pills, consumer-group rebalancing, backpressure mechanics, a six-broker comparison matrix, and day-2 observability."
 date: 2026-02-12
+lastVerified: 2027-01-02
 tags: [foundations, "distributed-systems", messaging, queues, "pub-sub", backpressure]
 ---
 # Queues, pub/sub, and backpressure

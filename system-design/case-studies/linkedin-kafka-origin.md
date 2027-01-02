@@ -2,6 +2,7 @@
 title: "LinkedIn and the Birth of Apache Kafka: Solving the O(N²) Data Integration Problem"
 description: "How LinkedIn's O(N squared) data pipeline problem led to the creation of Apache Kafka — a distributed commit log that replaced fragile point-to-point integrations with a unified, scalable data bus."
 date: 2026-10-26
+lastVerified: 2027-01-02
 tags: ["case-study", architecture, "system-design", "distributed-systems", "data-engineering"]
 ---
 

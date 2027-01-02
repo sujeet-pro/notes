@@ -2,6 +2,7 @@
 title: "Design Instagram: Photo Sharing at Scale"
 description: "Photo-sharing platform design at Instagram scale covering hybrid fan-out feed generation, multi-resolution image processing pipelines, 24-hour TTL Stories architecture, and ML-powered Explore recommendations serving billions of users."
 date: 2026-09-23
+lastVerified: 2027-01-02
 tags: ["system-design", architecture, "distributed-systems", databases, "interview-prep"]
 ---
 # Design Instagram: Photo Sharing at Scale

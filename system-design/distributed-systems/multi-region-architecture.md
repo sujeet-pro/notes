@@ -2,6 +2,7 @@
 title: "Multi-Region Architecture"
 description: "Active-passive, active-active and cell-based multi-region designs: replication, conflict resolution, global routing, data residency, and the approaches Netflix, Slack, Uber, CockroachDB and Spanner take."
 date: 2026-09-01
+lastVerified: 2027-01-02
 tags: ["distributed-systems", patterns, "system-design", reliability]
 ---
 # Multi-Region Architecture

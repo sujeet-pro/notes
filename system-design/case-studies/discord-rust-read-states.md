@@ -2,6 +2,7 @@
 title: "Discord: Rewriting Read States from Go to Rust"
 description: "Why Discord rewrote their Read States service from Go to Rust — Go's garbage collector caused unavoidable 2-minute latency spikes by scanning millions of live cache entries, and Rust's ownership model eliminated them entirely."
 date: 2026-10-15
+lastVerified: 2027-01-02
 tags: ["case-study", reliability, performance, rust, go, "garbage-collection"]
 ---
 # Discord: Rewriting Read States from Go to Rust

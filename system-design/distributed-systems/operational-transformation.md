@@ -2,6 +2,7 @@
 title: Operational Transformation
 description: "How Operational Transformation powers real-time collaborative editing: transformation functions, TP1 and TP2 with worked counterexamples, client-server versus peer-to-peer, undo, history pruning, and OT versus CRDTs."
 date: 2026-09-08
+lastVerified: 2027-01-02
 tags: ["distributed-systems", patterns, "system-design", collaboration]
 ---
 # Operational Transformation

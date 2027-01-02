@@ -2,6 +2,7 @@
 title: Load testing and capacity planning
 description: "Six load-test types, open and closed workload models, coordinated omission, Grafana k6 execution and CI gating, queueing and scalability limits, and a worked capacity model for a fictional store."
 date: 2023-11-19
+lastVerified: 2027-01-02
 tags: [foundations, "performance-engineering", "reliability-engineering", "load-testing", "capacity-planning", k6]
 ---
 # Load testing and capacity planning

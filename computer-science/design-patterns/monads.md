@@ -2,6 +2,7 @@
 title: Monads
 description: "Monads explained for JavaScript developers, starting from monoids: the three laws, arrays and Maybe as examples, and why a Promise is only almost a monad."
 date: 2023-11-14
+lastVerified: 2027-01-02
 tags: ["computer-science", "design-patterns"]
 ---
 

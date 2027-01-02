@@ -2,6 +2,7 @@
 title: "Design System Adoption: Foundations and Governance"
 description: "How to launch, govern and grow a design system: business case and sponsorship, team and governance models, a tokens-first foundation, the accessibility baseline, contribution and deprecation, and the adoption metrics that show whether it works."
 date: 2026-03-10
+lastVerified: 2027-01-02
 tags: ["design-systems", frontend, governance, components]
 ---
 # Design System Adoption: Foundations and Governance

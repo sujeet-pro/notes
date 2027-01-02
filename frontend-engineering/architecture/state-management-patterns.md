@@ -2,6 +2,7 @@
 title: "State Management Patterns: Boundaries, Ownership, and Consistency"
 description: "Where frontend truth lives: splitting local, global, server-backed and derived state, cache invalidation and optimistic updates, the cost of sharing, and heuristics for choosing tools without framework debates."
 date: 2026-05-16
+lastVerified: 2027-01-02
 tags: [frontend, architecture, patterns, "state-management"]
 ---
 # State Management Patterns: Boundaries, Ownership, and Consistency

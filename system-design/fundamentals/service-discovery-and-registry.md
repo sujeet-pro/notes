@@ -2,6 +2,7 @@
 title: Service Discovery and Registry Patterns
 description: "How services find each other when instance locations change continuously — client-side, server-side, and service mesh discovery patterns, registry technologies like ZooKeeper, etcd, Consul, and Eureka, and the freshness-vs-stability trade-offs behind each approach."
 date: 2026-03-23
+lastVerified: 2027-01-02
 tags: [infrastructure, "system-design", "distributed-systems", "service-mesh"]
 ---
 # Service Discovery and Registry Patterns

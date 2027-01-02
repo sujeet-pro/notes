@@ -2,6 +2,7 @@
 title: "Publish-Subscribe Pattern in JavaScript"
 description: "Implement the Pub/Sub pattern in JavaScript from scratch — covering the three decoupling dimensions, error isolation, async dispatch, topic-based routing, and when the Observer pattern is a better fit."
 date: 2023-03-01
+lastVerified: 2027-01-02
 tags: [javascript, typescript, nodejs, patterns, architecture, programming]
 ---
 # Publish-Subscribe Pattern in JavaScript

@@ -2,6 +2,7 @@
 title: SOLID Principles
 description: "The five object-oriented design principles in TypeScript, with an example for each, the signs that one is being broken, and when applying it is not worth it."
 date: 2022-06-05
+lastVerified: 2027-01-02
 tags: ["computer-science", "design-patterns"]
 ---
 

@@ -2,6 +2,7 @@
 title: "JavaScript Event Loop: A Foundational Overview"
 description: "What ECMAScript actually specifies about async scheduling (Jobs, agents and four host hooks), what browsers and Node.js add on top, and the ordering surprises that follow."
 date: 2026-01-24
+lastVerified: 2027-01-02
 tags: [javascript, runtime, "event-loop", "ecma-262", concurrency]
 ---
 # JavaScript Event Loop: A Foundational Overview

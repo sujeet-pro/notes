@@ -2,6 +2,7 @@
 title: "Web Performance Infrastructure: DNS, HTTP/3, CDN, Compression, Origin"
 description: "How DNS service binding, HTTP/3 + QUIC, CDN edge caching, compression, and origin caching combine to put TTFB under 200 ms and keep 80%+ of bytes off origin — with the trade-offs that decide each lever."
 date: 2026-03-12
+lastVerified: 2027-01-02
 tags: [performance, "web-vitals", optimization, networking, http, dns, tls, infrastructure]
 ---
 # Web Performance Infrastructure: DNS, HTTP/3, CDN, Compression, Origin

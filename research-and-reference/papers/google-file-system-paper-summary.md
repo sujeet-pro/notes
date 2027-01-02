@@ -2,6 +2,7 @@
 title: "Paper Summary: Google File System (GFS)"
 description: "How GFS stored very large files on failure-prone commodity machines: one metadata master, 64 MB replicated chunks, primary leases, atomic record append and a deliberately relaxed consistency model."
 date: 2025-01-20
+lastVerified: 2027-01-02
 tags: ["research-and-reference", papers]
 ---
 # Paper Summary: Google File System (GFS)

@@ -2,6 +2,7 @@
 title: Unique ID Generation in Distributed Systems
 description: "How UUID v4, UUID v7, Snowflake, ULID, and KSUID trade off coordination, sortability, collision probability, and B-tree locality — with the RFC 9562 standardisation of UUID v7 (May 2024) and PostgreSQL 18's native uuidv7() support (September 2025) as the new defaults."
 date: 2026-09-20
+lastVerified: 2027-01-02
 tags: ["system-design", "distributed-systems", databases, postgresql]
 ---
 # Unique ID Generation in Distributed Systems

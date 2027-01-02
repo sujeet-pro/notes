@@ -2,6 +2,7 @@
 title: "Problem Statement: Event Management API (RxJS-like)"
 description: "Build a small RxJS-like library of observables, operators and subjects, in steps, with expected output, a reference solution and notes for checking your design."
 date: 2022-05-19
+lastVerified: 2027-01-02
 tags: ["leadership-and-career", interviews]
 ---
 

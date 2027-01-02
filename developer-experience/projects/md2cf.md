@@ -2,6 +2,7 @@
 title: md2cf
 description: "md2cf is a CLI and Node.js library that publishes Markdown to Confluence Cloud as Atlassian Document Format: how the pipeline works, and where version 1.0.1 can surprise you."
 date: 2026-02-16
+lastVerified: 2027-01-02
 tags: ["[cli", confluence, markdown, typescript, "developer-tools", "docs-as-code]"]
 ---
 # md2cf

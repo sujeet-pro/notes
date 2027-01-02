@@ -2,6 +2,7 @@
 title: Accessibility Testing and Tooling Workflow
 description: "A layered accessibility-testing workflow: what eslint-plugin-jsx-a11y, axe-core, Pa11y, Lighthouse, and screen-reader passes each catch, how to gate CI on them without flakes, and where human judgement is irreducible."
 date: 2026-02-19
+lastVerified: 2027-01-02
 tags: [accessibility, testing, cicd, frontend]
 ---
 # Accessibility Testing and Tooling Workflow

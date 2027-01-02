@@ -2,6 +2,7 @@
 title: Network Model (OSI and TCP/IP)
 description: "The OSI, TCP/IP and five-layer models side by side, how data is encapsulated on the way down the stack, what happens on a real request, and where the layers leak."
 date: 2022-04-12
+lastVerified: 2027-01-02
 tags: ["web-foundations", networking]
 ---
 # Network Model (OSI and TCP/IP)

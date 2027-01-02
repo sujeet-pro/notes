@@ -2,6 +2,7 @@
 title: "SSG Performance on AWS: Atomic Deploys, Edge Functions, and Pre-Compression"
 description: "Production static site delivery on S3 + CloudFront — atomic versioned deploys, CloudFront Functions vs Lambda@Edge, Continuous Deployment for blue/green, Brotli pre-compression with edge content negotiation, and CLS budget mechanics."
 date: 2024-01-21
+lastVerified: 2027-01-02
 tags: ["platform-engineering", devops, infrastructure, performance, "web-vitals", cicd]
 ---
 

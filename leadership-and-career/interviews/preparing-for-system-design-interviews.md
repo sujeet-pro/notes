@@ -2,6 +2,7 @@
 title: Preparing for System Design Interviews
 description: "A way through a system design interview: refine the question, size the data, sketch the components, go deep where it matters and argue the trade-offs."
 date: 2023-11-17
+lastVerified: 2027-01-02
 tags: ["leadership-and-career", interviews]
 ---
 

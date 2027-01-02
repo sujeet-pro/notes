@@ -2,6 +2,7 @@
 title: Design Amazon Shopping Cart
 description: "System design for an e-commerce shopping cart: two-tier Redis/RDBMS storage, soft inventory reservations with TTL, an idempotent saga for checkout, and guest-to-user cart merging at flash-sale scale."
 date: 2026-06-29
+lastVerified: 2027-01-02
 tags: ["system-design", architecture, "distributed-systems", patterns, databases, caching, "case-study", "e-commerce", "interview-prep"]
 ---
 # Design Amazon Shopping Cart

@@ -2,6 +2,7 @@
 title: Virtualization and Windowing
 description: "Render large lists efficiently by drawing only visible items — fixed-height, variable-height, and DOM recycling approaches, GPU-accelerated positioning, accessibility constraints, and the CSS content-visibility alternative that preserves find-in-page."
 date: 2026-09-19
+lastVerified: 2027-01-02
 tags: [frontend, performance, rendering, react, accessibility, "system-design"]
 ---
 # Virtualization and Windowing

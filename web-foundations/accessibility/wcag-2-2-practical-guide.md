@@ -2,6 +2,7 @@
 title: "WCAG 2.2: A Practical Guide for Senior Engineers"
 description: "WCAG 2.2's nine new success criteria, the implementation patterns that satisfy them (semantic HTML, ARIA, focus management, accessible authentication), a testing strategy that combines automation with manual and screen-reader checks, and the US and EU legal timeline."
 date: 2026-03-25
+lastVerified: 2027-01-02
 tags: [accessibility, browser, "web-apis", testing, compliance]
 ---
 # WCAG 2.2: A Practical Guide for Senior Engineers

@@ -2,6 +2,7 @@
 title: "Rendering strategies: CSR, SSR, SSG, ISR, streaming, islands"
 description: "A framework-aware decision guide to client-side rendering, server-side rendering, static site generation, incremental regeneration, streaming with Suspense, React Server Components, islands architecture, and resumability — grounded in primary docs, Core Web Vitals, and crawler behavior."
 date: 2024-01-20
+lastVerified: 2027-01-02
 tags: [foundations, frontend, rendering, "web-vitals"]
 ---
 # Rendering strategies: CSR, SSR, SSG, ISR, streaming, islands

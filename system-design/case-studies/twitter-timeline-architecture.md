@@ -2,6 +2,7 @@
 title: "Twitter/X: Timeline Architecture and the Recommendation Algorithm"
 description: "Twitter's timeline architecture across three eras — fanout-on-write with Redis, the multi-service ML recommendation pipeline (SimClusters, MaskNet), and X's Grok-based Phoenix/Thunder system — tracing the trade-offs between read latency, ranking quality, and system complexity."
 date: 2026-11-07
+lastVerified: 2027-01-02
 tags: ["case-study", architecture, "system-design", "distributed-systems", "recommendation-systems"]
 ---
 # Twitter/X: Timeline Architecture and the Recommendation Algorithm

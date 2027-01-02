@@ -2,6 +2,7 @@
 title: Design Spotify Music Streaming
 description: "A system design for Spotify-style music streaming: range-request audio over several CDNs, offline playback, event delivery, recommendations and Spotify Connect, with Spotify's published facts kept apart from design assumptions."
 date: 2026-10-02
+lastVerified: 2027-01-02
 tags: ["system-design", "interview-prep", "distributed-systems", architecture, media, "case-study", cdn, "recommender-systems"]
 ---
 # Design Spotify Music Streaming

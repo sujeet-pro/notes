@@ -2,6 +2,7 @@
 title: Design a Form Builder
 description: "Schema-driven form generation with JSON Schema and TypeScript-first validators, the state, validation, conditional, and persistence patterns behind production form builders, and how Typeform, Form.io, JSON Forms, and the React Hook Form + Zod stack actually compose."
 date: 2026-08-04
+lastVerified: 2027-01-02
 tags: [frontend, "system-design", architecture, react, typescript, accessibility]
 ---
 # Design a Form Builder

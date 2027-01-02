@@ -2,6 +2,7 @@
 title: "Design a Distributed Key-Value Store"
 description: "Distributed key-value store design exploring the Dynamo/Cassandra AP model with consistent hashing, quorum replication, vector clocks, gossip protocols, and LSM-tree storage, contrasted against CP alternatives such as etcd."
 date: 2026-09-24
+lastVerified: 2027-01-02
 tags: ["system-design", "interview-prep", "distributed-systems", databases, storage]
 ---
 # Design a Distributed Key-Value Store

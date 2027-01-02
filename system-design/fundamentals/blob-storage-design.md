@@ -2,6 +2,7 @@
 title: Blob Storage Design
 description: "How object storage systems are actually built — chunking, content-defined deduplication, metadata-data separation, replication vs erasure coding (and LRC), tiering, garbage collection, and multipart uploads — with the trade-offs and failure modes that shape every layer."
 date: 2026-06-26
+lastVerified: 2027-01-02
 tags: ["system-design", "distributed-systems", storage]
 ---
 # Blob Storage Design

@@ -2,6 +2,7 @@
 title: "V8 Engine Architecture: Parsing, Optimization, and JIT"
 description: "How V8 runs JavaScript: lazy parsing, Ignition bytecode, hidden classes and inline caches, the Sparkplug, Maglev and TurboFan compilers, deoptimization, and the Orinoco garbage collector."
 date: 2022-04-22
+lastVerified: 2027-01-02
 tags: [javascript, runtime, v8, nodejs, "event-loop"]
 ---
 # V8 Engine Architecture: Parsing, Optimization, and JIT

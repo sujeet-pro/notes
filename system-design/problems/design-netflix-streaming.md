@@ -2,6 +2,7 @@
 title: Design Netflix Video Streaming
 description: "A deep dive into Netflix's streaming architecture — Open Connect CDN, per-title and shot-based encoding, AV1 rollout, adaptive bitrate playback, multi-DRM, and the personalization stack that drives most viewing hours."
 date: 2026-09-26
+lastVerified: 2027-01-02
 tags: ["system-design", "interview-prep", architecture, "case-study", media, cdn]
 ---
 # Design Netflix Video Streaming

@@ -2,6 +2,7 @@
 title: "Node.js Runtime Architecture: Event Loop, Streams, and APIs"
 description: "The runtime boundaries that matter at scale in Node.js: V8's JIT tiers and GC, the event loop and thread pool, stream backpressure, Buffers, native add-on ABI stability, module loading and permissions."
 date: 2025-02-06
+lastVerified: 2027-01-02
 tags: [javascript, runtime, v8, nodejs, "event-loop"]
 ---
 # Node.js Runtime Architecture: Event Loop, Streams, and APIs

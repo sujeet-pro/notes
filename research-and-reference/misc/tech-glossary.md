@@ -2,6 +2,7 @@
 title: Tech Glossary
 description: "Short working definitions of protocol terms: the OSI model, ALPN and the Redis serialization protocol (RESP)."
 date: 2023-08-28
+lastVerified: 2027-01-02
 tags: ["research-and-reference", misc]
 ---
 # Tech Glossary

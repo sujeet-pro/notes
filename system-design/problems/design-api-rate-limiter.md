@@ -2,6 +2,7 @@
 title: "Design an API Rate Limiter: Distributed Throttling, Multi-Tenant Quotas, and Graceful Degradation"
 description: "Distributed API rate limiting with sliding window counters, Redis-backed atomic counting, multi-tenant hierarchical quotas, and fail-open resilience. Designed for single-digit-millisecond decisions at 500K+ checks per second."
 date: 2026-07-10
+lastVerified: 2027-01-02
 tags: ["system-design", "interview-prep"]
 ---
 # Design an API Rate Limiter: Distributed Throttling, Multi-Tenant Quotas, and Graceful Degradation

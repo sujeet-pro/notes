@@ -2,6 +2,7 @@
 title: "Critical Rendering Path: Commit"
 description: "How Chromium's commit hands property trees, layers and display lists from the main thread to the compositor thread, why it is mostly non-blocking since Chrome 122, and how the pending tree creates back-pressure."
 date: 2026-06-03
+lastVerified: 2027-01-02
 tags: [browser, rendering, performance, dom, css]
 ---
 # Critical Rendering Path: Commit

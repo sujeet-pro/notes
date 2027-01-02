@@ -2,6 +2,7 @@
 title: "Sorting Algorithms: Complexity, Stability, and Use Cases"
 description: "Sorting algorithms from bubble sort through merge sort, quicksort, and radix sort — with TypeScript implementations, stability and complexity analysis, and the production hybrids (TimSort, pdqsort) that power real-world runtimes."
 date: 2026-04-04
+lastVerified: 2027-01-02
 tags: [algorithms, "data-structures", "computer-science"]
 ---
 # Sorting Algorithms: Complexity, Stability, and Use Cases

@@ -2,6 +2,7 @@
 title: Designing a URL Redirection Service
 description: "Redirects, rewrites and 410s decided before an SSR origin parses the path: a design that grows from a middleware map to a CloudFront edge matcher and a long-tail tier, with costs and failure modes."
 date: 2026-11-23
+lastVerified: 2027-01-02
 tags: ["system-design", redirects, edge, aws, cloudfront, seo, ssr]
 ---
 # Designing a URL Redirection Service

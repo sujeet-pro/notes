@@ -2,6 +2,7 @@
 title: "Image Processing Service Design: CDN, Transforms, and APIs"
 description: "Design for a cloud-agnostic, multi-tenant image service: CDN-first delivery, content-addressed transforms, signed URLs, storage tiering, and the failure modes that matter."
 date: 2026-03-18
+lastVerified: 2027-01-02
 tags: [media, "system-design", "platform-engineering", performance, caching, cdn]
 ---
 

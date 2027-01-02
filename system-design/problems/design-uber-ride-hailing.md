@@ -2,6 +2,7 @@
 title: "Design Uber-Style Ride Hailing"
 description: "Designing a ride-hailing platform like Uber — H3 hexagonal geospatial indexing, batch-optimized driver dispatch, ETA prediction, surge pricing, and real-time location tracking at million-update-per-second scale."
 date: 2026-05-18
+lastVerified: 2027-01-02
 tags: ["system-design", "interview-prep", geospatial, "real-time-systems"]
 ---
 # Design Uber-Style Ride Hailing

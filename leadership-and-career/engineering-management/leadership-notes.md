@@ -2,6 +2,7 @@
 title: Leadership Notes
 description: "What makes a great leader: nine traits, what each looks like in practice, how each goes wrong, and what research on managers and teams adds."
 date: 2023-01-09
+lastVerified: 2027-01-02
 tags: ["leadership-and-career", "engineering-management"]
 ---
 

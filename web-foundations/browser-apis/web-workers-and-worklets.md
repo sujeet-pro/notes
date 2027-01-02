@@ -2,6 +2,7 @@
 title: "Web Workers and Worklets for Off-Main-Thread Work"
 description: "How Dedicated, Shared and Service Workers differ from Paint, Animation and Audio Worklets: lifecycles, structured clone versus transfer, SharedArrayBuffer and cross-origin isolation, and browser support."
 date: 2026-05-19
+lastVerified: 2027-01-02
 tags: [browser, "web-apis", javascript, performance, concurrency]
 ---
 # Web Workers and Worklets for Off-Main-Thread Work

@@ -2,6 +2,7 @@
 title: Component Architecture Blueprint for Scalable UI
 description: "A layered React component architecture — SDK abstractions, Primitives/Blocks/Widgets boundaries, dependency injection via Context, and lint-enforced layering — for testability and framework migration."
 date: 2026-01-31
+lastVerified: 2027-01-02
 tags: [frontend, architecture, patterns, react, "design-systems", testing]
 ---
 # Component Architecture Blueprint for Scalable UI

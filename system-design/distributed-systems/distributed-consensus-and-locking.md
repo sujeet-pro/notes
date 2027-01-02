@@ -2,6 +2,7 @@
 title: Distributed consensus and locking
 description: "How FLP, quorum intersection and Raft shape consensus, where Paxos, Zab and BFT differ, why lease-based locks need fencing tokens, and how PostgreSQL, Redis, etcd, ZooKeeper, Consul and Chubby compare as lock backends."
 date: 2026-07-23
+lastVerified: 2027-01-02
 tags: [foundations, "distributed-systems", consensus, raft, "distributed-locking", reliability]
 ---
 # Distributed consensus and locking

@@ -2,6 +2,7 @@
 title: "Design a URL Shortener: IDs, Storage, and Scale"
 description: "Staff-level system design for a URL shortener — ID generation, multi-tier caching for sub-50 ms redirects, sharding, async analytics with ClickHouse, abuse prevention, and the failure modes that actually hit production."
 date: 2026-05-24
+lastVerified: 2027-01-02
 tags: ["system-design", "distributed-systems", "reliability-engineering", "interview-prep"]
 ---
 # Design a URL Shortener: IDs, Storage, and Scale

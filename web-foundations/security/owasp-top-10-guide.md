@@ -2,6 +2,7 @@
 title: "OWASP Top 10: Web Application Security Risks"
 description: "A practical walkthrough of the OWASP Top 10:2025 — each risk category explained with vulnerability patterns, code-level prevention techniques, and the defense-in-depth controls that matter most."
 date: 2026-06-01
+lastVerified: 2027-01-02
 tags: [security, authentication, "web-security"]
 ---
 # OWASP Top 10: Web Application Security Risks

@@ -2,6 +2,7 @@
 title: "Stripe: Idempotency for Payment Reliability"
 description: "How Stripe makes payment APIs safe to retry — the Idempotency-Key contract, what changed in API v2, and Brandur Leach's reference design: atomic phases, recovery points, and transactionally-staged job drains."
 date: 2026-11-05
+lastVerified: 2027-01-02
 tags: ["case-study", "distributed-systems", "system-design", "api-design", idempotency, reliability]
 ---
 # Stripe: Idempotency for Payment Reliability

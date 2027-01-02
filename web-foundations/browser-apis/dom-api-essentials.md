@@ -2,6 +2,7 @@
 title: "DOM API Essentials: Structure, Events, Observers, Cancellation"
 description: "Why querySelector lives on Element, what live and static collections cost, how events propagate and retarget across shadow boundaries, when each observer fires, and how AbortSignal became the common way to cancel work on the web."
 date: 2026-02-21
+lastVerified: 2027-01-02
 tags: [dom, "web-apis", browser, javascript]
 ---
 # DOM API Essentials: Structure, Events, Observers, Cancellation

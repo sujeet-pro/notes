@@ -2,6 +2,7 @@
 title: DRM Fundamentals for Streaming Media
 description: "How CENC encryption, Widevine/FairPlay/PlayReady, and EME work together to protect streaming content — covering AES modes, security levels, license server design, key rotation, and the real threat model DRM addresses."
 date: 2026-02-09
+lastVerified: 2027-01-02
 tags: [media, security, architecture, "web-platform"]
 ---
 
